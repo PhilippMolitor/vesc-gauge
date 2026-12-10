@@ -1,0 +1,44 @@
+# Every tool this repo needs. `mise install` is the only setup step.
+# The LVGL Pro CLI needs a sign-in once per machine: `mise exec -- lvglpro login` (docs/ui.md, Code generation).
+
+[tools]
+node = "24"  # the LVGL Pro CLI needs Node 24 or newer
+"npm:@lvgl/lvglpro" = "2.2.0-rc4"  # generates lib/ui C code from XML, renders screenshots
+"pipx:platformio" = "6.1.19"  # builds, tests and flashes the firmware
+python = "3.13"  # for pipx:platformio
+uv = "latest"  # pipx backend; installs PlatformIO without a global pip
+
+[settings]
+pipx.uvx = true
+
+[tasks.test]
+description = "Native unit tests (VESC library, automations, settings)"
+run = "pio test -e unit-tests"
+
+[tasks.build]
+description = "Build the debug firmware"
+run = "pio run -e debug"
+
+[tasks.release]
+description = "Build the release firmware"
+run = "pio run -e release"
+
+[tasks.flash]
+description = "Build and upload to a connected board (hardware: only when the owner asks)"
+run = "pio run -e debug -t upload"
+
+[tasks.monitor]
+description = "Serial monitor"
+run = "pio device monitor"
+
+[tasks.ui]
+description = "Regenerate lib/ui C code from its XML"
+run = "lvglpro generate lib/ui --plain"
+
+[tasks.ui-check]
+description = "Validate the lib/ui XML project"
+run = "lvglpro validate lib/ui --plain"
+
+[tasks.ui-shots]
+description = "Render every screen to PNG in build/shots for a visual check"
+run = "scripts/ui-shots.sh"

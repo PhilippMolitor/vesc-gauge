@@ -11,3 +11,5 @@ squareline/*.py
 .DS_Store
 ._*
 Thumbs.db
+
+/build/

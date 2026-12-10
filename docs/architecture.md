@@ -1,0 +1,69 @@
+# Architecture
+
+How the pieces fit. Entry point: `AGENTS.md`. Folders: `docs/code/layout.md`.
+
+## Boot
+
+`setup()` in `src/main.cpp`, in this order:
+
+1. USB serial for logs, `Serial1` for the VESC, I2C, ADC resolution.
+2. The board IO expander, buzzer off.
+3. Wi-Fi and ESP-NOW (`wled_esp_now_init`). This must come before the display: initialising the radio after the RGB panel crashes the chip (docs/pitfalls.md).
+4. The vehicle IO expander and its interrupt (`vehicle.begin`).
+5. The display, touch and LVGL (`display_init`), the generated UI (`ui_init`), the boot screen.
+6. Settings from NVS, then the VESC client, the automations and the UI bindings that read them.
+7. The LVGL task, then the repeating tasks below.
+
+The boot screen's own timeline loads the dashboards after 8 s; the firmware does not wait for the VESC to answer before that.
+
+## Threads
+
+Two FreeRTOS tasks matter:
+
+| Task | Core | Runs |
+| --- | --- | --- |
+| `lvgl` | 1, priority 5, 64 KiB stack in PSRAM | `lv_task_handler` every 5 ms under `lvgl_mutex`. Draws, animates, reads touch, fires UI events |
+| Arduino `loopTask` | 1 | The ReactESP `EventLoop` (`runtime.tick()`): every other piece of firmware |
+
+Rule 3 follows from this: anything outside the `lvgl` task that touches LVGL takes `lvgl_mutex` through `lvgl_locked`, and touches subjects, not objects.
+UI events (a slider moved, a switch flipped) run on the `lvgl` task inside the lock. Their handlers only record intent (a queue, a flag, a settings change) and return; the work happens on the loop.
+The PCF8575 interrupt only sets a flag. ESP-NOW's send callback only sets a flag.
+
+## Repeating tasks
+
+Registered on the ReactESP loop in `setup()`:
+
+| Task | Rate | Does |
+| --- | --- | --- |
+| VESC I/O | every loop tick | Reads all UART bytes into the VESC client, expires timed-out requests (docs/vesc.md) |
+| Telemetry poll | 20 Hz | Asks the VESC for values if the previous request is answered or timed out |
+| UI publish | 30 Hz | Turns the latest telemetry into display values and writes the subjects that changed |
+| Automations | 4 Hz | Evaluates the WLED rules against the latest telemetry and queues a WLED command on a change (docs/wled.md) |
+| WLED | 8 Hz | Sends at most one queued WLED command |
+| Vehicle | 60 Hz | Reads the switches after an interrupt, dispatches light changes, blinks the turn signals |
+| Settings | 1 Hz | Saves settings to NVS once they have been unchanged for 2 s |
+| Perf log | 0.1 Hz | Heap and PSRAM in the debug log |
+
+## Data flow
+
+```
+UART bytes ──> vesc::Client ──> vesc::Telemetry (latest values, link state)
+                                     │
+                     ┌───────────────┼──────────────────┐
+                     v               v                  v
+               UI publish       Automations        (later: logger)
+                     │               │
+               LVGL subjects    WLED command queue ──> ESP-NOW
+                     │
+               generated screens (bind_value, bind_text, bind_style)
+```
+
+Telemetry is the one place that knows the vehicle's state; consumers read it and never ask the VESC themselves.
+The screens never read C++ state: they bind to subjects declared in `lib/ui/globals.xml` (docs/ui.md, Subjects).
+Settings flow the other way: settings screens bind to subjects too, and the settings module observes those subjects and stores what changed (docs/settings.md).
+
+## Link state
+
+The VESC link is one of: `waiting` (no reply since boot), `ok`, `stale` (no reply for 500 ms), `lost` (no reply for 2 s).
+The UI shows stale and lost without moving anything: values dim and a `NO LINK` tag shows over the dashboard.
+Automations treat lost as its own state (docs/wled.md, Automations).

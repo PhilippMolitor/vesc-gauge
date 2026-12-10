@@ -1,0 +1,101 @@
+# VESC
+
+Talking to the VESC: framing, commands, the async client, telemetry. Entry point: `AGENTS.md`. Code: `lib/VESC/src/`. Tests: `test/test_vesc/`.
+The VESC firmware source the protocol was read from is cloned (gitignored) in `vesc/`; command numbers are in `vesc/datatypes.h`, replies in `vesc/comm/commands.c`.
+
+## The problem
+
+The VESC protocol is request and reply without request ids.
+A reply says which command it answers (its first byte) and nothing else, so two requests for the same command cannot be told apart.
+Replies to different commands may come back in any order, a reply may never come (a lost byte, a busy controller), and the VESC also sends packets nobody asked for (`COMM_PRINT` text, `COMM_LISP_PRINT`, app data).
+The library has to keep several requests in flight, match each reply to the right one, time out the ones that never come, and hand everything else to whoever listens.
+
+## Framing
+
+A frame on the wire:
+
+| Bytes | Content |
+| --- | --- |
+| 1 | Start: `2` for a length below 256, `3` for a 16-bit length, `4` for a 24-bit length |
+| 1, 2 or 3 | Payload length, big-endian. A longer form is only valid for a length that needs it |
+| n | Payload: command id, then the command's fields, big-endian |
+| 2 | CRC-16/XMODEM of the payload, big-endian |
+| 1 | End: `3` |
+
+`vesc::Decoder` turns bytes into payloads. It keeps a linear buffer of one maximum frame (`vesc::MAX_PAYLOAD` = 512 bytes plus framing) and, after every byte, tries to read a frame at the buffer's start.
+A wrong start byte, a length in the wrong form, a length above the cap, a wrong end byte or a wrong CRC drops exactly one byte and tries again from the next one. So a real frame that starts inside a broken one is still found, and garbage is skipped in at most one pass per byte.
+A payload is handed out as a pointer and length that are valid only during the call.
+`vesc::encodeFrame` writes a frame into a caller's buffer and refuses one that does not fit.
+
+## Commands
+
+Ids are `vesc::Command` (the full list from `datatypes.h`). Encoders and parsers are free functions in `vesc/commands.h`; each parser takes a payload and returns `false` on a short or malformed one, never reading past its end (`vesc::Reader` checks every read and latches a failure).
+
+| Command | Id | Used for | Reply parsed into |
+| --- | --- | --- | --- |
+| `FW_VERSION` | 0 | Handshake: firmware major and minor, hardware name, UUID | `FirmwareInfo` |
+| `GET_VALUES` | 4 | Raw values of the VESC on UART | `Values` |
+| `GET_VALUES_SELECTIVE` | 50 | The same, only the fields of a mask | `Values` (with its mask) |
+| `GET_VALUES_SETUP` | 47 | Values in vehicle terms: speed in m/s from the VESC's wheel setup, battery level, totals over every VESC on CAN | `SetupValues` |
+| `GET_VALUES_SETUP_SELECTIVE` | 51 | The same, only the fields of a mask: what telemetry polls | `SetupValues` (with its mask) |
+| `ALIVE` | 30 | Keep-alive for control commands | no reply |
+| `PING_CAN` | 62 | Which CAN ids answer | list of ids |
+| `PRINT`, `LISP_PRINT` | 21, 135 | Text the VESC sends on its own | the text |
+| `SET_CURRENT`, `SET_CURRENT_BRAKE`, `SET_DUTY`, `SET_RPM`, `SET_HANDBRAKE` | 6, 7, 5, 8, 10 | Encoders only. The firmware sends none of them (AGENTS.md, rule 11) | no reply |
+
+Selective replies start with the mask the VESC echoes back; a field is present only if its bit is set, so the parser walks the mask in bit order.
+Every value field of `Values` and `SetupValues` is in SI units after parsing (A, V, °C, m/s, m, Wh, Ah).
+
+## The client
+
+`vesc::Client` (`vesc/client.h`) owns the link: an Arduino `Stream` for bytes, a clock function for milliseconds, the decoder and a table of pending requests.
+It is single-threaded: call it only from the main loop (docs/architecture.md, Threads).
+
+```cpp
+vesc::Client client;
+client.begin(&Serial1, millis);
+client.request(vesc::Command::FW_VERSION, {}, [](vesc::Status s, vesc::Packet p) {
+  vesc::FirmwareInfo fw;
+  if (s == vesc::Status::OK && vesc::parseFirmwareInfo(p, fw)) { /* ... */ }
+});
+client.listen(vesc::Command::PRINT, [](vesc::Packet p) { /* text from the VESC */ });
+// every loop tick:
+client.poll();
+```
+
+### Matching rules
+
+1. **One request in flight per reply command.** The protocol gives a reply nothing but its command id, so a second request for the same command while one is pending is refused with `Status::BUSY` and nothing is sent. Requests for different commands run side by side; the table holds `vesc::MAX_PENDING` (8).
+2. **A reply goes to the pending request of its command.** Order between commands does not matter: a `FW_VERSION` reply that overtakes a `GET_VALUES` reply completes the right request.
+3. **Every packet goes to its listeners**, whether it answered a request or not. Telemetry listens instead of only waiting for its own callback, so a reply that comes after its request timed out still updates the screen.
+4. **A packet nobody asked for and nobody listens to** is counted (`Stats::unsolicited`) and dropped. `PRINT` and `LISP_PRINT` text goes to the debug log by default.
+5. **A request times out** after its own timeout (default 100 ms) and its callback gets `Status::TIMEOUT` from `poll()`. A reply that comes later is no longer matched to it (rule 3 still applies).
+6. **Callbacks run inside `poll()`**, on the loop. A request's slot is freed before its callback runs, so a callback may send the next request at once.
+7. **A command without a reply** (`ALIVE`, the setters) is sent with `send`, never `request`, and takes no slot.
+
+A late reply that arrives after a new request for the same command was sent completes the new one. For the read commands the gauge uses that is harmless: it carries the same kind of data, just older by less than a timeout.
+
+### CAN
+
+`Client::setCanId(id)` makes every later frame `FORWARD_CAN, id, command, ...`. The VESC on UART forwards it and sends the target's reply back unwrapped, so matching does not change.
+Telemetry does not need it on a multi-VESC vehicle: `GET_VALUES_SETUP` already sums currents and power over every VESC on the bus.
+
+### Stats
+
+`Client::stats()` counts frames sent and received, CRC and framing errors, timeouts, refused requests and unsolicited packets. The debug log prints them every 10 s.
+
+## Telemetry
+
+`vesc::Telemetry` (`vesc/telemetry.h`) sits on a client and keeps the latest state of the vehicle:
+
+- On start, and again after the link was lost, it asks `FW_VERSION` until it gets an answer.
+- Then every 50 ms it asks `GET_VALUES_SETUP_SELECTIVE` with the fields the gauge uses (temperatures, motor and battery current, duty, eRPM, speed, voltage, battery level, energy used and regenerated, distance, fault, number of VESCs, odometer). If the previous request is still pending it skips the turn: no request piles up behind a slow link.
+- It holds the last `SetupValues`, the firmware info, and the time of the last reply, and reports the link as `waiting`, `ok`, `stale` (500 ms without a reply) or `lost` (2 s) (docs/architecture.md, Link state).
+
+Derived values the screens and automations need are computed from it, not by each consumer: battery power in W (`voltage × input current`, negative while regenerating), motor power, speed in the rider's unit, battery percent.
+
+## Testing
+
+`test/test_vesc/` runs on the host (`mise run test`) against `TestStream`, an in-memory `Stream`, and a fake clock.
+It covers framing (all three length forms, every rejection, resync inside a broken frame, frames split across reads), every parser against payloads built the way `commands.c` builds them (full and selective masks, short payloads), and the client: replies out of order, a reply for an unknown command, busy refusal, timeouts, late replies, a callback that sends a new request, CAN forwarding, and the stats.
+What the tests cannot cover: a real VESC's timing and firmware differences. Check on the bench with the VESC on the stand before riding.
