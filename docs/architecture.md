@@ -22,7 +22,7 @@ Two FreeRTOS tasks matter:
 
 | Task | Core | Runs |
 | --- | --- | --- |
-| `lvgl` | 1, priority 5, 64 KiB stack in PSRAM | `lv_task_handler` every 5 ms under `lvgl_mutex`. Draws, animates, reads touch, fires UI events |
+| `lvgl` | 1, priority 5, 32 KiB stack in internal RAM | `lv_timer_handler` under `lvgl_mutex`, then sleeps until the next LVGL timer, 1 to 10 ms (docs/rendering.md). Draws, animates, reads touch, fires UI events |
 | Arduino `loopTask` | 1 | The ReactESP `EventLoop` (`runtime.tick()`): every other piece of firmware |
 
 Rule 3 follows from this: anything outside the `lvgl` task that touches LVGL takes `lvgl_mutex` through `lvgl_locked`, and touches subjects, not objects.
@@ -42,7 +42,7 @@ Registered on the ReactESP loop in `setup()`:
 | WLED | 8 Hz | Sends at most one queued WLED command |
 | Vehicle | 60 Hz | Polls the switches, runs the light logic, writes the lamps when they change, blinks the turn signals |
 | Settings | 1 Hz | Saves settings to NVS once they have been unchanged for 2 s |
-| Perf log | 0.1 Hz | Heap and PSRAM in the debug log |
+| Perf log | 0.1 Hz | Heap, PSRAM, internal RAM, the LVGL heap and the `lvgl` stack in the debug log (docs/rendering.md, Measuring) |
 
 ## Data flow
 

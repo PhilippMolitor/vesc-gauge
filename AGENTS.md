@@ -15,6 +15,7 @@ VESCGauge is embedded firmware for a round 480 by 480 touch display that works a
 | Full text of a hard rule | `docs/code/rules.md` |
 | VESC: framing, commands, the async client, matching replies, timeouts, link state | `docs/vesc.md` |
 | UI: the LVGL Pro XML project, generated code, subjects, screens, dashboards, the look | `docs/ui.md` |
+| Rendering: buffers, PSRAM, the LVGL task, measuring FPS and memory, designing fast screens | `docs/rendering.md` |
 | WLED over ESP-NOW: the WiZmote packet, `remote.json`, channels, automations | `docs/wled.md` |
 | Settings: what the rider can change, where it is stored, versions | `docs/settings.md` |
 | Mistakes already made once | `docs/pitfalls.md` |
@@ -34,7 +35,7 @@ VESCGauge is embedded firmware for a round 480 by 480 touch display that works a
 | `mise run flash` | Builds and uploads to a connected board. Touches hardware: only when the owner asks |
 | `mise run monitor` | Serial monitor at 115200 with the exception decoder |
 
-Environments in `platformio.ini`: `debug` (default, `-O0`, verbose logs, LVGL perf overlay), `release` (`-Ofast`, quiet), `release-with-perf` (release with logs and the overlay), `unit-tests` (native host build, Unity).
+Environments in `platformio.ini`: `debug` (default, `-O0` with LVGL at `-O2`, verbose logs, LVGL perf overlay), `release` (`-Ofast`, quiet), `release-with-perf` (release with logs and the overlay), `unit-tests` (native host build, Unity).
 
 ## Hard rules
 

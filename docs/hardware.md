@@ -14,7 +14,7 @@ The PlatformIO board definition is `boards/waveshare_esp32s3_touch_lcd_21.json`;
 | UART1 (`Serial1`) | RX 44, TX 43, 115200 baud | The VESC (docs/vesc.md) |
 | USB CDC (`Serial`) | native USB | Logs and the serial monitor |
 | I2C (`Wire`) | SDA 15, SCL 7 | CST820 touch, PCF85063 clock, TCA9554 board expander, PCF8575 vehicle expander |
-| RGB parallel | board-fixed | ST7701 panel, two DMA frame buffers in internal RAM |
+| RGB parallel | board-fixed | ST7701 panel, one frame buffer in PSRAM fed through internal bounce buffers (docs/rendering.md) |
 | Wi-Fi radio | — | ESP-NOW to WLED only, station mode, no network join (docs/wled.md) |
 
 ## Board IO expander (TCA9554)

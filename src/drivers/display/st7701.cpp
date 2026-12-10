@@ -232,7 +232,9 @@ void st7701_initialize_panel()
         .disp_active_low = 0,
         .refresh_on_demand = 0,
         .fb_in_psram = 1,
-        .double_fb = 1,
+        // One frame buffer: draw_bitmap copies LVGL's partial buffers into the current frame buffer
+        // and never switches, so a second one would never be shown (docs/rendering.md, Buffers).
+        .double_fb = 0,
         .bb_invalidate_cache = 0,
     },
   };

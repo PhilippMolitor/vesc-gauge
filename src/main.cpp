@@ -1,5 +1,6 @@
 #include "settings.h"
 
+#include <esp_heap_caps.h>
 #include <esp_log.h>
 
 #include <Arduino.h>
@@ -30,6 +31,49 @@ static const char* LOG_TAG = "main";
 static EventLoop runtime;
 static Vehicle vehicle_io(PCF8575_ADDRESS, Wire);
 SemaphoreHandle_t lvgl_mutex;
+
+// The LVGL task (docs/architecture.md, Threads; docs/rendering.md, LVGL task).
+// Its stack lives in internal RAM: every call and local of the renderer goes through it, and a
+// PSRAM stack makes each of them a trip through the data cache.
+static constexpr uint32_t LVGL_TASK_STACK_BYTES = 32 * 1024;
+static constexpr uint32_t LVGL_TASK_DELAY_MIN_MS = 1;
+static constexpr uint32_t LVGL_TASK_DELAY_MAX_MS = 10; // touch is read on LVGL's timers; keep it responsive
+static TaskHandle_t lvgl_task = NULL;
+static bool lvgl_task_stack_internal = false;
+
+static void lvgl_task_run(void*)
+{
+  for (;;) {
+    uint32_t next_ms = LVGL_TASK_DELAY_MAX_MS;
+    lvgl_locked([&] { next_ms = lv_timer_handler(); });
+    // Sleep until LVGL's next timer is due instead of polling at a fixed rate.
+    if (next_ms < LVGL_TASK_DELAY_MIN_MS)
+      next_ms = LVGL_TASK_DELAY_MIN_MS;
+    if (next_ms > LVGL_TASK_DELAY_MAX_MS)
+      next_ms = LVGL_TASK_DELAY_MAX_MS;
+    vTaskDelay(pdMS_TO_TICKS(next_ms));
+  }
+}
+
+static void lvgl_task_start()
+{
+  lvgl_task_stack_internal = xTaskCreatePinnedToCoreWithCaps(
+                                 lvgl_task_run, "lvgl", LVGL_TASK_STACK_BYTES, NULL, 5, &lvgl_task, 1,
+                                 MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)
+      == pdPASS;
+  if (lvgl_task_stack_internal)
+    return;
+
+  // Short of internal RAM: a PSRAM stack draws slower but draws.
+  ESP_LOGE(LOG_TAG, "no internal RAM for the lvgl stack, using PSRAM");
+  if (xTaskCreatePinnedToCoreWithCaps(
+          lvgl_task_run, "lvgl", LVGL_TASK_STACK_BYTES, NULL, 5, &lvgl_task, 1,
+          MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+      != pdPASS) {
+    lvgl_task = NULL;
+    ESP_LOGE(LOG_TAG, "lvgl task not started, the screen stays still");
+  }
+}
 
 // tasks
 
@@ -102,6 +146,20 @@ void task_debug_perfmon()
   ESP_LOGD(LOG_TAG, "psram: %.1fkB free of %.1fkB",
       ESP.getFreePsram() / 1024.0,
       ESP.getPsramSize() / 1024.0);
+  ESP_LOGD(LOG_TAG, "internal: %.1fkB free, largest block %.1fkB, lowest free %.1fkB",
+      heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024.0,
+      heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024.0,
+      heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024.0);
+
+  // Rendering budget (docs/rendering.md, Measuring)
+  lv_mem_monitor_t mem {};
+  lvgl_locked([&] { lv_mem_monitor(&mem); });
+  const auto disp = display_get_stats();
+  ESP_LOGD(LOG_TAG, "lvgl: pool %u%% used, peak %.1fkB of %.1fkB, frag %u%%; draw buf %u lines in %s; stack %s, %u bytes never used",
+      mem.used_pct, mem.max_used / 1024.0, mem.total_size / 1024.0, mem.frag_pct,
+      disp.draw_buf_lines, disp.draw_buf_internal ? "internal" : "PSRAM",
+      lvgl_task_stack_internal ? "internal" : "PSRAM",
+      lvgl_task ? (unsigned)uxTaskGetStackHighWaterMark(lvgl_task) : 0u);
 
   const auto stats = telemetry_stats();
   ESP_LOGD(LOG_TAG, "vesc: link %s, tx %u rx %u matched %u timeouts %u crc %u framing %u refused %u unsolicited %u",
@@ -159,15 +217,7 @@ void setup()
   });
   settings_bindings_begin();
 
-  xTaskCreatePinnedToCoreWithCaps(
-      [](void*) {
-        for (;;) {
-          lvgl_locked([] { lv_task_handler(); });
-          vTaskDelay(pdMS_TO_TICKS(5));
-        }
-      },
-      "lvgl", 65536, NULL, 5, NULL, 1,
-      MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  lvgl_task_start();
 
   // tasks
   runtime.onTick(task_vesc_io);

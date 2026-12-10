@@ -22,7 +22,7 @@ Where code lives. Entry point: `AGENTS.md`.
 | `test/test_*/` | Native Unity tests, one folder per module | — |
 | `test/include/` | Test doubles: `Stream.h`, `TestStream.h`, a fake clock | — |
 | `boards/`, `include/` | PlatformIO board definition and its pin header | — |
-| `scripts/` | Repository automation: `ui-shots.sh` (UI screenshots), `sim.sh` and `sim_subjects.py` (the browser simulator) | — |
+| `scripts/` | Repository automation: `ui-shots.sh` (UI screenshots), `sim.sh` and `sim_subjects.py` (the browser simulator), `lvgl_optimize.py` (LVGL at `-O2` in debug builds) | — |
 | `sim/` | Browser simulator of the UI: entry, LVGL config, page, CMake (docs/ui.md, Simulator) | — |
 | `remote.json` | The WiZmote button map to upload to WLED (docs/wled.md) | — |
 | `vesc/` | Gitignored clone of the VESC firmware, read for the protocol | — |
