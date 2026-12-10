@@ -1,0 +1,70 @@
+<component>
+	<!-- Stats page 0: live values, limit bars and the link state. -->
+	<styles>
+		<style name="lim_bar_main" bg_color="#bg_content" bg_opa="255" radius="0" border_width="0" pad_all="0" />
+		<style name="lim_bar_ind" bg_color="#fg_dimmed" bg_opa="255" radius="0" />
+	</styles>
+
+	<view width="480" height="480" scrollable="false">
+		<style name="bare" />
+		<style name="page" />
+		<lv_obj width="content" height="content" align="top_mid" y="40" flex_flow="row" style_pad_column="10" style_flex_cross_place="center" scrollable="false">
+			<style name="bare" />
+			<lv_obj width="6" height="24"><style name="accent_bar" /></lv_obj>
+			<lv_label text="LIVE"><style name="txt_label" /></lv_label>
+			<lv_label text="技術詳細"><style name="txt_jp" /></lv_label>
+		</lv_obj>
+
+		<lv_obj width="360" height="content" align="center" y="-28" flex_flow="row_wrap" style_pad_column="6" style_pad_row="4" scrollable="false">
+			<style name="bare" />
+			<stat_cell caption="SPD KM/H" value_subject="speed_kmh" fmt="%.0f" />
+			<stat_cell caption="POWER W" value_subject="esc_power_watt" fmt="%d" />
+			<stat_cell caption="DUTY" value_subject="esc_duty_percent" fmt="%d%%" />
+			<stat_cell caption="VOLT" value_subject="bat_voltage" fmt="%.1f" />
+			<stat_cell caption="BATT A" value_subject="esc_battery_a" fmt="%d" />
+			<stat_cell caption="MOTOR A" value_subject="esc_motor_a" fmt="%d" />
+			<stat_cell caption="BATTERY" value_subject="bat_soc_percent" fmt="%d%%" />
+			<stat_cell caption="MOTOR °C" value_subject="temp_motor" fmt="%d" />
+			<stat_cell caption="ESC °C" value_subject="temp_fet" fmt="%d" />
+			<stat_cell caption="FAULT" value_subject="esc_fault" fmt="%02d" />
+			<stat_cell caption="TRIP KM" value_subject="trip_km" fmt="%.1f" />
+			<stat_cell caption="WH/KM" value_subject="trip_wh_km" fmt="%.1f" />
+		</lv_obj>
+
+		<!-- temperatures and duty against their limits -->
+		<lv_obj width="300" height="content" align="center" y="134" flex_flow="column" style_pad_row="8" scrollable="false">
+			<style name="bare" />
+			<lv_bar width="100%" height="8" min_value="0" max_value="100" bind_value="temp_motor_percent">
+				<style name="lim_bar_main" selector="main" />
+				<style name="lim_bar_ind" selector="indicator" />
+				<bind_style name="bar_warm" subject="temp_motor_state" ref_value="1" selector="indicator" />
+				<bind_style name="bar_hot" subject="temp_motor_state" ref_value="2" selector="indicator" />
+			</lv_bar>
+			<lv_bar width="100%" height="8" min_value="0" max_value="100" bind_value="temp_fet_percent">
+				<style name="lim_bar_main" selector="main" />
+				<style name="lim_bar_ind" selector="indicator" />
+				<bind_style name="bar_warm" subject="temp_fet_state" ref_value="1" selector="indicator" />
+				<bind_style name="bar_hot" subject="temp_fet_state" ref_value="2" selector="indicator" />
+			</lv_bar>
+			<lv_bar width="100%" height="8" min_value="0" max_value="100" bind_value="esc_duty_percent">
+				<style name="lim_bar_main" selector="main" />
+				<style name="lim_bar_ind" selector="indicator" />
+				<bind_style name="bar_warm" subject="esc_duty_state" ref_value="1" selector="indicator" />
+				<bind_style name="bar_hot" subject="esc_duty_state" ref_value="2" selector="indicator" />
+			</lv_bar>
+		</lv_obj>
+		<lv_label text="MOT · ESC · DUTY" align="center" y="168">
+			<style name="txt_mono_key" />
+		</lv_label>
+
+		<!-- link state tag -->
+		<lv_label text="LINK OK" align="center" y="192"><style name="txt_mono_key" /><bind_flag_if_not_eq subject="link_state" flag="hidden" ref_value="1" /></lv_label>
+		<lv_label text="WAITING" align="center" y="192"><style name="txt_mono_key" /><style name="txt_warm" /><bind_flag_if_not_eq subject="link_state" flag="hidden" ref_value="0" /></lv_label>
+		<lv_label text="LINK STALE" align="center" y="192"><style name="txt_mono_key" /><style name="txt_warm" /><bind_flag_if_not_eq subject="link_state" flag="hidden" ref_value="2" /></lv_label>
+		<lv_label text="LINK LOST" align="center" y="192"><style name="txt_mono_key" /><style name="txt_hot" /><bind_flag_if_not_eq subject="link_state" flag="hidden" ref_value="3" /></lv_label>
+	</view>
+
+	<previews>
+		<preview width="480" height="480" style_radius="240" style_bg_color="0x000" />
+	</previews>
+</component>

@@ -41,6 +41,18 @@
 		<float name="trip_wh" value="0" />
 		<float name="trip_wh_regen" value="0" />
 		<float name="trip_wh_km" value="0" />
+		<int name="esc_motor_a" value="0" help="Motor current in A, signed" />
+		<int name="esc_battery_a" value="0" help="Battery current in A, negative while regenerating" />
+
+		<!-- session: since power-on, only from readings with a healthy link -->
+		<string name="ses_time" value="0:00:00" help="Ride time (above 3 km/h) as H:MM:SS" />
+		<float name="ses_avg_kmh" value="0" />
+		<float name="ses_top_kmh" value="0" />
+		<float name="ses_peak_kw" value="0" />
+		<float name="ses_regen_kw" value="0" />
+		<int name="ses_max_motor" value="0" />
+		<int name="ses_max_fet" value="0" />
+		<float name="ses_min_volt" value="0" />
 
 		<int name="link_state" value="0" min_value="0" max_value="3" help="0=waiting 1=ok 2=stale 3=lost" />
 		<int name="veh_moving" value="0" min_value="0" max_value="1" />
@@ -57,6 +69,7 @@
 		<!-- ui settings -->
 		<int name="ui_speed_unit" value="1" help="0=m/s 1=km/h 2=mph" />
 		<int name="ui_page" value="0" min_value="0" max_value="3" help="Shown dashboard page" />
+		<int name="ui_stats_page" value="0" min_value="0" max_value="1" help="Shown stats page: 0 live, 1 session. Not stored" />
 		<!-- settings screen (docs/settings.md, Screen): written by the screen, stored by the firmware -->
 		<int name="set_speed_scale" value="80" min_value="10" max_value="200" help="Speed scale in km/h" />
 		<int name="set_power_scale" value="6000" min_value="500" max_value="30000" help="Power arc full scale in W" />

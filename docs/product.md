@@ -35,7 +35,7 @@ The full design language, colours and type scale are in `docs/ui.md`, The look.
 | Dashboards | Swipe left and right between alternative gauge designs; up for technical stats, down for settings while standing | Ready; bringing the last page back after a reboot waits for settings (docs/ui.md, Dashboards) |
 | Pocket bike dashboard | Speed as the hero number, power out and regen as one arc around the left, battery around the right, power in kW, motor and controller temperature, voltage, a fault banner | Ready, checked in screenshots, not yet on the display |
 | Other gauge designs | The same essentials in three other looks: HUD (fighter cockpit), Ring (a modern round speedometer), Terminal (a monospaced data terminal) | Ready, checked in screenshots and the simulator, not yet on the display |
-| Technical stats | Every value in a grid, with trip energy, duty, fault code, limit bars and the link state | Ready, checked in screenshots and the simulator, not yet on the display |
+| Technical stats | Two pages: live (every value in a grid, currents, duty, fault code, limit bars, the link state) and session since power-on (ride time, distance, average and top speed, peak power and regen, energy, hottest temperatures, lowest voltage) | Ready, checked in screenshots and the simulator, not yet on the display |
 | Settings | Units, gauge scales, temperature limits, VESC link, WLED link and automations; opened by swiping down while standing | Ready, checked in the simulator, not yet on the display (docs/settings.md) |
 
 A dashboard never moves while the rider uses it: link lost, fault and warnings are overlays or colour changes, not new rows.

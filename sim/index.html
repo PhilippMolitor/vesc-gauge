@@ -56,13 +56,15 @@ const INPUTS = [
   ["trip_km", "Trip km", 0, 100, 0.1, 12.4],
   ["trip_wh", "Trip Wh", 0, 3000, 1, 318],
   ["trip_wh_regen", "Regen Wh", 0, 1000, 1, 41],
+  ["motor_a", "Motor A", -200, 400, 1, 86],
+  ["battery_a", "Battery A", -60, 200, 1, 29],
 ];
 const BASE = Object.fromEntries(INPUTS.map(i => [i[0], i[5]]));
 const PRESETS = {
   standing: { speed_kmh: 0, power_w: 0, duty: 0 },
   riding: {},
-  full_power: { speed_kmh: 142, power_w: 11800, duty: 0.97, battery_percent: 41, voltage: 66.2 },
-  regen: { speed_kmh: 54, power_w: -1600, duty: -0.3 },
+  full_power: { speed_kmh: 142, power_w: 11800, duty: 0.97, battery_percent: 41, voltage: 66.2, motor_a: 320, battery_a: 178 },
+  regen: { speed_kmh: 54, power_w: -1600, duty: -0.3, motor_a: -60, battery_a: -22 },
   hot: { temp_motor: 104, temp_fet: 79 },
   low_battery: { battery_percent: 9, voltage: 60.8 },
   fault: { fault: 7 },

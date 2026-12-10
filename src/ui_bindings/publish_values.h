@@ -43,8 +43,22 @@ inline void ui_publish_values(const dash::Values& v, const dash::Values& old, bo
   PUB_F(tripWh, trip_wh)
   PUB_F(tripWhRegen, trip_wh_regen)
   PUB_F(tripWhKm, trip_wh_km)
+  PUB_I(motorA, esc_motor_a)
+  PUB_I(batteryA, esc_battery_a)
   PUB_I(link, link_state)
   PUB_I(moving, veh_moving)
+  if (all || v.sesTimeS != old.sesTimeS) {
+    char buf[16];
+    dash::formatDuration(v.sesTimeS, buf, sizeof buf);
+    lv_subject_copy_string(&ses_time, buf);
+  }
+  PUB_F(sesAvgKmh, ses_avg_kmh)
+  PUB_F(sesTopKmh, ses_top_kmh)
+  PUB_F(sesPeakKw, ses_peak_kw)
+  PUB_F(sesRegenKw, ses_regen_kw)
+  PUB_I(sesMaxMotor, ses_max_motor)
+  PUB_I(sesMaxFet, ses_max_fet)
+  PUB_F(sesMinVolt, ses_min_volt)
 
 #undef PUB_F
 #undef PUB_I

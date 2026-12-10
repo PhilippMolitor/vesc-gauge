@@ -1,67 +1,35 @@
 <screen permanent="true">
 	<!-- Technical stats: swipe up from any gauge design to open, swipe down to go back.
-	     Fits the round display without scrolling, so the swipe gesture is never taken by a scroll. -->
+	     Two pages side by side, live and session, swiped left and right like the gauges.
+	     Nothing scrolls vertically, so the up and down swipes always reach the screen. -->
 	<styles>
-		<style name="lim_bar_main" bg_color="#bg_content" bg_opa="255" radius="0" border_width="0" pad_all="0" />
-		<style name="lim_bar_ind" bg_color="#fg_dimmed" bg_opa="255" radius="0" />
+		<style name="sdot" width="10" height="10" bg_color="#bg_content" bg_opa="255" border_width="0" radius="0" />
+		<style name="sdot_active" bg_color="#bg_accent" />
 	</styles>
 
 	<view style_bg_color="#bg_main" style_bg_opa="255" width="480" height="480" scrollable="false">
-		<!-- title -->
-		<lv_obj width="content" height="content" align="top_mid" y="40" flex_flow="row" style_pad_column="10" style_flex_cross_place="center" scrollable="false">
+		<lv_obj
+			name="stats_pager"
+			width="480"
+			height="480"
+			align="center"
+			flex_flow="row"
+			style_pad_column="0"
+			scroll_snap_x="center"
+			scroll_one="true"
+			scrollbar_mode="off"
+		>
 			<style name="bare" />
-			<lv_obj width="6" height="24"><style name="accent_bar" /></lv_obj>
-			<lv_label text="TECHNICAL"><style name="txt_label" /></lv_label>
-			<lv_label text="技術詳細"><style name="txt_jp" /></lv_label>
+
+			<stats_live />
+			<stats_session />
 		</lv_obj>
 
-		<!-- grid of readouts -->
-		<lv_obj width="360" height="content" align="center" y="-28" flex_flow="row_wrap" style_pad_column="6" style_pad_row="4" scrollable="false">
+		<!-- page dots -->
+		<lv_obj width="content" height="content" align="bottom_mid" y="-22" flex_flow="row" style_pad_column="8" clickable="false" scrollable="false">
 			<style name="bare" />
-			<stat_cell caption="SPD KM/H" value_subject="speed_kmh" fmt="%.0f" />
-			<stat_cell caption="POWER W" value_subject="esc_power_watt" fmt="%d" />
-			<stat_cell caption="DUTY" value_subject="esc_duty_percent" fmt="%d%%" />
-			<stat_cell caption="VOLT" value_subject="bat_voltage" fmt="%.1f" />
-			<stat_cell caption="BATTERY" value_subject="bat_soc_percent" fmt="%d%%" />
-			<stat_cell caption="FAULT" value_subject="esc_fault" fmt="%02d" />
-			<stat_cell caption="TRIP KM" value_subject="trip_km" fmt="%.1f" />
-			<stat_cell caption="USED WH" value_subject="trip_wh" fmt="%.0f" />
-			<stat_cell caption="REGEN WH" value_subject="trip_wh_regen" fmt="%.0f" />
-			<stat_cell caption="WH/KM" value_subject="trip_wh_km" fmt="%.1f" />
-			<stat_cell caption="MOTOR °C" value_subject="temp_motor" fmt="%d" />
-			<stat_cell caption="ESC °C" value_subject="temp_fet" fmt="%d" />
+			<lv_obj clickable="false"><style name="sdot" /><bind_style name="sdot_active" subject="ui_stats_page" ref_value="0" /></lv_obj>
+			<lv_obj clickable="false"><style name="sdot" /><bind_style name="sdot_active" subject="ui_stats_page" ref_value="1" /></lv_obj>
 		</lv_obj>
-
-		<!-- temperatures and duty against their limits -->
-		<lv_obj width="300" height="content" align="center" y="148" flex_flow="column" style_pad_row="8" scrollable="false">
-			<style name="bare" />
-			<lv_bar width="100%" height="8" min_value="0" max_value="100" bind_value="temp_motor_percent">
-				<style name="lim_bar_main" selector="main" />
-				<style name="lim_bar_ind" selector="indicator" />
-				<bind_style name="bar_warm" subject="temp_motor_state" ref_value="1" selector="indicator" />
-				<bind_style name="bar_hot" subject="temp_motor_state" ref_value="2" selector="indicator" />
-			</lv_bar>
-			<lv_bar width="100%" height="8" min_value="0" max_value="100" bind_value="temp_fet_percent">
-				<style name="lim_bar_main" selector="main" />
-				<style name="lim_bar_ind" selector="indicator" />
-				<bind_style name="bar_warm" subject="temp_fet_state" ref_value="1" selector="indicator" />
-				<bind_style name="bar_hot" subject="temp_fet_state" ref_value="2" selector="indicator" />
-			</lv_bar>
-			<lv_bar width="100%" height="8" min_value="0" max_value="100" bind_value="esc_duty_percent">
-				<style name="lim_bar_main" selector="main" />
-				<style name="lim_bar_ind" selector="indicator" />
-				<bind_style name="bar_warm" subject="esc_duty_state" ref_value="1" selector="indicator" />
-				<bind_style name="bar_hot" subject="esc_duty_state" ref_value="2" selector="indicator" />
-			</lv_bar>
-		</lv_obj>
-		<lv_label text="MOT · ESC · DUTY" align="center" y="184">
-			<style name="txt_mono_key" />
-		</lv_label>
-
-		<!-- link state tag -->
-		<lv_label text="LINK OK" align="center" y="212"><style name="txt_mono_key" /><bind_flag_if_not_eq subject="link_state" flag="hidden" ref_value="1" /></lv_label>
-		<lv_label text="WAITING" align="center" y="212"><style name="txt_mono_key" /><style name="txt_warm" /><bind_flag_if_not_eq subject="link_state" flag="hidden" ref_value="0" /></lv_label>
-		<lv_label text="LINK STALE" align="center" y="212"><style name="txt_mono_key" /><style name="txt_warm" /><bind_flag_if_not_eq subject="link_state" flag="hidden" ref_value="2" /></lv_label>
-		<lv_label text="LINK LOST" align="center" y="212"><style name="txt_mono_key" /><style name="txt_hot" /><bind_flag_if_not_eq subject="link_state" flag="hidden" ref_value="3" /></lv_label>
 	</view>
 </screen>

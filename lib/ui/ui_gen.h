@@ -214,6 +214,16 @@ extern lv_subject_t trip_km;
 extern lv_subject_t trip_wh;
 extern lv_subject_t trip_wh_regen;
 extern lv_subject_t trip_wh_km;
+extern lv_subject_t esc_motor_a;
+extern lv_subject_t esc_battery_a;
+extern lv_subject_t ses_time;
+extern lv_subject_t ses_avg_kmh;
+extern lv_subject_t ses_top_kmh;
+extern lv_subject_t ses_peak_kw;
+extern lv_subject_t ses_regen_kw;
+extern lv_subject_t ses_max_motor;
+extern lv_subject_t ses_max_fet;
+extern lv_subject_t ses_min_volt;
 extern lv_subject_t link_state;
 extern lv_subject_t veh_moving;
 extern lv_subject_t periph_headlight;
@@ -224,6 +234,7 @@ extern lv_subject_t periph_lights_enabled;
 extern lv_subject_t periph_breaklight_enabled;
 extern lv_subject_t ui_speed_unit;
 extern lv_subject_t ui_page;
+extern lv_subject_t ui_stats_page;
 extern lv_subject_t set_speed_scale;
 extern lv_subject_t set_power_scale;
 extern lv_subject_t set_regen_scale;
@@ -307,6 +318,8 @@ void ui_init_gen(const char * asset_path);
 #include "components/settings/set_look_gen.h"
 #include "components/settings/set_stepper_gen.h"
 #include "components/settings/set_toggle_gen.h"
+#include "components/stats/stats_live_gen.h"
+#include "components/stats/stats_session_gen.h"
 #include "screens/boot_gen.h"
 #include "screens/boot_red_gen.h"
 #include "screens/dashboards_gen.h"

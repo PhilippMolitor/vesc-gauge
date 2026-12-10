@@ -18,6 +18,7 @@
 static dash::Input s_in {};
 static dash::Scales s_scales {};
 static dash::Values s_shown {};
+static dash::Session s_session {};
 static bool s_live = true;
 static bool s_dirty = true;
 static bool s_published = false;
@@ -86,6 +87,10 @@ EMSCRIPTEN_KEEPALIVE int sim_input_set(const char* field, double value)
     s_in.tripWh = v;
   else if (!std::strcmp(field, "trip_wh_regen"))
     s_in.tripWhRegen = v;
+  else if (!std::strcmp(field, "motor_a"))
+    s_in.motorCurrentA = v;
+  else if (!std::strcmp(field, "battery_a"))
+    s_in.batteryCurrentA = v;
   else
     return 0;
   s_dirty = true;
@@ -190,8 +195,10 @@ EMSCRIPTEN_KEEPALIVE int sim_pointer(int which)
 
 static void frame()
 {
-  if (s_live && s_dirty) {
-    const dash::Values v = dash::compute(s_in, s_scales);
+  // The session runs on every frame, as the firmware's runs on every publish tick.
+  if (s_live) {
+    s_session.update(s_in, lv_tick_get());
+    const dash::Values v = dash::compute(s_in, s_scales, s_session.stats());
     ui_publish_values(v, s_shown, !s_published);
     s_shown = v;
     s_published = true;

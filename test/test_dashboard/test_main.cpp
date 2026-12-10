@@ -232,6 +232,148 @@ void test_page_for_scroll()
   TEST_ASSERT_EQUAL(0, pageForScroll(480, 480, 0));
 }
 
+void test_currents_are_rounded()
+{
+  auto in = riding();
+  in.motorCurrentA = 120.6f;
+  in.batteryCurrentA = -14.4f;
+  const auto v = compute(in, Scales {});
+  TEST_ASSERT_EQUAL(121, v.motorA);
+  TEST_ASSERT_EQUAL(-14, v.batteryA);
+}
+
+void test_session_counts_ride_time_only_while_moving()
+{
+  Session ses;
+  auto in = riding();
+  ses.update(in, 0);
+  ses.update(in, 500);
+  ses.update(in, 1000);
+  in.speedKmh = 1; // standing
+  ses.update(in, 2000);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 1.0f, ses.stats().movingS);
+  TEST_ASSERT_FLOAT_WITHIN(0.0001f, 48.4f / 3600.0f, ses.stats().movingKm);
+}
+
+void test_session_caps_a_long_gap()
+{
+  Session ses;
+  auto in = riding();
+  ses.update(in, 0);
+  ses.update(in, 60000); // the task stalled for a minute
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, SESSION_MAX_STEP_MS / 1000.0f, ses.stats().movingS);
+}
+
+void test_session_handles_clock_wraparound()
+{
+  Session ses;
+  auto in = riding();
+  ses.update(in, 0xFFFFFF00u);
+  ses.update(in, 0x00000064u); // 356 ms later
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.356f, ses.stats().movingS);
+}
+
+void test_session_keeps_peaks()
+{
+  Session ses;
+  auto in = riding();
+  ses.update(in, 0);
+  in.speedKmh = 92;
+  in.batteryPowerW = 9800;
+  in.tempMotorC = 88;
+  in.voltage = 63.2f;
+  ses.update(in, 50);
+  in.speedKmh = 40;
+  in.batteryPowerW = -1700;
+  in.tempMotorC = 70;
+  in.tempFetC = 55;
+  in.voltage = 72;
+  ses.update(in, 100);
+  const auto& s = ses.stats();
+  TEST_ASSERT_EQUAL_FLOAT(92, s.topKmh);
+  TEST_ASSERT_EQUAL_FLOAT(9800, s.peakW);
+  TEST_ASSERT_EQUAL_FLOAT(1700, s.peakRegenW);
+  TEST_ASSERT_EQUAL_FLOAT(88, s.maxMotorC);
+  TEST_ASSERT_EQUAL_FLOAT(55, s.maxFetC);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 63.2f, s.minVoltage);
+}
+
+void test_session_ignores_readings_without_a_healthy_link()
+{
+  Session ses;
+  auto in = riding();
+  in.link = Link::STALE;
+  in.speedKmh = 150;
+  in.voltage = 0;
+  ses.update(in, 0);
+  ses.update(in, 500);
+  in.link = Link::OK;
+  in.speedKmh = 20;
+  in.voltage = 0; // a missing reading is not sag
+  ses.update(in, 1000);
+  const auto& s = ses.stats();
+  TEST_ASSERT_EQUAL_FLOAT(20, s.topKmh);
+  TEST_ASSERT_EQUAL_FLOAT(0, s.minVoltage);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.5f, s.movingS);
+}
+
+void test_session_ignores_non_finite_input()
+{
+  Session ses;
+  auto in = riding();
+  in.speedKmh = std::numeric_limits<float>::infinity();
+  in.batteryPowerW = std::numeric_limits<float>::quiet_NaN();
+  in.voltage = std::numeric_limits<float>::quiet_NaN();
+  ses.update(in, 0);
+  const auto& s = ses.stats();
+  TEST_ASSERT_EQUAL_FLOAT(0, s.topKmh);
+  TEST_ASSERT_EQUAL_FLOAT(0, s.peakW);
+  TEST_ASSERT_EQUAL_FLOAT(0, s.minVoltage);
+}
+
+void test_session_values()
+{
+  SessionStats st;
+  st.movingS = 1800.7f; // half an hour
+  st.topKmh = 91.6f;
+  st.peakW = 11840;
+  st.peakRegenW = 1960;
+  st.maxMotorC = 88.4f;
+  st.maxFetC = 61.5f;
+  st.minVoltage = 63.24f;
+  st.movingKm = 21;
+  const auto in = riding();
+  const auto v = compute(in, Scales {}, st);
+  TEST_ASSERT_EQUAL(1800, v.sesTimeS);
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 42.0f, v.sesAvgKmh);
+  TEST_ASSERT_EQUAL_FLOAT(92, v.sesTopKmh);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 11.8f, v.sesPeakKw);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 2.0f, v.sesRegenKw);
+  TEST_ASSERT_EQUAL(88, v.sesMaxMotor);
+  TEST_ASSERT_EQUAL(62, v.sesMaxFet);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 63.2f, v.sesMinVolt);
+
+  st.movingS = 5; // too short for an average
+  TEST_ASSERT_EQUAL_FLOAT(0, compute(in, Scales {}, st).sesAvgKmh);
+}
+
+void test_format_duration()
+{
+  char buf[16];
+  TEST_ASSERT_EQUAL(7, formatDuration(0, buf, sizeof buf));
+  TEST_ASSERT_EQUAL_STRING("0:00:00", buf);
+  formatDuration(3723, buf, sizeof buf);
+  TEST_ASSERT_EQUAL_STRING("1:02:03", buf);
+  formatDuration(-5, buf, sizeof buf);
+  TEST_ASSERT_EQUAL_STRING("0:00:00", buf);
+  formatDuration(1000000, buf, sizeof buf);
+  TEST_ASSERT_EQUAL_STRING("99:59:59", buf);
+  char tiny[4];
+  TEST_ASSERT_EQUAL(3, formatDuration(3723, tiny, sizeof tiny));
+  TEST_ASSERT_EQUAL_STRING("1:0", tiny);
+  TEST_ASSERT_EQUAL(0, formatDuration(1, nullptr, 8));
+}
+
 int main()
 {
   UNITY_BEGIN();
@@ -250,5 +392,14 @@ int main()
   RUN_TEST(test_huge_power_saturates_instead_of_overflowing);
   RUN_TEST(test_link_and_fault_pass_through);
   RUN_TEST(test_page_for_scroll);
+  RUN_TEST(test_currents_are_rounded);
+  RUN_TEST(test_session_counts_ride_time_only_while_moving);
+  RUN_TEST(test_session_caps_a_long_gap);
+  RUN_TEST(test_session_handles_clock_wraparound);
+  RUN_TEST(test_session_keeps_peaks);
+  RUN_TEST(test_session_ignores_readings_without_a_healthy_link);
+  RUN_TEST(test_session_ignores_non_finite_input);
+  RUN_TEST(test_session_values);
+  RUN_TEST(test_format_duration);
   return UNITY_END();
 }

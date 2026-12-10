@@ -18,7 +18,8 @@ BASE=(
   bat_voltage=71.4 bat_soc_percent=72 bat_soc_state=2
   temp_motor=58 temp_motor_percent=58 temp_motor_state=0
   temp_fet=41 temp_fet_percent=48 temp_fet_state=0
-  trip_km=12.4 trip_wh=318 trip_wh_regen=41 trip_wh_km=22.3
+  trip_km=12.4 trip_wh=318 trip_wh_regen=41 trip_wh_km=22.3 esc_motor_a=86 esc_battery_a=29
+  ses_time=0:23:41 ses_avg_kmh=31.4 ses_top_kmh=96 ses_peak_kw=11.6 ses_regen_kw=1.9 ses_max_motor=84 ses_max_fet=57 ses_min_volt=63.8
 )
 
 # shot <name> <xml path relative to lib/ui> [subject=value ...]
@@ -60,9 +61,10 @@ for d in hud ring terminal; do
   shot "$d-fault" components/dashboards/dash_$d.xml esc_fault=7 temp_motor=104 temp_motor_percent=100 temp_motor_state=2
 done
 
-# Technical stats (swipe up from the gauges).
+# Technical stats (swipe up from the gauges): the screen on its live page, both pages on their own.
 shot stats             screens/stats.xml
-shot stats-hot         screens/stats.xml temp_motor=104 temp_motor_percent=100 temp_motor_state=2 esc_duty_percent=97 esc_duty_state=2 esc_fault=7 link_state=2
+shot stats-hot         components/stats/stats_live.xml temp_motor=104 temp_motor_percent=100 temp_motor_state=2 esc_duty_percent=97 esc_duty_state=2 esc_fault=7 link_state=2
+shot stats-session     components/stats/stats_session.xml
 
 # Settings (swipe down from the gauges while standing): the top of the screen and its rows.
 shot settings              screens/settings_screen.xml wled_mac=A0:B1:C2:D3:E4:F5 wled_state=1

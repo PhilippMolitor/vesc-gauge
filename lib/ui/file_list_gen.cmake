@@ -15,6 +15,8 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_look_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_stepper_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_toggle_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/stats/stats_live_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/stats/stats_session_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/chakra_petch_bold_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/chakra_petch_bold_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/chakra_petch_semibold_ttf_data.c

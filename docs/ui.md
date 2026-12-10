@@ -11,7 +11,7 @@ The LVGL Pro XML project, generated code, subjects, screens and the look. Entry 
 | `project.xml` | Targets and the LVGL version |
 | `globals.xml` | Subjects, colours and other constants, shared styles, images, fonts |
 | `screens/*.xml` | Screens: `boot`, `boot_red`, `dashboards`, `stats` and `settings_screen` (the last three permanent: created once by `ui_init`, so they keep their scroll position and are switched with `screen_load_event`). A screen file may not be called `settings.xml`: its generated global would collide with the `settings` namespace |
-| `components/*/` | Reusable parts: `gauge_atoms` (speed labels, `stat_readout`, `stat_cell`, `fault_banner`), `dashboards` (one gauge design each), `settings` (settings rows: `set_header`, `set_toggle`, `set_choice`, `set_stepper`, `set_look`). Folder names must be C identifiers: no dashes |
+| `components/*/` | Reusable parts: `gauge_atoms` (speed labels, `stat_readout`, `stat_cell`, `fault_banner`), `dashboards` (one gauge design each), `stats` (the two stats pages), `settings` (settings rows: `set_header`, `set_toggle`, `set_choice`, `set_stepper`, `set_look`). Folder names must be C identifiers: no dashes |
 | `fonts/`, `images/` | Source TTF and PNG files and their converted `*_data.c` |
 | `*_gen.c`, `*_gen.h`, `ui_gen.*`, `*.cmake` | Generated. Never edit (AGENTS.md, rule 4) |
 | `ui.c`, `ui.h` | Hand-written entry: `ui_init` calls the generated `ui_init_gen` |
@@ -49,7 +49,7 @@ The page exposes `window.sim` for agents and scripts:
 | Call | Does |
 | --- | --- |
 | `sim.preset(name)` | `standing`, `riding`, `full_power`, `regen`, `hot`, `low_battery`, `fault` |
-| `sim.input({ speed_kmh, power_w, battery_percent, voltage, temp_motor, temp_fet, duty, fault, trip_km, trip_wh, trip_wh_regen, link })` | Sets telemetry inputs |
+| `sim.input({ speed_kmh, power_w, battery_percent, voltage, temp_motor, temp_fet, duty, fault, trip_km, trip_wh, trip_wh_regen, motor_a, battery_a, link })` | Sets telemetry inputs; the session runs on them from page load |
 | `sim.scale({ speed_kmh, power_w, regen_w, motor_warn, motor_max, fet_warn, fet_max })` | Sets gauge scales, as settings would |
 | `sim.subject(name, value)` / `sim.subject(name)` | Sets or reads any int or float subject in `globals.xml`, e.g. `ui_page`, `ui_speed_unit` |
 | `sim.live(false)` | Stops `dash::compute` so subjects set by hand stay |
@@ -85,13 +85,19 @@ Live values, written by the UI publish task at 30 Hz, only when changed:
 | `bat_soc_percent`, `bat_soc_state` | int | Battery percent from the VESC; 0 low (below 20), 1 mid (below 50), 2 high |
 | `trip_km`, `trip_wh`, `trip_wh_regen` | float | Since boot |
 | `trip_wh_km` | float | Net energy (used minus regenerated) per km since boot; 0 below 0.1 km |
+| `esc_motor_a`, `esc_battery_a` | int | Motor and battery current in A; battery current is negative while regenerating |
+| `ses_time` | string | Ride time since power-on (time above 3 km/h) as `H:MM:SS` |
+| `ses_avg_kmh`, `ses_top_kmh` | float | Average speed over the ride time (0 below 10 s), top speed |
+| `ses_peak_kw`, `ses_regen_kw` | float | Highest power out and highest regen power, positive |
+| `ses_max_motor`, `ses_max_fet`, `ses_min_volt` | int, int, float | Hottest motor and ESC, lowest voltage (sag) |
 | `esc_fault` | int | VESC fault code, 0 for none |
 | `link_state` | int | 0 waiting, 1 ok, 2 stale, 3 lost (docs/architecture.md, Link state) |
 | `veh_moving` | int | 1 above 3 km/h: settings cannot be opened |
 | `periph_*` | int | Lights and turn signals (docs/hardware.md) |
 | `ui_page` | int | The gauge design shown, 0 to 3, written when a swipe ends |
+| `ui_stats_page` | int | The stats page shown: 0 live, 1 session. Not stored |
 
-The rules that turn telemetry into these values (rounding, bands, clamping, non-finite input) are in the headless `lib/Dashboard` (`dash::compute`, tested in `test/test_dashboard`). `src/ui_bindings/` fills its input from `vesc::Telemetry`, smooths speed, and writes only the subjects that changed. Scales and limits come in through `ui_bindings_set_scales`, which the settings module calls; until it does, the `dash::Scales` defaults (the settings defaults) apply.
+The rules that turn telemetry into these values (rounding, bands, clamping, non-finite input) are in the headless `lib/Dashboard` (`dash::compute`, tested in `test/test_dashboard`). Session values come from `dash::Session`, which the publish task updates on every tick: ride time and distance accrue above 3 km/h, peaks keep the highest value seen, and only readings with link ok count, so stale or missing telemetry never sets a record. A gap longer than 1 s between ticks counts as 1 s. The session starts at power-on; nothing stores it. `src/ui_bindings/` fills its input from `vesc::Telemetry`, smooths speed, and writes only the subjects that changed. Scales and limits come in through `ui_bindings_set_scales`, which the settings module calls; until it does, the `dash::Scales` defaults (the settings defaults) apply.
 
 Settings subjects are listed in `docs/settings.md`.
 
@@ -118,11 +124,12 @@ Adding a design: a component in `components/dashboards/`, a child of `pager` in 
 | `dashboards` | left, right | The next or previous design (the pager scrolls) |
 | `dashboards` | up | `stats`, sliding up |
 | `dashboards` | down | `settings_screen`, sliding down, only while `veh_moving` is 0 |
+| `stats` | left, right | The live or the session page |
 | `stats` | down | Back to `dashboards` |
 | `settings_screen` | | Its back button |
 
 LVGL's gesture event bubbles from the pressed object to the screen, where `ui_nav_on_gesture` reads its direction. Gestures that arrive while the last screen load is still animating are ignored, so a quick second swipe cannot chain two loads. Nothing on `dashboards` or `stats` scrolls vertically, which a gesture would otherwise lose to.
-The `stats` screen is the technical view: twelve values in a monospaced grid (speed, power in W, duty, voltage, battery, fault code, trip distance, energy used and regenerated, Wh/km, motor and ESC temperature), bars for motor and ESC temperature and duty against their limits, and the link state.
+The `stats` screen is the technical view, two pages in a pager like the gauges (`stats_pager`, page in `ui_stats_page`, two dots). `stats_live`: twelve values in a monospaced grid (speed, power in W, duty, voltage, battery and motor current, battery percent, motor and ESC temperature, fault code, trip distance, Wh/km), bars for motor and ESC temperature and duty against their limits, and the link state. `stats_session`: ride time, distance, average and top speed, peak power and regen, energy used and regenerated, hottest motor and ESC, lowest voltage, all since power-on.
 
 ## The look
 

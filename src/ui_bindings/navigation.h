@@ -1,8 +1,8 @@
 #pragma once
 
 // Screen navigation (docs/ui.md, Navigation). Left and right swipes page through the gauge designs
-// (the pager scrolls itself); a swipe up opens the technical stats, a swipe down opens settings while
-// the vehicle stands still; on stats, a swipe down goes back. Shared by the firmware (ui_bindings.cpp)
+// and through the stats pages (the pagers scroll themselves); a swipe up opens the technical stats,
+// a swipe down opens settings while the vehicle stands still; on stats, a swipe down goes back. Shared by the firmware (ui_bindings.cpp)
 // and the browser simulator (sim/): LVGL and the generated UI only. Runs on the LVGL task.
 
 #include <dashboard.h>
@@ -17,13 +17,17 @@ inline lv_obj_t*& ui_nav_pager()
   return pager;
 }
 
+// Writes the page a pager shows to the subject passed as user data (ui_page, ui_stats_page).
 inline void ui_nav_on_pager_scroll_end(lv_event_t* e)
 {
   auto* pager = lv_event_get_current_target_obj(e);
+  auto* subject = static_cast<lv_subject_t*>(lv_event_get_user_data(e));
+  if (!pager || !subject)
+    return;
   const int pages = static_cast<int>(lv_obj_get_child_count(pager));
   const int page = dash::pageForScroll(lv_obj_get_scroll_x(pager), lv_obj_get_content_width(pager), pages);
-  if (lv_subject_get_int(&ui_page) != page)
-    lv_subject_set_int(&ui_page, page);
+  if (lv_subject_get_int(subject) != page)
+    lv_subject_set_int(subject, page);
 }
 
 inline void ui_nav_on_gesture(lv_event_t* e)
@@ -71,10 +75,13 @@ inline bool ui_nav_begin()
   ui_nav_pager() = lv_obj_find_by_name(dashboards, "pager");
   if (!ui_nav_pager())
     return false;
-  lv_obj_add_event_cb(ui_nav_pager(), ui_nav_on_pager_scroll_end, LV_EVENT_SCROLL_END, nullptr);
+  lv_obj_add_event_cb(ui_nav_pager(), ui_nav_on_pager_scroll_end, LV_EVENT_SCROLL_END, &ui_page);
   lv_obj_add_event_cb(dashboards, ui_nav_on_gesture, LV_EVENT_GESTURE, nullptr);
-  if (stats)
+  if (stats) {
     lv_obj_add_event_cb(stats, ui_nav_on_gesture, LV_EVENT_GESTURE, nullptr);
+    if (lv_obj_t* stats_pager = lv_obj_find_by_name(stats, "stats_pager"))
+      lv_obj_add_event_cb(stats_pager, ui_nav_on_pager_scroll_end, LV_EVENT_SCROLL_END, &ui_stats_page);
+  }
   return true;
 }
 

@@ -13,6 +13,7 @@ static const char* LOG_TAG = "ui";
 
 static dash::Scales s_scales {};
 static dash::Values s_shown {};
+static dash::Session s_session {};
 static bool s_published = false;
 static uint32_t s_sequence = UINT32_MAX;
 static WeightedMovingAverage<1000, 100> s_speed;
@@ -52,6 +53,8 @@ static dash::Input input_from(const vesc::Telemetry& t, float smoothed_kmh)
   in.tripKm = d.tripKm;
   in.tripWh = d.tripWh;
   in.tripWhRegen = d.tripWhRegen;
+  in.motorCurrentA = t.values().currentMotor;
+  in.batteryCurrentA = t.values().currentIn;
   return in;
 }
 
@@ -63,7 +66,9 @@ void ui_bindings_publish(const vesc::Telemetry& t)
     s_speed.update(t.derived().speedAbsKmh);
   }
 
-  const dash::Values v = dash::compute(input_from(t, s_speed.filteredValue()), s_scales);
+  const dash::Input in = input_from(t, s_speed.filteredValue());
+  s_session.update(in, lv_tick_get());
+  const dash::Values v = dash::compute(in, s_scales, s_session.stats());
   const dash::Values& old = s_shown;
   const bool all = !s_published;
 
