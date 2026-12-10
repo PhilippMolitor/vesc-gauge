@@ -103,7 +103,7 @@ Telemetry does not need it on a multi-VESC vehicle: `GET_VALUES_SETUP` already s
 - Then every 50 ms it asks `GET_VALUES_SETUP_SELECTIVE` with the fields the gauge uses (temperatures, motor and battery current, duty, eRPM, speed, voltage, battery level, energy used and regenerated, distance, fault, number of VESCs, odometer, uptime). If the previous request is still pending it skips the turn: no request piles up behind a slow link.
 - It holds the last `SetupValues`, the firmware info, and the time of the last reply, and reports the link as `waiting`, `ok`, `stale` (500 ms without a reply) or `lost` (2 s) (docs/architecture.md, Link state).
 
-- Once per link-up, after the firmware, it asks `GET_MCCONF` for the thermal limits (below).
+- On link-up and every minute it asks `GET_MCCONF` for the thermal limits (below).
 
 Derived values the screens and automations need are computed from it, not by each consumer: battery power in W (`voltage × input current`, negative while regenerating), motor power, speed in the rider's unit, battery percent.
 
@@ -114,8 +114,8 @@ The VESC cuts motor current itself when the motor or the FETs get hot (`update_o
 - Each of motor and FET has a start and an end temperature (`l_temp_motor_start`, `l_temp_motor_end`, `l_temp_fet_start`, `l_temp_fet_end`). Between them current falls linearly from full to zero. From the end the VESC stops with an over-temperature fault.
 - Drive current ramps down earlier than braking current: `l_temp_accel_dec` (0 to 1, default 0.15) pulls both temperatures towards 25 °C. With 85 to 120 °C and 0.15, drive power falls from 76 °C and is gone at 105.75 °C, while braking lasts to 120 °C. `vesc::driveRamp` computes this, and the gauge shows the drive ramp.
 - There is no small command for these values. `GET_MCCONF` returns the whole motor config (about 490 bytes) in a layout that changes with every firmware. The limits sit after the same 63 bytes since 5.03: one byte each from 6.05, float16 with scale 10 before. `parseThermalLimits` picks the layout from the config signature (5.03 to master of December 2026 are known), else from the firmware version, and refuses values that are not plausible.
-- Telemetry asks once per link-up, after `FW_VERSION`, with a 300 ms timeout and a retry every 5 s. A reply it cannot read stops the asking until the next link-up. A link loss clears the limits, so a swapped VESC is read again.
-- Limits changed in VESC Tool while the gauge stays connected show only after the next link-up.
+- Telemetry asks on link-up, after `FW_VERSION`, then every 60 s, with a 300 ms timeout and a retry every 5 s. The last good limits stay in use meanwhile. The VESC announces no config change on UART: VESC Tool's write is answered only on the port that sent it, so polling is the only way to see new limits. The one exception, the config the VESC sends after a motor detection, goes to the last port that talked, and telemetry takes it when that was the gauge.
+- A first reply it cannot read stops the asking until the next link-up. A link loss clears the limits, so a swapped VESC is read again.
 - Without the limits the gauge uses the settings' fallback ramps (docs/settings.md).
 
 ## In the firmware

@@ -1031,6 +1031,53 @@ void test_telemetry_retries_limits_after_timeout_and_stops_on_unreadable_layout(
   TEST_ASSERT_EQUAL(0, countCommand(keepAlive(20000), Command::GET_MCCONF));
 }
 
+void test_telemetry_refreshes_limits_and_takes_unasked_config()
+{
+  Rig rig;
+  Telemetry t;
+  t.begin(rig.client); // refresh every 60 s
+  linkUp(rig, t);
+  rig.feed(frame(mcconfPayload(SIG_MASTER, true, 85, 100, 85, 120, 0.15f)));
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_EQUAL_FLOAT(120, t.limits().motorEndC);
+
+  auto ride = [&](uint32_t ms) {
+    Bytes all;
+    for (uint32_t done = 0; done < ms; done += 50) {
+      g_now += 50;
+      rig.feed(frame(setupPayload(SetupSample {}, TELEMETRY_SETUP_MASK, true)));
+      rig.client.poll();
+      t.tick();
+      const Bytes w = rig.written();
+      all.insert(all.end(), w.begin(), w.end());
+    }
+    return all;
+  };
+
+  TEST_ASSERT_EQUAL(0, countCommand(ride(59900), Command::GET_MCCONF));
+  TEST_ASSERT_EQUAL(1, countCommand(ride(200), Command::GET_MCCONF));
+  // New limits set in VESC Tool meanwhile: used once the refresh answers.
+  rig.feed(frame(mcconfPayload(SIG_MASTER, true, 85, 100, 90, 130, 0.15f)));
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_EQUAL_FLOAT(130, t.limits().motorEndC);
+
+  // An unreadable refresh keeps the last good limits.
+  ride(60000);
+  rig.feed(frame(mcconfPayload(SIG_MASTER, true, 100, 85, 85, 120, 0.15f)));
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_TRUE(t.hasLimits());
+  TEST_ASSERT_EQUAL_FLOAT(130, t.limits().motorEndC);
+
+  // Config the VESC sends unasked (after a motor detection) is taken too.
+  rig.feed(frame(mcconfPayload(SIG_MASTER, true, 85, 100, 95, 140, 0.15f)));
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_EQUAL_FLOAT(140, t.limits().motorEndC);
+}
+
 int main(int, char**)
 {
   UNITY_BEGIN();
@@ -1079,6 +1126,7 @@ int main(int, char**)
   RUN_TEST(test_drive_ramp_matches_vesc);
   RUN_TEST(test_telemetry_reads_limits_once_per_link_up);
   RUN_TEST(test_telemetry_retries_limits_after_timeout_and_stops_on_unreadable_layout);
+  RUN_TEST(test_telemetry_refreshes_limits_and_takes_unasked_config);
   RUN_TEST(test_telemetry_trip_survives_vesc_reboot);
   RUN_TEST(test_telemetry_ignores_malformed_values);
   return UNITY_END();

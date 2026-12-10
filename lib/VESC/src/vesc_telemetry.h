@@ -33,6 +33,7 @@ struct TelemetryConfig {
   uint32_t firmwareRetryMs { 1000 };
   uint32_t limitsTimeoutMs { 300 }; // GET_MCCONF is about 500 bytes: 45 ms on the wire at 115200 baud
   uint32_t limitsRetryMs { 5000 }; // after a timeout
+  uint32_t limitsRefreshMs { 60000 }; // read again while connected: the VESC announces no config change
   uint32_t staleMs { 500 };
   uint32_t lostMs { 2000 };
   uint32_t setupMask { TELEMETRY_SETUP_MASK };
@@ -71,8 +72,9 @@ class Telemetry {
   const Derived& derived() const noexcept { return m_derived; }
   bool hasFirmware() const noexcept { return m_hasFirmware; }
   const FirmwareInfo& firmware() const noexcept { return m_firmware; }
-  // The VESC's thermal limits, read once per link-up from its motor config (docs/vesc.md, Thermal limits).
-  // False until read, again after a loss, and for firmware whose config layout is unknown.
+  // The VESC's thermal limits from its motor config, read on link-up and every limitsRefreshMs
+  // (docs/vesc.md, Thermal limits). False until read, again after a loss, and for firmware whose config
+  // layout is unknown.
   bool hasLimits() const noexcept { return m_hasLimits; }
   const ThermalLimits& limits() const noexcept { return m_limits; }
   // Increments on every new values reply: compare to know whether anything changed.
@@ -84,6 +86,7 @@ class Telemetry {
   void onSetupValues(const Packet& packet) noexcept;
   void onFirmware(const Packet& packet) noexcept;
   void askLimits(uint32_t now) noexcept;
+  void onLimits(const Packet& packet) noexcept;
   void updateLink() noexcept;
 
   Client* m_client { nullptr };
@@ -106,6 +109,7 @@ class Telemetry {
   bool m_askedLimits { false };
   bool m_limitsRefused { false }; // a reply came that this firmware's layout cannot be read from
   uint32_t m_lastLimitsAskMs { 0 };
+  uint32_t m_limitsReadMs { 0 };
   // Trip baselines: the VESC's counters at the first reply.
   bool m_haveBaseline { false };
   float m_baseWh { 0 };
