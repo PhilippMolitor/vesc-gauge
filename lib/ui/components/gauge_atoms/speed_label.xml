@@ -1,0 +1,23 @@
+<component>
+	<consts>
+		<string name="format" value="%0.f" />
+	</consts>
+	<!-- A fixed-width box (docs/rendering.md, rule 1): give each instance a width and a text_align,
+	     which the labels inherit. -->
+	<view extends="lv_obj" width="300" height="content" scrollable="false">
+		<style name="bare" />
+		<lv_label bind_text="speed_ms" bind_text-fmt="#format" width="100%">
+			<bind_flag_if_not_eq subject="ui_speed_unit" flag="hidden" ref_value="0" />
+		</lv_label>
+		<lv_label bind_text="speed_kmh" bind_text-fmt="#format" width="100%">
+			<bind_flag_if_not_eq subject="ui_speed_unit" flag="hidden" ref_value="1" />
+		</lv_label>
+		<lv_label bind_text="speed_mph" bind_text-fmt="#format" width="100%">
+			<bind_flag_if_not_eq subject="ui_speed_unit" flag="hidden" ref_value="2" />
+		</lv_label>
+	</view>
+
+	<previews>
+		<preview width="320" height="160" style_bg_color="0x000" />
+	</previews>
+</component>

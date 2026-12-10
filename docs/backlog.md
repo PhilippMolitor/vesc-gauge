@@ -45,3 +45,5 @@ Complexity:
 | --- | --- | --- | --- |
 | WLED-1 | Unicast to one WLED by MAC instead of broadcast, with the ESP-NOW acknowledgement as delivery check | Broadcast reaches every WLED around and has no delivery check | S |
 | WLED-2 | Turn signals mirrored on the WLED strip (segment effects) | Visible indicators on the strip | M |
+| WLED-3 | Send without blocking the loop: with channel scan on, one command busy-waits up to 14 channels × 3 sends × 10 ms for the send callbacks | A scan can hold the main loop for hundreds of milliseconds, delaying VESC reads | S |
+| WLED-4 | Find WLED's channel once (scan until the first delivered unicast) and remember it | Scanning every packet is slow; needs WLED-1 for a delivery check | M |

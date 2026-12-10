@@ -1,0 +1,87 @@
+<component>
+	<!-- Ring: a classic round speedometer made modern. A 270° speed ring against the speed scale,
+	     power and regen on a thin inner ring, Michroma numerals, battery and heat in the open bottom. -->
+	<styles>
+		<style name="ring_hero" text_color="#fg_main" text_font="michroma_hero" />
+		<style name="ring_txt" text_color="#fg_dimmed" text_font="michroma_md" />
+		<style name="ring_speed" arc_color="#bg_accent" />
+	</styles>
+
+	<view width="480" height="480" scrollable="false">
+		<style name="bare" />
+		<style name="page" />
+
+		<!-- speed ring -->
+		<lv_arc width="460" height="460" align="center" bg_start_angle="135" bg_end_angle="45" min_value="0" max_value="100"
+			clickable="false" bind_value="speed_percent" style_arc_width="22" style_arc_width-indicator="22">
+			<style name="gauge_arc_main" selector="main" />
+			<style name="gauge_arc_track" selector="main" />
+			<style name="gauge_arc_indicator" selector="indicator" />
+			<style name="ring_speed" selector="indicator" />
+			<style name="gauge_arc_knob" selector="knob" />
+		</lv_arc>
+
+		<!-- power ring (inside), regen grows back from the end -->
+		<lv_arc width="396" height="396" align="center" bg_start_angle="135" bg_end_angle="45" min_value="0" max_value="100"
+			clickable="false" bind_value="esc_power_percent" style_arc_width="6" style_arc_width-indicator="6">
+			<style name="gauge_arc_main" selector="main" />
+			<style name="gauge_arc_track" selector="main" />
+			<style name="gauge_arc_indicator" selector="indicator" />
+			<style name="arc_power_low" selector="indicator" />
+			<style name="gauge_arc_knob" selector="knob" />
+			<bind_style name="arc_power_mid" subject="esc_power_state" ref_value="1" selector="indicator" />
+			<bind_style name="arc_power_high" subject="esc_power_state" ref_value="2" selector="indicator" />
+		</lv_arc>
+		<lv_arc width="396" height="396" align="center" bg_start_angle="135" bg_end_angle="45" mode="reverse" min_value="0" max_value="100"
+			clickable="false" bind_value="esc_regen_percent" style_arc_width="6" style_arc_width-indicator="6">
+			<style name="gauge_arc_main" selector="main" />
+			<style name="gauge_arc_indicator" selector="indicator" />
+			<style name="arc_regen" selector="indicator" />
+			<style name="gauge_arc_knob" selector="knob" />
+		</lv_arc>
+
+		<!-- centre -->
+		<lv_label text="速度" align="center" y="-92">
+			<style name="txt_jp" />
+		</lv_label>
+		<speed_label align="center" y="-14" width="340" style_text_align="center">
+			<style name="ring_hero" />
+		</speed_label>
+		<speed_unit_label align="center" y="52">
+			<style name="ring_txt" />
+		</speed_unit_label>
+		<lv_label bind_text="esc_power_kw" bind_text-fmt="%+.1f KW" align="center" y="88" width="160" style_text_align="center">
+			<style name="ring_txt" />
+			<style name="tc_muted" />
+		</lv_label>
+
+		<!-- the open bottom: battery, temperatures -->
+		<lv_label bind_text="bat_soc_percent" bind_text-fmt="%d%%" align="center" y="150" width="100" style_text_align="center">
+			<style name="ring_txt" />
+			<style name="tc_main" />
+			<bind_style name="txt_warm" subject="bat_soc_state" ref_value="1" />
+			<bind_style name="txt_hot" subject="bat_soc_state" ref_value="0" />
+		</lv_label>
+		<lv_label bind_text="temp_motor" bind_text-fmt="M %d°" align="center" x="-96" y="184" width="90" style_text_align="center">
+			<style name="ring_txt" />
+			<bind_style name="txt_warm" subject="temp_motor_state" ref_value="1" />
+			<bind_style name="txt_hot" subject="temp_motor_state" ref_value="2" />
+		</lv_label>
+		<lv_label bind_text="bat_voltage" bind_text-fmt="%.1fV" align="center" y="184" width="90" style_text_align="center">
+			<style name="ring_txt" />
+			<style name="tc_muted" />
+		</lv_label>
+		<lv_label bind_text="temp_fet" bind_text-fmt="E %d°" align="center" x="96" y="184" width="90" style_text_align="center">
+			<style name="ring_txt" />
+			<bind_style name="txt_warm" subject="temp_fet_state" ref_value="1" />
+			<bind_style name="txt_hot" subject="temp_fet_state" ref_value="2" />
+		</lv_label>
+
+		<!-- inside the ring, above the speed -->
+		<fault_banner align="center" y="-136" width="200" />
+	</view>
+
+	<previews>
+		<preview width="480" height="480" style_radius="240" style_bg_color="0x000" />
+	</previews>
+</component>

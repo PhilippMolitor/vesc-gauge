@@ -4,32 +4,23 @@
 #include <esp_log.h>
 #include <esp_mac.h>
 #include <esp_now.h>
+#include <esp_random.h>
 #include <esp_wifi.h>
+
+#include <atomic>
 
 static constexpr uint32_t WLED_ESP_NOW_TX_REPEATS = 3;
 static constexpr uint32_t WLED_ESP_NOW_TX_TIMEOUT = 10000; // 10000uS = 10ms
 
-static constexpr char* LOG_TAG = "wled_esp_now";
+static const char* LOG_TAG = "wled_esp_now";
 
 static constexpr uint8_t wled_broadcast_addr[] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
 
-typedef struct wled_wizmote_packet {
-  uint8_t program; // 0x91 for ON button, 0x81 for all others
-  uint8_t seq[4]; // Incremetal sequence number 32 bit unsigned integer LSB first
-  uint8_t dt1 = 0x32; // Button Data Type (0x32)
-  uint8_t button; // Identifies which button is being pressed
-  uint8_t dt2 = 0x01; // Battery Level Data Type (0x01)
-  uint8_t batLevel = 90; // Battery Level 0-100
-  uint8_t byte10; // Unknown, maybe checksum
-  uint8_t byte11; // Unknown, maybe checksum
-  uint8_t byte12; // Unknown, maybe checksum
-  uint8_t byte13; // Unknown, maybe checksum
-} wled_wizmote_packet;
 
 static bool state_initialized = false;
 static esp_now_peer_info_t state_espnow_peer_info;
-static bool state_tx_started = false;
-static bool state_tx_ack = false;
+// written by the send callback on the Wi-Fi task, read by the busy wait below
+static std::atomic<bool> state_tx_ack { false };
 
 static void wled_tx_cb(const esp_now_send_info_t* tx_info, esp_now_send_status_t status)
 {
@@ -60,10 +51,9 @@ static void wled_esp_now_send_packet_repeat(const uint8_t* packet, size_t len)
       ESP_LOGE(LOG_TAG, "timeout waiting for ack (repeat %d)", r);
     }
 
-// makes sending more reliable if the interface is busy
-#if WLED_ESP_NOW_TX_REPEATS > 1
-    delayMicroseconds(50);
-#endif
+    // makes sending more reliable if the interface is busy
+    if (WLED_ESP_NOW_TX_REPEATS > 1)
+      delayMicroseconds(50);
   }
 }
 
@@ -165,20 +155,17 @@ uint8_t wled_esp_now_wizmote_cmd(wled_wizmote_cmd cmd)
     return 1;
   }
 
-  static uint32_t seq = 0;
+  // WLED drops a packet whose number equals the last one it took, which is how it ignores the repeats.
+  // A random start keeps the first packet after a reboot from matching the last one before it.
+  static uint32_t seq = esp_random();
   seq++;
 
-  wled_wizmote_packet p;
-  p.seq[0] = byte(seq);
-  p.seq[1] = byte(seq >> 8);
-  p.seq[2] = byte(seq >> 16);
-  p.seq[3] = byte(seq >> 24);
-  p.button = cmd;
-  p.program = cmd == wled_wizmote_cmd::POWER_ON ? 0x91 : 0x81;
+  uint8_t packet[wizmote::PACKET_SIZE];
+  const size_t len = wizmote::encode(packet, sizeof(packet), seq, cmd);
 
-  ESP_LOGI(LOG_TAG, "sending wizmote packet: %d (seq %d)", p.button, seq);
+  ESP_LOGI(LOG_TAG, "sending wizmote packet: %d (seq %u)", cmd, static_cast<unsigned>(seq));
 
-  wled_esp_now_send_packet(reinterpret_cast<uint8_t*>(&p), sizeof(p));
+  wled_esp_now_send_packet(packet, len);
 
   return 0;
 }

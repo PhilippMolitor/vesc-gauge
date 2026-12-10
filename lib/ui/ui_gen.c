@@ -6,9 +6,9 @@
  *      INCLUDES
  *********************/
 
-#include "ui_gen.h"
+#include "ui.h"
 
-#if LV_USE_XML
+#if defined(LV_USE_XML) && LV_USE_XML
 #endif /* LV_USE_XML */
 
 /*********************
@@ -23,9 +23,13 @@
  *  STATIC PROTOTYPES
  **********************/
 
+static void check_font(lv_font_t ** font, const char * name);
+
 /**********************
  *  STATIC VARIABLES
  **********************/
+
+static uint32_t ui_target = UI_COMPILE_TARGET;
 
 /*----------------
  * Translations
@@ -38,6 +42,10 @@
 /*--------------------
  *  Permanent screens
  *-------------------*/
+
+lv_obj_t * dashboards = NULL;
+lv_obj_t * settings_screen = NULL;
+lv_obj_t * stats = NULL;
 
 /*----------------
  * Fonts
@@ -54,20 +62,88 @@ extern uint8_t crixus_expanded_italic_ttf_data[];
 extern size_t crixus_expanded_italic_ttf_data_size;
 lv_font_t * crixus_italic_lg;
 lv_font_t * crixus_italic_xxl;
+lv_font_t * crixus_italic_3xl;
 lv_font_t * crixus_italic_4xl;
+lv_font_t * chakra_bi_hero;
+extern uint8_t chakra_petch_bold_italic_ttf_data[];
+extern size_t chakra_petch_bold_italic_ttf_data_size;
+lv_font_t * chakra_bi_lg;
+lv_font_t * chakra_sb_md;
+extern uint8_t chakra_petch_semibold_ttf_data[];
+extern size_t chakra_petch_semibold_ttf_data_size;
+lv_font_t * michroma_hero;
+extern uint8_t michroma_ttf_data[];
+extern size_t michroma_ttf_data_size;
+lv_font_t * michroma_md;
+lv_font_t * mono_hero;
+extern uint8_t share_tech_mono_ttf_data[];
+extern size_t share_tech_mono_ttf_data_size;
+lv_font_t * mono_lg;
+lv_font_t * mono_md;
+lv_font_t * jp_md;
+extern uint8_t dotgothic16_jp_ttf_data[];
+extern size_t dotgothic16_jp_ttf_data_size;
+lv_font_t * jp_lg;
 
 /*----------------
  * Images
  *----------------*/
 
-const void * yaiba_logo;
+/* Targets: any */
+const void * yaiba_logo = NULL;
 extern const void * yaiba_logo_data;
-const void * yaiba_logo_black;
+const void * yaiba_logo_black = NULL;
 extern const void * yaiba_logo_black_data;
 
 /*----------------
  * Global styles
  *----------------*/
+
+lv_style_t bare;
+lv_style_t page;
+lv_style_t txt_value;
+lv_style_t txt_label;
+lv_style_t txt_muted;
+lv_style_t txt_warm;
+lv_style_t txt_hot;
+lv_style_t accent_bar;
+lv_style_t gauge_arc_main;
+lv_style_t gauge_arc_track;
+lv_style_t gauge_arc_indicator;
+lv_style_t gauge_arc_knob;
+lv_style_t arc_power_low;
+lv_style_t arc_power_mid;
+lv_style_t arc_power_high;
+lv_style_t arc_regen;
+lv_style_t gauge_bar_main;
+lv_style_t gauge_bar_indicator;
+lv_style_t bar_warm;
+lv_style_t bar_hot;
+lv_style_t bar_ok;
+lv_style_t bar_power_mid;
+lv_style_t bar_power_high;
+lv_style_t bar_regen;
+lv_style_t tc_muted;
+lv_style_t tc_main;
+lv_style_t bg_white;
+lv_style_t txt_mono_key;
+lv_style_t txt_mono_val;
+lv_style_t txt_jp;
+lv_style_t rule;
+lv_style_t set_bare;
+lv_style_t set_bar;
+lv_style_t set_rule;
+lv_style_t set_caption;
+lv_style_t set_value;
+lv_style_t set_title;
+lv_style_t set_btn;
+lv_style_t set_btn_pressed;
+lv_style_t set_dropdown;
+lv_style_t set_no_symbol;
+lv_style_t set_dropdown_list;
+lv_style_t set_switch;
+lv_style_t set_switch_on;
+lv_style_t set_knob;
 
 /*----------------
  * Subjects
@@ -83,9 +159,37 @@ lv_subject_t bat_soc_state;
 lv_subject_t speed_ms;
 lv_subject_t speed_kmh;
 lv_subject_t speed_mph;
+lv_subject_t speed_percent;
 lv_subject_t esc_power_watt;
+lv_subject_t esc_power_kw;
 lv_subject_t esc_power_percent;
+lv_subject_t esc_regen_percent;
 lv_subject_t esc_power_state;
+lv_subject_t esc_duty_percent;
+lv_subject_t esc_duty_state;
+lv_subject_t esc_fault;
+lv_subject_t temp_motor;
+lv_subject_t temp_fet;
+lv_subject_t temp_motor_percent;
+lv_subject_t temp_fet_percent;
+lv_subject_t temp_motor_state;
+lv_subject_t temp_fet_state;
+lv_subject_t trip_km;
+lv_subject_t trip_wh;
+lv_subject_t trip_wh_regen;
+lv_subject_t trip_wh_km;
+lv_subject_t esc_motor_a;
+lv_subject_t esc_battery_a;
+lv_subject_t ses_time;
+lv_subject_t ses_avg_kmh;
+lv_subject_t ses_top_kmh;
+lv_subject_t ses_peak_kw;
+lv_subject_t ses_regen_kw;
+lv_subject_t ses_max_motor;
+lv_subject_t ses_max_fet;
+lv_subject_t ses_min_volt;
+lv_subject_t link_state;
+lv_subject_t veh_moving;
 lv_subject_t periph_headlight;
 lv_subject_t periph_taillight;
 lv_subject_t periph_breaklight;
@@ -93,6 +197,49 @@ lv_subject_t periph_turnsignal;
 lv_subject_t periph_lights_enabled;
 lv_subject_t periph_breaklight_enabled;
 lv_subject_t ui_speed_unit;
+lv_subject_t ui_page;
+lv_subject_t ui_stats_page;
+lv_subject_t set_speed_scale;
+lv_subject_t set_power_scale;
+lv_subject_t set_regen_scale;
+lv_subject_t set_motor_warn;
+lv_subject_t set_motor_max;
+lv_subject_t set_fet_warn;
+lv_subject_t set_fet_max;
+lv_subject_t set_vesc_can_id;
+lv_subject_t set_wled_enabled;
+lv_subject_t set_wled_channel;
+lv_subject_t set_auto_enabled;
+lv_subject_t set_auto_fast_kmh;
+lv_subject_t set_auto_regen_w;
+lv_subject_t set_auto_idle_s;
+lv_subject_t set_auto_speed_bri;
+lv_subject_t set_auto_idle_en;
+lv_subject_t set_auto_idle_preset;
+lv_subject_t set_auto_idle_bri;
+lv_subject_t set_auto_riding_en;
+lv_subject_t set_auto_riding_preset;
+lv_subject_t set_auto_riding_bri;
+lv_subject_t set_auto_fast_en;
+lv_subject_t set_auto_fast_preset;
+lv_subject_t set_auto_fast_bri;
+lv_subject_t set_auto_regen_en;
+lv_subject_t set_auto_regen_preset;
+lv_subject_t set_auto_regen_bri;
+lv_subject_t set_auto_hot_en;
+lv_subject_t set_auto_hot_preset;
+lv_subject_t set_auto_hot_bri;
+lv_subject_t set_auto_lost_en;
+lv_subject_t set_auto_lost_preset;
+lv_subject_t set_auto_lost_bri;
+lv_subject_t set_auto_fault_en;
+lv_subject_t set_auto_fault_preset;
+lv_subject_t set_auto_fault_bri;
+lv_subject_t wled_mac;
+lv_subject_t wled_state;
+lv_subject_t wled_power;
+lv_subject_t wled_bri;
+lv_subject_t wled_test;
 
 /**********************
  *      MACROS
@@ -104,36 +251,301 @@ lv_subject_t ui_speed_unit;
 
 void ui_init_gen(const char * asset_path)
 {
-    char buf[256];
-
 
     /*----------------
      * Fonts
      *----------------*/
 
-    /* create tiny ttf font 'manrope_md' from C array */
-    manrope_md = lv_tiny_ttf_create_data(manrope_regular_ttf_data, manrope_regular_ttf_data_size, 24);
-    /* create tiny ttf font 'manrope_bold_md' from C array */
-    manrope_bold_md = lv_tiny_ttf_create_data(manrope_bold_ttf_data, manrope_bold_ttf_data_size, 24);
-    /* create tiny ttf font 'crixus_italic_md' from C array */
-    crixus_italic_md = lv_tiny_ttf_create_data(crixus_expanded_italic_ttf_data, crixus_expanded_italic_ttf_data_size, 16);
-    /* create tiny ttf font 'crixus_italic_lg' from C array */
-    crixus_italic_lg = lv_tiny_ttf_create_data(crixus_expanded_italic_ttf_data, crixus_expanded_italic_ttf_data_size, 24);
-    /* create tiny ttf font 'crixus_italic_xxl' from C array */
-    crixus_italic_xxl = lv_tiny_ttf_create_data(crixus_expanded_italic_ttf_data, crixus_expanded_italic_ttf_data_size, 32);
-    /* create tiny ttf font 'crixus_italic_4xl' from C array */
-    crixus_italic_4xl = lv_tiny_ttf_create_data(crixus_expanded_italic_ttf_data, crixus_expanded_italic_ttf_data_size, 184);
+    /* Targets: any */
 
+    #if UI_CHECK_COMPILE_TARGET(UI_TARGET_ALL)
+    if (ui_check_target(UI_TARGET_ALL)) {
+        if (!manrope_md) {
+            /* manrope_md */
+            /* create tiny ttf font 'manrope_md' from C array */
+            manrope_md = lv_tiny_ttf_create_data(manrope_regular_ttf_data, manrope_regular_ttf_data_size, 24);
+
+        }
+        if (!manrope_bold_md) {
+            /* manrope_bold_md */
+            /* create tiny ttf font 'manrope_bold_md' from C array */
+            manrope_bold_md = lv_tiny_ttf_create_data(manrope_bold_ttf_data, manrope_bold_ttf_data_size, 24);
+
+        }
+        if (!crixus_italic_md) {
+            /* crixus_italic_md */
+            /* create tiny ttf font 'crixus_italic_md' from C array */
+            crixus_italic_md = lv_tiny_ttf_create_data(crixus_expanded_italic_ttf_data, crixus_expanded_italic_ttf_data_size, 16);
+
+        }
+        if (!crixus_italic_lg) {
+            /* crixus_italic_lg */
+            /* create tiny ttf font 'crixus_italic_lg' from C array */
+            crixus_italic_lg = lv_tiny_ttf_create_data(crixus_expanded_italic_ttf_data, crixus_expanded_italic_ttf_data_size, 24);
+
+        }
+        if (!crixus_italic_xxl) {
+            /* crixus_italic_xxl */
+            /* create tiny ttf font 'crixus_italic_xxl' from C array */
+            crixus_italic_xxl = lv_tiny_ttf_create_data(crixus_expanded_italic_ttf_data, crixus_expanded_italic_ttf_data_size, 32);
+
+        }
+        if (!crixus_italic_3xl) {
+            /* crixus_italic_3xl */
+            /* create tiny ttf font 'crixus_italic_3xl' from C array */
+            crixus_italic_3xl = lv_tiny_ttf_create_data(crixus_expanded_italic_ttf_data, crixus_expanded_italic_ttf_data_size, 56);
+
+        }
+        if (!crixus_italic_4xl) {
+            /* crixus_italic_4xl */
+            /* create tiny ttf font 'crixus_italic_4xl' from C array */
+            crixus_italic_4xl = lv_tiny_ttf_create_data(crixus_expanded_italic_ttf_data, crixus_expanded_italic_ttf_data_size, 184);
+
+        }
+        if (!chakra_bi_hero) {
+            /* chakra_bi_hero */
+            /* create tiny ttf font 'chakra_bi_hero' from C array */
+            chakra_bi_hero = lv_tiny_ttf_create_data(chakra_petch_bold_italic_ttf_data, chakra_petch_bold_italic_ttf_data_size, 150);
+
+        }
+        if (!chakra_bi_lg) {
+            /* chakra_bi_lg */
+            /* create tiny ttf font 'chakra_bi_lg' from C array */
+            chakra_bi_lg = lv_tiny_ttf_create_data(chakra_petch_bold_italic_ttf_data, chakra_petch_bold_italic_ttf_data_size, 28);
+
+        }
+        if (!chakra_sb_md) {
+            /* chakra_sb_md */
+            /* create tiny ttf font 'chakra_sb_md' from C array */
+            chakra_sb_md = lv_tiny_ttf_create_data(chakra_petch_semibold_ttf_data, chakra_petch_semibold_ttf_data_size, 18);
+
+        }
+        if (!michroma_hero) {
+            /* michroma_hero */
+            /* create tiny ttf font 'michroma_hero' from C array */
+            michroma_hero = lv_tiny_ttf_create_data(michroma_ttf_data, michroma_ttf_data_size, 108);
+
+        }
+        if (!michroma_md) {
+            /* michroma_md */
+            /* create tiny ttf font 'michroma_md' from C array */
+            michroma_md = lv_tiny_ttf_create_data(michroma_ttf_data, michroma_ttf_data_size, 16);
+
+        }
+        if (!mono_hero) {
+            /* mono_hero */
+            /* create tiny ttf font 'mono_hero' from C array */
+            mono_hero = lv_tiny_ttf_create_data(share_tech_mono_ttf_data, share_tech_mono_ttf_data_size, 132);
+
+        }
+        if (!mono_lg) {
+            /* mono_lg */
+            /* create tiny ttf font 'mono_lg' from C array */
+            mono_lg = lv_tiny_ttf_create_data(share_tech_mono_ttf_data, share_tech_mono_ttf_data_size, 26);
+
+        }
+        if (!mono_md) {
+            /* mono_md */
+            /* create tiny ttf font 'mono_md' from C array */
+            mono_md = lv_tiny_ttf_create_data(share_tech_mono_ttf_data, share_tech_mono_ttf_data_size, 20);
+
+        }
+        if (!jp_md) {
+            /* jp_md */
+            /* create tiny ttf font 'jp_md' from C array */
+            jp_md = lv_tiny_ttf_create_data(dotgothic16_jp_ttf_data, dotgothic16_jp_ttf_data_size, 16);
+
+        }
+        if (!jp_lg) {
+            /* jp_lg */
+            /* create tiny ttf font 'jp_lg' from C array */
+            jp_lg = lv_tiny_ttf_create_data(dotgothic16_jp_ttf_data, dotgothic16_jp_ttf_data_size, 32);
+
+        }
+    }
+    #endif
 
     /*----------------
      * Images
      *----------------*/
-    yaiba_logo = &yaiba_logo_data;
-    yaiba_logo_black = &yaiba_logo_black_data;
+
+    /* Targets: any */
+    #if UI_CHECK_COMPILE_TARGET(UI_TARGET_ALL)
+    if (ui_check_target(UI_TARGET_ALL)) {
+        /* yaiba_logo */
+        if (!yaiba_logo) {
+            yaiba_logo = &yaiba_logo_data;
+        }
+        /* yaiba_logo_black */
+        if (!yaiba_logo_black) {
+            yaiba_logo_black = &yaiba_logo_black_data;
+        }
+    }
+    #endif
 
     /*----------------
      * Global styles
      *----------------*/
+
+    static bool style_inited = false;
+
+    if (!style_inited) {
+        /*Init all styles*/
+        lv_style_init(&bare);
+        lv_style_init(&page);
+        lv_style_init(&txt_value);
+        lv_style_init(&txt_label);
+        lv_style_init(&txt_muted);
+        lv_style_init(&txt_warm);
+        lv_style_init(&txt_hot);
+        lv_style_init(&accent_bar);
+        lv_style_init(&gauge_arc_main);
+        lv_style_init(&gauge_arc_track);
+        lv_style_init(&gauge_arc_indicator);
+        lv_style_init(&gauge_arc_knob);
+        lv_style_init(&arc_power_low);
+        lv_style_init(&arc_power_mid);
+        lv_style_init(&arc_power_high);
+        lv_style_init(&arc_regen);
+        lv_style_init(&gauge_bar_main);
+        lv_style_init(&gauge_bar_indicator);
+        lv_style_init(&bar_warm);
+        lv_style_init(&bar_hot);
+        lv_style_init(&bar_ok);
+        lv_style_init(&bar_power_mid);
+        lv_style_init(&bar_power_high);
+        lv_style_init(&bar_regen);
+        lv_style_init(&tc_muted);
+        lv_style_init(&tc_main);
+        lv_style_init(&bg_white);
+        lv_style_init(&txt_mono_key);
+        lv_style_init(&txt_mono_val);
+        lv_style_init(&txt_jp);
+        lv_style_init(&rule);
+        lv_style_init(&set_bare);
+        lv_style_init(&set_bar);
+        lv_style_init(&set_rule);
+        lv_style_init(&set_caption);
+        lv_style_init(&set_value);
+        lv_style_init(&set_title);
+        lv_style_init(&set_btn);
+        lv_style_init(&set_btn_pressed);
+        lv_style_init(&set_dropdown);
+        lv_style_init(&set_no_symbol);
+        lv_style_init(&set_dropdown_list);
+        lv_style_init(&set_switch);
+        lv_style_init(&set_switch_on);
+        lv_style_init(&set_knob);
+
+        lv_style_set_bg_opa(&bare, 0);
+        lv_style_set_border_width(&bare, 0);
+        lv_style_set_pad_all(&bare, 0);
+        lv_style_set_radius(&bare, 0);
+        lv_style_set_bg_color(&page, BG_MAIN);
+        lv_style_set_bg_opa(&page, 255);
+        lv_style_set_text_color(&txt_value, FG_MAIN);
+        lv_style_set_text_font(&txt_value, crixus_italic_lg);
+        lv_style_set_text_color(&txt_label, FG_DIMMED);
+        lv_style_set_text_font(&txt_label, crixus_italic_md);
+        lv_style_set_text_color(&txt_muted, FG_MUTED);
+        lv_style_set_text_font(&txt_muted, crixus_italic_md);
+        lv_style_set_text_color(&txt_warm, WARN);
+        lv_style_set_text_color(&txt_hot, HOT);
+        lv_style_set_bg_color(&accent_bar, BG_ACCENT);
+        lv_style_set_bg_opa(&accent_bar, 255);
+        lv_style_set_border_width(&accent_bar, 0);
+        lv_style_set_radius(&accent_bar, 0);
+        lv_style_set_radius(&gauge_arc_main, 0);
+        lv_style_set_arc_opa(&gauge_arc_main, 0);
+        lv_style_set_arc_rounded(&gauge_arc_main, false);
+        lv_style_set_pad_all(&gauge_arc_main, 0);
+        lv_style_set_arc_color(&gauge_arc_track, BG_CONTENT);
+        lv_style_set_arc_opa(&gauge_arc_track, 255);
+        lv_style_set_arc_rounded(&gauge_arc_track, false);
+        lv_style_set_arc_rounded(&gauge_arc_indicator, false);
+        lv_style_set_bg_opa(&gauge_arc_knob, 0);
+        lv_style_set_pad_all(&gauge_arc_knob, 0);
+        lv_style_set_arc_color(&arc_power_low, POWER_LOW);
+        lv_style_set_arc_color(&arc_power_mid, POWER_MID);
+        lv_style_set_arc_color(&arc_power_high, POWER_HIGH);
+        lv_style_set_arc_color(&arc_regen, REGEN);
+        lv_style_set_bg_color(&gauge_bar_main, BG_CONTENT);
+        lv_style_set_bg_opa(&gauge_bar_main, 255);
+        lv_style_set_radius(&gauge_bar_main, 0);
+        lv_style_set_border_width(&gauge_bar_main, 0);
+        lv_style_set_pad_all(&gauge_bar_main, 0);
+        lv_style_set_bg_color(&gauge_bar_indicator, FG_MAIN);
+        lv_style_set_bg_opa(&gauge_bar_indicator, 255);
+        lv_style_set_radius(&gauge_bar_indicator, 0);
+        lv_style_set_bg_color(&bar_warm, WARN);
+        lv_style_set_bg_color(&bar_hot, HOT);
+        lv_style_set_bg_color(&bar_ok, POWER_LOW);
+        lv_style_set_bg_color(&bar_power_mid, POWER_MID);
+        lv_style_set_bg_color(&bar_power_high, POWER_HIGH);
+        lv_style_set_bg_color(&bar_regen, REGEN);
+        lv_style_set_text_color(&tc_muted, FG_MUTED);
+        lv_style_set_text_color(&tc_main, FG_MAIN);
+        lv_style_set_bg_color(&bg_white, FG_MAIN);
+        lv_style_set_text_color(&txt_mono_key, FG_MUTED);
+        lv_style_set_text_font(&txt_mono_key, mono_md);
+        lv_style_set_text_color(&txt_mono_val, FG_MAIN);
+        lv_style_set_text_font(&txt_mono_val, mono_lg);
+        lv_style_set_text_color(&txt_jp, FG_MUTED);
+        lv_style_set_text_font(&txt_jp, jp_md);
+        lv_style_set_bg_color(&rule, FG_MUTED);
+        lv_style_set_bg_opa(&rule, 255);
+        lv_style_set_border_width(&rule, 0);
+        lv_style_set_radius(&rule, 0);
+        lv_style_set_bg_opa(&set_bare, 0);
+        lv_style_set_border_width(&set_bare, 0);
+        lv_style_set_pad_all(&set_bare, 0);
+        lv_style_set_radius(&set_bare, 0);
+        lv_style_set_shadow_width(&set_bare, 0);
+        lv_style_set_outline_width(&set_bare, 0);
+        lv_style_set_bg_color(&set_bar, BG_ACCENT);
+        lv_style_set_bg_opa(&set_bar, 255);
+        lv_style_set_border_width(&set_bar, 0);
+        lv_style_set_radius(&set_bar, 0);
+        lv_style_set_bg_color(&set_rule, BG_CONTENT);
+        lv_style_set_bg_opa(&set_rule, 255);
+        lv_style_set_border_width(&set_rule, 0);
+        lv_style_set_radius(&set_rule, 0);
+        lv_style_set_text_color(&set_caption, FG_DIMMED);
+        lv_style_set_text_font(&set_caption, crixus_italic_md);
+        lv_style_set_text_color(&set_value, FG_MAIN);
+        lv_style_set_text_font(&set_value, crixus_italic_lg);
+        lv_style_set_text_color(&set_title, FG_MAIN);
+        lv_style_set_text_font(&set_title, crixus_italic_xxl);
+        lv_style_set_bg_color(&set_btn, BG_CONTENT);
+        lv_style_set_bg_opa(&set_btn, 255);
+        lv_style_set_border_width(&set_btn, 0);
+        lv_style_set_radius(&set_btn, 0);
+        lv_style_set_shadow_width(&set_btn, 0);
+        lv_style_set_text_color(&set_btn, FG_MAIN);
+        lv_style_set_text_font(&set_btn, crixus_italic_lg);
+        lv_style_set_bg_color(&set_btn_pressed, BG_ACCENT);
+        lv_style_set_bg_color(&set_dropdown, BG_CONTENT);
+        lv_style_set_bg_opa(&set_dropdown, 255);
+        lv_style_set_border_width(&set_dropdown, 0);
+        lv_style_set_radius(&set_dropdown, 0);
+        lv_style_set_text_color(&set_dropdown, FG_MAIN);
+        lv_style_set_text_font(&set_dropdown, crixus_italic_md);
+        lv_style_set_pad_ver(&set_dropdown, 8);
+        lv_style_set_pad_hor(&set_dropdown, 10);
+        lv_style_set_text_opa(&set_no_symbol, 0);
+        lv_style_set_max_height(&set_dropdown_list, 220);
+        lv_style_set_bg_color(&set_switch, BG_CONTENT);
+        lv_style_set_bg_opa(&set_switch, 255);
+        lv_style_set_radius(&set_switch, 0);
+        lv_style_set_bg_color(&set_switch_on, BG_ACCENT);
+        lv_style_set_bg_opa(&set_switch_on, 255);
+        lv_style_set_radius(&set_switch_on, 0);
+        lv_style_set_bg_color(&set_knob, FG_MAIN);
+        lv_style_set_radius(&set_knob, 0);
+        lv_style_set_pad_all(&set_knob, -4);
+
+        style_inited = true;
+    }
 
     /*----------------
      * Subjects
@@ -150,13 +562,64 @@ void ui_init_gen(const char * asset_path)
     lv_subject_init_float(&speed_ms, 0);
     lv_subject_init_float(&speed_kmh, 0);
     lv_subject_init_float(&speed_mph, 0);
+    lv_subject_init_int(&speed_percent, 0);
+    lv_subject_set_min_value_int(&speed_percent, 0);
+    lv_subject_set_max_value_int(&speed_percent, 100);
     lv_subject_init_int(&esc_power_watt, 0);
+    lv_subject_init_float(&esc_power_kw, 0);
     lv_subject_init_int(&esc_power_percent, 0);
     lv_subject_set_min_value_int(&esc_power_percent, 0);
     lv_subject_set_max_value_int(&esc_power_percent, 100);
+    lv_subject_init_int(&esc_regen_percent, 0);
+    lv_subject_set_min_value_int(&esc_regen_percent, 0);
+    lv_subject_set_max_value_int(&esc_regen_percent, 100);
     lv_subject_init_int(&esc_power_state, 0);
     lv_subject_set_min_value_int(&esc_power_state, -1);
     lv_subject_set_max_value_int(&esc_power_state, 2);
+    lv_subject_init_int(&esc_duty_percent, 0);
+    lv_subject_set_min_value_int(&esc_duty_percent, 0);
+    lv_subject_set_max_value_int(&esc_duty_percent, 100);
+    lv_subject_init_int(&esc_duty_state, 0);
+    lv_subject_set_min_value_int(&esc_duty_state, 0);
+    lv_subject_set_max_value_int(&esc_duty_state, 2);
+    lv_subject_init_int(&esc_fault, 0);
+    lv_subject_init_int(&temp_motor, 0);
+    lv_subject_init_int(&temp_fet, 0);
+    lv_subject_init_int(&temp_motor_percent, 0);
+    lv_subject_set_min_value_int(&temp_motor_percent, 0);
+    lv_subject_set_max_value_int(&temp_motor_percent, 100);
+    lv_subject_init_int(&temp_fet_percent, 0);
+    lv_subject_set_min_value_int(&temp_fet_percent, 0);
+    lv_subject_set_max_value_int(&temp_fet_percent, 100);
+    lv_subject_init_int(&temp_motor_state, 0);
+    lv_subject_set_min_value_int(&temp_motor_state, 0);
+    lv_subject_set_max_value_int(&temp_motor_state, 2);
+    lv_subject_init_int(&temp_fet_state, 0);
+    lv_subject_set_min_value_int(&temp_fet_state, 0);
+    lv_subject_set_max_value_int(&temp_fet_state, 2);
+    lv_subject_init_float(&trip_km, 0);
+    lv_subject_init_float(&trip_wh, 0);
+    lv_subject_init_float(&trip_wh_regen, 0);
+    lv_subject_init_float(&trip_wh_km, 0);
+    lv_subject_init_int(&esc_motor_a, 0);
+    lv_subject_init_int(&esc_battery_a, 0);
+    static char ses_time_buf[UI_SUBJECT_STRING_LENGTH];
+    static char ses_time_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&ses_time, ses_time_buf, ses_time_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "0:00:00");
+    lv_subject_init_float(&ses_avg_kmh, 0);
+    lv_subject_init_float(&ses_top_kmh, 0);
+    lv_subject_init_float(&ses_peak_kw, 0);
+    lv_subject_init_float(&ses_regen_kw, 0);
+    lv_subject_init_int(&ses_max_motor, 0);
+    lv_subject_init_int(&ses_max_fet, 0);
+    lv_subject_init_float(&ses_min_volt, 0);
+    lv_subject_init_int(&link_state, 0);
+    lv_subject_set_min_value_int(&link_state, 0);
+    lv_subject_set_max_value_int(&link_state, 3);
+    lv_subject_init_int(&veh_moving, 0);
+    lv_subject_set_min_value_int(&veh_moving, 0);
+    lv_subject_set_max_value_int(&veh_moving, 1);
     lv_subject_init_int(&periph_headlight, 0);
     lv_subject_set_min_value_int(&periph_headlight, 0);
     lv_subject_set_max_value_int(&periph_headlight, 1);
@@ -168,21 +631,171 @@ void ui_init_gen(const char * asset_path)
     lv_subject_set_max_value_int(&periph_breaklight, 1);
     lv_subject_init_int(&periph_turnsignal, 0);
     lv_subject_set_min_value_int(&periph_turnsignal, -1);
-    lv_subject_set_max_value_int(&periph_turnsignal, 1);
+    lv_subject_set_max_value_int(&periph_turnsignal, 2);
     lv_subject_init_int(&periph_lights_enabled, 0);
     lv_subject_set_min_value_int(&periph_lights_enabled, 0);
     lv_subject_set_max_value_int(&periph_lights_enabled, 1);
     lv_subject_init_int(&periph_breaklight_enabled, 0);
     lv_subject_set_min_value_int(&periph_breaklight_enabled, 0);
     lv_subject_set_max_value_int(&periph_breaklight_enabled, 1);
-    lv_subject_init_int(&ui_speed_unit, 0);
+    lv_subject_init_int(&ui_speed_unit, 1);
+    lv_subject_init_int(&ui_page, 0);
+    lv_subject_set_min_value_int(&ui_page, 0);
+    lv_subject_set_max_value_int(&ui_page, 3);
+    lv_subject_init_int(&ui_stats_page, 0);
+    lv_subject_set_min_value_int(&ui_stats_page, 0);
+    lv_subject_set_max_value_int(&ui_stats_page, 1);
+    lv_subject_init_int(&set_speed_scale, 80);
+    lv_subject_set_min_value_int(&set_speed_scale, 10);
+    lv_subject_set_max_value_int(&set_speed_scale, 200);
+    lv_subject_init_int(&set_power_scale, 6000);
+    lv_subject_set_min_value_int(&set_power_scale, 500);
+    lv_subject_set_max_value_int(&set_power_scale, 30000);
+    lv_subject_init_int(&set_regen_scale, 2000);
+    lv_subject_set_min_value_int(&set_regen_scale, 100);
+    lv_subject_set_max_value_int(&set_regen_scale, 10000);
+    lv_subject_init_int(&set_motor_warn, 80);
+    lv_subject_set_min_value_int(&set_motor_warn, 40);
+    lv_subject_set_max_value_int(&set_motor_warn, 150);
+    lv_subject_init_int(&set_motor_max, 100);
+    lv_subject_set_min_value_int(&set_motor_max, 40);
+    lv_subject_set_max_value_int(&set_motor_max, 150);
+    lv_subject_init_int(&set_fet_warn, 70);
+    lv_subject_set_min_value_int(&set_fet_warn, 40);
+    lv_subject_set_max_value_int(&set_fet_warn, 110);
+    lv_subject_init_int(&set_fet_max, 85);
+    lv_subject_set_min_value_int(&set_fet_max, 40);
+    lv_subject_set_max_value_int(&set_fet_max, 110);
+    lv_subject_init_int(&set_vesc_can_id, 0);
+    lv_subject_set_min_value_int(&set_vesc_can_id, 0);
+    lv_subject_set_max_value_int(&set_vesc_can_id, 253);
+    lv_subject_init_int(&set_wled_enabled, 1);
+    lv_subject_set_min_value_int(&set_wled_enabled, 0);
+    lv_subject_set_max_value_int(&set_wled_enabled, 1);
+    lv_subject_init_int(&set_wled_channel, 0);
+    lv_subject_set_min_value_int(&set_wled_channel, 0);
+    lv_subject_set_max_value_int(&set_wled_channel, 14);
+    lv_subject_init_int(&set_auto_enabled, 1);
+    lv_subject_set_min_value_int(&set_auto_enabled, 0);
+    lv_subject_set_max_value_int(&set_auto_enabled, 1);
+    lv_subject_init_int(&set_auto_fast_kmh, 40);
+    lv_subject_set_min_value_int(&set_auto_fast_kmh, 10);
+    lv_subject_set_max_value_int(&set_auto_fast_kmh, 150);
+    lv_subject_init_int(&set_auto_regen_w, 300);
+    lv_subject_set_min_value_int(&set_auto_regen_w, 50);
+    lv_subject_set_max_value_int(&set_auto_regen_w, 5000);
+    lv_subject_init_int(&set_auto_idle_s, 5);
+    lv_subject_set_min_value_int(&set_auto_idle_s, 1);
+    lv_subject_set_max_value_int(&set_auto_idle_s, 120);
+    lv_subject_init_int(&set_auto_speed_bri, 0);
+    lv_subject_set_min_value_int(&set_auto_speed_bri, 0);
+    lv_subject_set_max_value_int(&set_auto_speed_bri, 1);
+    lv_subject_init_int(&set_auto_idle_en, 1);
+    lv_subject_set_min_value_int(&set_auto_idle_en, 0);
+    lv_subject_set_max_value_int(&set_auto_idle_en, 1);
+    lv_subject_init_int(&set_auto_idle_preset, 1);
+    lv_subject_set_min_value_int(&set_auto_idle_preset, 0);
+    lv_subject_set_max_value_int(&set_auto_idle_preset, 16);
+    lv_subject_init_int(&set_auto_idle_bri, 3);
+    lv_subject_set_min_value_int(&set_auto_idle_bri, 0);
+    lv_subject_set_max_value_int(&set_auto_idle_bri, 11);
+    lv_subject_init_int(&set_auto_riding_en, 1);
+    lv_subject_set_min_value_int(&set_auto_riding_en, 0);
+    lv_subject_set_max_value_int(&set_auto_riding_en, 1);
+    lv_subject_init_int(&set_auto_riding_preset, 2);
+    lv_subject_set_min_value_int(&set_auto_riding_preset, 0);
+    lv_subject_set_max_value_int(&set_auto_riding_preset, 16);
+    lv_subject_init_int(&set_auto_riding_bri, 6);
+    lv_subject_set_min_value_int(&set_auto_riding_bri, 0);
+    lv_subject_set_max_value_int(&set_auto_riding_bri, 11);
+    lv_subject_init_int(&set_auto_fast_en, 1);
+    lv_subject_set_min_value_int(&set_auto_fast_en, 0);
+    lv_subject_set_max_value_int(&set_auto_fast_en, 1);
+    lv_subject_init_int(&set_auto_fast_preset, 3);
+    lv_subject_set_min_value_int(&set_auto_fast_preset, 0);
+    lv_subject_set_max_value_int(&set_auto_fast_preset, 16);
+    lv_subject_init_int(&set_auto_fast_bri, 10);
+    lv_subject_set_min_value_int(&set_auto_fast_bri, 0);
+    lv_subject_set_max_value_int(&set_auto_fast_bri, 11);
+    lv_subject_init_int(&set_auto_regen_en, 1);
+    lv_subject_set_min_value_int(&set_auto_regen_en, 0);
+    lv_subject_set_max_value_int(&set_auto_regen_en, 1);
+    lv_subject_init_int(&set_auto_regen_preset, 4);
+    lv_subject_set_min_value_int(&set_auto_regen_preset, 0);
+    lv_subject_set_max_value_int(&set_auto_regen_preset, 16);
+    lv_subject_init_int(&set_auto_regen_bri, 8);
+    lv_subject_set_min_value_int(&set_auto_regen_bri, 0);
+    lv_subject_set_max_value_int(&set_auto_regen_bri, 11);
+    lv_subject_init_int(&set_auto_hot_en, 1);
+    lv_subject_set_min_value_int(&set_auto_hot_en, 0);
+    lv_subject_set_max_value_int(&set_auto_hot_en, 1);
+    lv_subject_init_int(&set_auto_hot_preset, 5);
+    lv_subject_set_min_value_int(&set_auto_hot_preset, 0);
+    lv_subject_set_max_value_int(&set_auto_hot_preset, 16);
+    lv_subject_init_int(&set_auto_hot_bri, 10);
+    lv_subject_set_min_value_int(&set_auto_hot_bri, 0);
+    lv_subject_set_max_value_int(&set_auto_hot_bri, 11);
+    lv_subject_init_int(&set_auto_lost_en, 1);
+    lv_subject_set_min_value_int(&set_auto_lost_en, 0);
+    lv_subject_set_max_value_int(&set_auto_lost_en, 1);
+    lv_subject_init_int(&set_auto_lost_preset, 0);
+    lv_subject_set_min_value_int(&set_auto_lost_preset, 0);
+    lv_subject_set_max_value_int(&set_auto_lost_preset, 16);
+    lv_subject_init_int(&set_auto_lost_bri, 2);
+    lv_subject_set_min_value_int(&set_auto_lost_bri, 0);
+    lv_subject_set_max_value_int(&set_auto_lost_bri, 11);
+    lv_subject_init_int(&set_auto_fault_en, 1);
+    lv_subject_set_min_value_int(&set_auto_fault_en, 0);
+    lv_subject_set_max_value_int(&set_auto_fault_en, 1);
+    lv_subject_init_int(&set_auto_fault_preset, 6);
+    lv_subject_set_min_value_int(&set_auto_fault_preset, 0);
+    lv_subject_set_max_value_int(&set_auto_fault_preset, 16);
+    lv_subject_init_int(&set_auto_fault_bri, 10);
+    lv_subject_set_min_value_int(&set_auto_fault_bri, 0);
+    lv_subject_set_max_value_int(&set_auto_fault_bri, 11);
+    static char wled_mac_buf[UI_SUBJECT_STRING_LENGTH];
+    static char wled_mac_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&wled_mac, wled_mac_buf, wled_mac_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "--:--:--:--:--:--");
+    lv_subject_init_int(&wled_state, 7);
+    lv_subject_set_min_value_int(&wled_state, 0);
+    lv_subject_set_max_value_int(&wled_state, 7);
+    lv_subject_init_int(&wled_power, 1);
+    lv_subject_set_min_value_int(&wled_power, 0);
+    lv_subject_set_max_value_int(&wled_power, 1);
+    lv_subject_init_int(&wled_bri, 5);
+    lv_subject_set_min_value_int(&wled_bri, 1);
+    lv_subject_set_max_value_int(&wled_bri, 10);
+    lv_subject_init_int(&wled_test, 0);
+    lv_subject_set_min_value_int(&wled_test, 0);
+    lv_subject_set_max_value_int(&wled_test, 7);
 
     /*----------------
      * Translations
      *----------------*/
 
-#if LV_USE_XML
+#if defined(LV_USE_XML) && LV_USE_XML
     /* Register widgets */
+
+    /* Check all fonts / default if needed. This prevents fonts that are used in one target but
+       defined in another from causing assertion failures during rendering of the Preview. */
+    check_font(&manrope_md, "manrope_md");
+    check_font(&manrope_bold_md, "manrope_bold_md");
+    check_font(&crixus_italic_md, "crixus_italic_md");
+    check_font(&crixus_italic_lg, "crixus_italic_lg");
+    check_font(&crixus_italic_xxl, "crixus_italic_xxl");
+    check_font(&crixus_italic_3xl, "crixus_italic_3xl");
+    check_font(&crixus_italic_4xl, "crixus_italic_4xl");
+    check_font(&chakra_bi_hero, "chakra_bi_hero");
+    check_font(&chakra_bi_lg, "chakra_bi_lg");
+    check_font(&chakra_sb_md, "chakra_sb_md");
+    check_font(&michroma_hero, "michroma_hero");
+    check_font(&michroma_md, "michroma_md");
+    check_font(&mono_hero, "mono_hero");
+    check_font(&mono_lg, "mono_lg");
+    check_font(&mono_md, "mono_md");
+    check_font(&jp_md, "jp_md");
+    check_font(&jp_lg, "jp_lg");
 
     /* Register fonts */
     lv_xml_register_font(NULL, "manrope_md", manrope_md);
@@ -190,7 +803,18 @@ void ui_init_gen(const char * asset_path)
     lv_xml_register_font(NULL, "crixus_italic_md", crixus_italic_md);
     lv_xml_register_font(NULL, "crixus_italic_lg", crixus_italic_lg);
     lv_xml_register_font(NULL, "crixus_italic_xxl", crixus_italic_xxl);
+    lv_xml_register_font(NULL, "crixus_italic_3xl", crixus_italic_3xl);
     lv_xml_register_font(NULL, "crixus_italic_4xl", crixus_italic_4xl);
+    lv_xml_register_font(NULL, "chakra_bi_hero", chakra_bi_hero);
+    lv_xml_register_font(NULL, "chakra_bi_lg", chakra_bi_lg);
+    lv_xml_register_font(NULL, "chakra_sb_md", chakra_sb_md);
+    lv_xml_register_font(NULL, "michroma_hero", michroma_hero);
+    lv_xml_register_font(NULL, "michroma_md", michroma_md);
+    lv_xml_register_font(NULL, "mono_hero", mono_hero);
+    lv_xml_register_font(NULL, "mono_lg", mono_lg);
+    lv_xml_register_font(NULL, "mono_md", mono_md);
+    lv_xml_register_font(NULL, "jp_md", jp_md);
+    lv_xml_register_font(NULL, "jp_lg", jp_lg);
 
     /* Register subjects */
     lv_xml_register_subject(NULL, "bat_voltage", &bat_voltage);
@@ -203,9 +827,37 @@ void ui_init_gen(const char * asset_path)
     lv_xml_register_subject(NULL, "speed_ms", &speed_ms);
     lv_xml_register_subject(NULL, "speed_kmh", &speed_kmh);
     lv_xml_register_subject(NULL, "speed_mph", &speed_mph);
+    lv_xml_register_subject(NULL, "speed_percent", &speed_percent);
     lv_xml_register_subject(NULL, "esc_power_watt", &esc_power_watt);
+    lv_xml_register_subject(NULL, "esc_power_kw", &esc_power_kw);
     lv_xml_register_subject(NULL, "esc_power_percent", &esc_power_percent);
+    lv_xml_register_subject(NULL, "esc_regen_percent", &esc_regen_percent);
     lv_xml_register_subject(NULL, "esc_power_state", &esc_power_state);
+    lv_xml_register_subject(NULL, "esc_duty_percent", &esc_duty_percent);
+    lv_xml_register_subject(NULL, "esc_duty_state", &esc_duty_state);
+    lv_xml_register_subject(NULL, "esc_fault", &esc_fault);
+    lv_xml_register_subject(NULL, "temp_motor", &temp_motor);
+    lv_xml_register_subject(NULL, "temp_fet", &temp_fet);
+    lv_xml_register_subject(NULL, "temp_motor_percent", &temp_motor_percent);
+    lv_xml_register_subject(NULL, "temp_fet_percent", &temp_fet_percent);
+    lv_xml_register_subject(NULL, "temp_motor_state", &temp_motor_state);
+    lv_xml_register_subject(NULL, "temp_fet_state", &temp_fet_state);
+    lv_xml_register_subject(NULL, "trip_km", &trip_km);
+    lv_xml_register_subject(NULL, "trip_wh", &trip_wh);
+    lv_xml_register_subject(NULL, "trip_wh_regen", &trip_wh_regen);
+    lv_xml_register_subject(NULL, "trip_wh_km", &trip_wh_km);
+    lv_xml_register_subject(NULL, "esc_motor_a", &esc_motor_a);
+    lv_xml_register_subject(NULL, "esc_battery_a", &esc_battery_a);
+    lv_xml_register_subject(NULL, "ses_time", &ses_time);
+    lv_xml_register_subject(NULL, "ses_avg_kmh", &ses_avg_kmh);
+    lv_xml_register_subject(NULL, "ses_top_kmh", &ses_top_kmh);
+    lv_xml_register_subject(NULL, "ses_peak_kw", &ses_peak_kw);
+    lv_xml_register_subject(NULL, "ses_regen_kw", &ses_regen_kw);
+    lv_xml_register_subject(NULL, "ses_max_motor", &ses_max_motor);
+    lv_xml_register_subject(NULL, "ses_max_fet", &ses_max_fet);
+    lv_xml_register_subject(NULL, "ses_min_volt", &ses_min_volt);
+    lv_xml_register_subject(NULL, "link_state", &link_state);
+    lv_xml_register_subject(NULL, "veh_moving", &veh_moving);
     lv_xml_register_subject(NULL, "periph_headlight", &periph_headlight);
     lv_xml_register_subject(NULL, "periph_taillight", &periph_taillight);
     lv_xml_register_subject(NULL, "periph_breaklight", &periph_breaklight);
@@ -213,25 +865,89 @@ void ui_init_gen(const char * asset_path)
     lv_xml_register_subject(NULL, "periph_lights_enabled", &periph_lights_enabled);
     lv_xml_register_subject(NULL, "periph_breaklight_enabled", &periph_breaklight_enabled);
     lv_xml_register_subject(NULL, "ui_speed_unit", &ui_speed_unit);
+    lv_xml_register_subject(NULL, "ui_page", &ui_page);
+    lv_xml_register_subject(NULL, "ui_stats_page", &ui_stats_page);
+    lv_xml_register_subject(NULL, "set_speed_scale", &set_speed_scale);
+    lv_xml_register_subject(NULL, "set_power_scale", &set_power_scale);
+    lv_xml_register_subject(NULL, "set_regen_scale", &set_regen_scale);
+    lv_xml_register_subject(NULL, "set_motor_warn", &set_motor_warn);
+    lv_xml_register_subject(NULL, "set_motor_max", &set_motor_max);
+    lv_xml_register_subject(NULL, "set_fet_warn", &set_fet_warn);
+    lv_xml_register_subject(NULL, "set_fet_max", &set_fet_max);
+    lv_xml_register_subject(NULL, "set_vesc_can_id", &set_vesc_can_id);
+    lv_xml_register_subject(NULL, "set_wled_enabled", &set_wled_enabled);
+    lv_xml_register_subject(NULL, "set_wled_channel", &set_wled_channel);
+    lv_xml_register_subject(NULL, "set_auto_enabled", &set_auto_enabled);
+    lv_xml_register_subject(NULL, "set_auto_fast_kmh", &set_auto_fast_kmh);
+    lv_xml_register_subject(NULL, "set_auto_regen_w", &set_auto_regen_w);
+    lv_xml_register_subject(NULL, "set_auto_idle_s", &set_auto_idle_s);
+    lv_xml_register_subject(NULL, "set_auto_speed_bri", &set_auto_speed_bri);
+    lv_xml_register_subject(NULL, "set_auto_idle_en", &set_auto_idle_en);
+    lv_xml_register_subject(NULL, "set_auto_idle_preset", &set_auto_idle_preset);
+    lv_xml_register_subject(NULL, "set_auto_idle_bri", &set_auto_idle_bri);
+    lv_xml_register_subject(NULL, "set_auto_riding_en", &set_auto_riding_en);
+    lv_xml_register_subject(NULL, "set_auto_riding_preset", &set_auto_riding_preset);
+    lv_xml_register_subject(NULL, "set_auto_riding_bri", &set_auto_riding_bri);
+    lv_xml_register_subject(NULL, "set_auto_fast_en", &set_auto_fast_en);
+    lv_xml_register_subject(NULL, "set_auto_fast_preset", &set_auto_fast_preset);
+    lv_xml_register_subject(NULL, "set_auto_fast_bri", &set_auto_fast_bri);
+    lv_xml_register_subject(NULL, "set_auto_regen_en", &set_auto_regen_en);
+    lv_xml_register_subject(NULL, "set_auto_regen_preset", &set_auto_regen_preset);
+    lv_xml_register_subject(NULL, "set_auto_regen_bri", &set_auto_regen_bri);
+    lv_xml_register_subject(NULL, "set_auto_hot_en", &set_auto_hot_en);
+    lv_xml_register_subject(NULL, "set_auto_hot_preset", &set_auto_hot_preset);
+    lv_xml_register_subject(NULL, "set_auto_hot_bri", &set_auto_hot_bri);
+    lv_xml_register_subject(NULL, "set_auto_lost_en", &set_auto_lost_en);
+    lv_xml_register_subject(NULL, "set_auto_lost_preset", &set_auto_lost_preset);
+    lv_xml_register_subject(NULL, "set_auto_lost_bri", &set_auto_lost_bri);
+    lv_xml_register_subject(NULL, "set_auto_fault_en", &set_auto_fault_en);
+    lv_xml_register_subject(NULL, "set_auto_fault_preset", &set_auto_fault_preset);
+    lv_xml_register_subject(NULL, "set_auto_fault_bri", &set_auto_fault_bri);
+    lv_xml_register_subject(NULL, "wled_mac", &wled_mac);
+    lv_xml_register_subject(NULL, "wled_state", &wled_state);
+    lv_xml_register_subject(NULL, "wled_power", &wled_power);
+    lv_xml_register_subject(NULL, "wled_bri", &wled_bri);
+    lv_xml_register_subject(NULL, "wled_test", &wled_test);
 
     /* Register callbacks */
-#endif
 
-    /* Register all the global assets so that they won't be created again when globals.xml is parsed.
-     * While running in the editor skip this step to update the preview when the XML changes */
-#if LV_USE_XML && !defined(LV_EDITOR_PREVIEW)
+    /* Register easing callbacks */
+
     /* Register images */
     lv_xml_register_image(NULL, "yaiba_logo", yaiba_logo);
     lv_xml_register_image(NULL, "yaiba_logo_black", yaiba_logo_black);
 #endif
 
-#if LV_USE_XML == 0
+#if !defined(LV_USE_XML) || LV_USE_XML == 0
     /*--------------------
      *  Permanent screens
      *-------------------*/
     /* If XML is enabled it's assumed that the permanent screens are created
-     * manaully from XML using lv_xml_create() */
+     * manually from XML using lv_xml_create() */
+    /* Create all the permanent screens first so that they can reference each other */
+    dashboards = lv_obj_create(NULL);
+    settings_screen = lv_obj_create(NULL);
+    stats = lv_obj_create(NULL);
+
+    dashboards_create();
+    settings_screen_create();
+    stats_create();
 #endif
+}
+
+void ui_set_target(uint32_t target)
+{
+    ui_target = target;
+}
+
+uint32_t ui_get_target(void)
+{
+    return ui_target;
+}
+
+bool ui_check_target(uint32_t target)
+{
+    return (ui_target & target) ? true : false;
 }
 
 /* Callbacks */
@@ -239,3 +955,11 @@ void ui_init_gen(const char * asset_path)
 /**********************
  *   STATIC FUNCTIONS
  **********************/
+
+static void check_font(lv_font_t ** font, const char * name)
+{
+    if (!(*font)) {
+        *font = (lv_font_t *)LV_FONT_DEFAULT;
+        LV_LOG_WARN("font `%s` was not set. Using `LV_FONT_DEFAULT` instead", name);
+    }
+}

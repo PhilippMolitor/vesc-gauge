@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VESCGauge simulator</title>
+<style>
+  body { margin: 0; background: #0b0b0b; color: #c9c9c9; font: 14px/1.4 system-ui, sans-serif; display: flex; gap: 32px; padding: 24px; }
+  #canvas { width: 480px; height: 480px; border-radius: 50%; background: #000; box-shadow: 0 0 0 6px #1a1a1a; touch-action: none; }
+  #canvas.square { border-radius: 0; }
+  aside { width: 360px; }
+  h1 { font-size: 16px; color: #fff; margin: 0 0 4px; border-left: 4px solid #b70202; padding-left: 8px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #888; margin: 18px 0 6px; }
+  label { display: grid; grid-template-columns: 110px 1fr 56px; align-items: center; gap: 8px; margin: 4px 0; }
+  output { text-align: right; color: #fff; font-variant-numeric: tabular-nums; }
+  button, select { background: #1a1a1a; color: #eee; border: 1px solid #333; padding: 4px 10px; margin: 2px; cursor: pointer; }
+  button:hover { border-color: #b70202; }
+  #status { margin-top: 12px; color: #888; }
+</style>
+</head>
+<body>
+<canvas id="canvas" width="480" height="480" oncontextmenu="event.preventDefault()"></canvas>
+<aside>
+  <h1>VESCGauge simulator</h1>
+  <div>Drag the gauge left or right to change the design, up for stats, down for settings. Values run through <code>dash::compute</code>, as on the device.</div>
+
+  <h2>Screen</h2>
+  <button data-screen="dashboards">Dashboards</button>
+      <button data-screen="settings_screen">Settings</button>
+  <button data-screen="boot_red">Boot</button>
+  <button data-page="0">Page 1</button><button data-page="1">2</button><button data-page="2">3</button><button data-page="3">4</button>
+  <label style="grid-template-columns: 110px 1fr"><span>Round mask</span><input id="mask" type="checkbox" checked></label>
+
+  <h2>Presets</h2>
+  <div id="presets"></div>
+
+  <h2>Telemetry</h2>
+  <div id="inputs"></div>
+  <label><span>Link</span>
+    <select id="link"><option value="0">waiting</option><option value="1" selected>ok</option><option value="2">stale</option><option value="3">lost</option></select><span></span></label>
+  <label><span>Speed unit</span>
+    <select id="unit"><option value="0">m/s</option><option value="1" selected>km/h</option><option value="2">mph</option></select><span></span></label>
+
+  <div id="status">loading…</div>
+</aside>
+
+<script>
+const INPUTS = [
+  ["speed_kmh", "Speed km/h", 0, 160, 1, 48],
+  ["power_w", "Battery W", -4000, 14000, 50, 2100],
+  ["battery_percent", "Battery %", 0, 100, 1, 72],
+  ["voltage", "Voltage V", 40, 90, 0.1, 71.4],
+  ["temp_motor", "Motor °C", 0, 140, 1, 58],
+  ["temp_fet", "ESC °C", 0, 110, 1, 41],
+  ["duty", "Duty", -1, 1, 0.01, 0.38],
+  ["fault", "Fault code", 0, 20, 1, 0],
+  ["trip_km", "Trip km", 0, 100, 0.1, 12.4],
+  ["trip_wh", "Trip Wh", 0, 3000, 1, 318],
+  ["trip_wh_regen", "Regen Wh", 0, 1000, 1, 41],
+  ["motor_a", "Motor A", -200, 400, 1, 86],
+  ["battery_a", "Battery A", -60, 200, 1, 29],
+];
+const BASE = Object.fromEntries(INPUTS.map(i => [i[0], i[5]]));
+const PRESETS = {
+  standing: { speed_kmh: 0, power_w: 0, duty: 0 },
+  riding: {},
+  full_power: { speed_kmh: 142, power_w: 11800, duty: 0.97, battery_percent: 41, voltage: 66.2, motor_a: 320, battery_a: 178 },
+  regen: { speed_kmh: 54, power_w: -1600, duty: -0.3, motor_a: -60, battery_a: -22 },
+  hot: { temp_motor: 104, temp_fet: 79 },
+  low_battery: { battery_percent: 9, voltage: 60.8 },
+  fault: { fault: 7 },
+};
+
+var Module = {
+  canvas: document.getElementById("canvas"),
+  print: t => console.log(t),
+  printErr: t => console.warn(t),
+  onSimReady: () => sim._ready(),
+};
+
+const sim = {
+  ready: false,
+  _ready() {
+    this.ready = true;
+    document.title = "VESCGauge simulator"; // SDL renames the page when it opens its window
+    this.input(BASE);
+    const params = new URLSearchParams(location.search);
+    if (params.get("preset")) this.preset(params.get("preset"));
+    if (params.get("page")) this.page(+params.get("page"));
+    if (params.get("screen")) this.screen(params.get("screen"));
+    if (params.get("mask") === "0") { document.getElementById("mask").checked = false; applyMask(); }
+    tick();
+  },
+  // sim.input({ speed_kmh: 80, power_w: 5000 }): telemetry through dash::compute
+  input(values) {
+    for (const [k, v] of Object.entries(values)) {
+      if (!Module.ccall("sim_input_set", "number", ["string", "number"], [k, +v])) throw new Error("unknown input " + k);
+      const el = document.getElementById("in_" + k);
+      if (el) { el.value = v; el.nextElementSibling.value = v; }
+    }
+  },
+  // sim.preset("regen"): the riding base plus the preset's changes
+  preset(name) {
+    if (!(name in PRESETS)) throw new Error("unknown preset " + name);
+    this.input({ ...BASE, ...PRESETS[name] });
+  },
+  // sim.subject("ui_speed_unit", 2) sets, sim.subject("ui_page") reads any int or float subject
+  subject(name, value) {
+    if (value === undefined) return Module.ccall("sim_subject_get", "number", ["string"], [name]);
+    if (!Module.ccall("sim_subject_set", "number", ["string", "number"], [name, +value])) throw new Error("unknown subject " + name);
+  },
+  scale(values) {
+    for (const [k, v] of Object.entries(values))
+      if (!Module.ccall("sim_scale_set", "number", ["string", "number"], [k, +v])) throw new Error("unknown scale " + k);
+  },
+  // sim.live(false): stop dash::compute so sim.subject() values stay
+  live(on) { Module.ccall("sim_inputs_live", null, ["number"], [on ? 1 : 0]); },
+  screen(name) { if (!Module.ccall("sim_load_screen", "number", ["string"], [name])) throw new Error("unknown screen " + name); },
+  page(n) { if (!Module.ccall("sim_show_page", "number", ["number"], [n])) throw new Error("no page " + n); },
+};
+window.sim = sim;
+
+const inputs = document.getElementById("inputs");
+for (const [key, title, min, max, step, value] of INPUTS) {
+  const row = document.createElement("label");
+  row.innerHTML = `<span>${title}</span><input id="in_${key}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"><output>${value}</output>`;
+  const range = row.querySelector("input");
+  range.addEventListener("input", () => { range.nextElementSibling.value = range.value; sim.input({ [key]: range.value }); });
+  inputs.appendChild(row);
+}
+const presets = document.getElementById("presets");
+for (const name of Object.keys(PRESETS)) {
+  const b = document.createElement("button");
+  b.textContent = name.replace("_", " ");
+  b.onclick = () => sim.preset(name);
+  presets.appendChild(b);
+}
+document.querySelectorAll("[data-screen]").forEach(b => b.onclick = () => sim.screen(b.dataset.screen));
+document.querySelectorAll("[data-page]").forEach(b => b.onclick = () => sim.page(+b.dataset.page));
+document.getElementById("link").onchange = e => sim.input({ link: e.target.value });
+document.getElementById("unit").onchange = e => sim.subject("ui_speed_unit", e.target.value);
+const applyMask = () => document.getElementById("canvas").classList.toggle("square", !document.getElementById("mask").checked);
+document.getElementById("mask").onchange = applyMask;
+
+function tick() {
+  document.getElementById("status").textContent =
+    `page ${sim.subject("ui_page") + 1} · link ${sim.subject("link_state")} · moving ${sim.subject("veh_moving")}`;
+  setTimeout(tick, 250);
+}
+</script>
+<script src="vescgauge.js"></script>
+</body>
+</html>

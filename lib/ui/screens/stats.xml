@@ -1,0 +1,35 @@
+<screen permanent="true">
+	<!-- Technical stats: swipe up from any gauge design to open, swipe down to go back.
+	     Two pages side by side, live and session, swiped left and right like the gauges.
+	     Nothing scrolls vertically, so the up and down swipes always reach the screen. -->
+	<styles>
+		<style name="sdot" width="10" height="10" bg_color="#bg_content" bg_opa="255" border_width="0" radius="0" />
+		<style name="sdot_active" bg_color="#bg_accent" />
+	</styles>
+
+	<view style_bg_color="#bg_main" style_bg_opa="255" width="480" height="480" scrollable="false">
+		<lv_obj
+			name="stats_pager"
+			width="480"
+			height="480"
+			align="center"
+			flex_flow="row"
+			style_pad_column="0"
+			scroll_snap_x="center"
+			scroll_one="true"
+			scrollbar_mode="off"
+		>
+			<style name="bare" />
+
+			<stats_live />
+			<stats_session />
+		</lv_obj>
+
+		<!-- page dots -->
+		<lv_obj width="content" height="content" align="bottom_mid" y="-22" flex_flow="row" style_pad_column="8" clickable="false" scrollable="false">
+			<style name="bare" />
+			<lv_obj clickable="false"><style name="sdot" /><bind_style name="sdot_active" subject="ui_stats_page" ref_value="0" /></lv_obj>
+			<lv_obj clickable="false"><style name="sdot" /><bind_style name="sdot_active" subject="ui_stats_page" ref_value="1" /></lv_obj>
+		</lv_obj>
+	</view>
+</screen>

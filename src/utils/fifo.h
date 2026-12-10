@@ -1,6 +1,7 @@
 #pragma once
 
 #include <inttypes.h>
+#include <stddef.h>
 
 template <typename T, size_t S>
 class FastFIFO {
@@ -17,6 +18,10 @@ class FastFIFO {
   bool enqueue(T value)
   {
     size_t nextIndex = (m_headIndex + 1) % S;
+
+    // full: refuse, otherwise head would catch up with tail and the queue would read as empty
+    if (nextIndex == m_tailIndex)
+      return false;
 
     // set value and new head index
     m_ringBuf[m_headIndex] = value;

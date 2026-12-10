@@ -1,0 +1,47 @@
+<screen permanent="true">
+	<styles>
+		<style name="dot" width="10" height="10" bg_color="#bg_content" bg_opa="255" border_width="0" radius="0" />
+		<style name="dot_active" bg_color="#bg_accent" />
+	</styles>
+
+	<view style_bg_color="#bg_main" style_bg_opa="255" width="480" height="480" scrollable="false">
+		<!-- horizontal pager: one swipe moves exactly one page -->
+		<lv_obj
+			name="pager"
+			width="480"
+			height="480"
+			align="center"
+			flex_flow="row"
+			style_pad_column="0"
+			scroll_snap_x="center"
+			scroll_one="true"
+			scrollbar_mode="off"
+		>
+			<style name="bare" />
+			<dash_pocket />
+			<dash_hud />
+			<dash_ring />
+			<dash_terminal />
+		</lv_obj>
+
+		<!-- link lost or not yet up: dim everything, tag it -->
+		<lv_obj width="100%" height="100%" style_bg_color="#bg_main" style_bg_opa="170" style_border_width="0" style_radius="0" clickable="false">
+			<bind_flag_if_eq subject="link_state" flag="hidden" ref_value="1" />
+			<lv_obj width="content" height="content" align="center" y="-150" style_pad_hor="14" style_pad_ver="6">
+				<style name="accent_bar" />
+				<lv_label text="NO LINK">
+					<style name="txt_value" />
+				</lv_label>
+			</lv_obj>
+		</lv_obj>
+
+		<!-- page dots -->
+		<lv_obj width="content" height="content" align="bottom_mid" y="-22" flex_flow="row" style_pad_column="8" clickable="false" scrollable="false">
+			<style name="bare" />
+			<lv_obj><style name="dot" /><bind_style name="dot_active" subject="ui_page" ref_value="0" /></lv_obj>
+			<lv_obj><style name="dot" /><bind_style name="dot_active" subject="ui_page" ref_value="1" /></lv_obj>
+			<lv_obj><style name="dot" /><bind_style name="dot_active" subject="ui_page" ref_value="2" /></lv_obj>
+			<lv_obj><style name="dot" /><bind_style name="dot_active" subject="ui_page" ref_value="3" /></lv_obj>
+		</lv_obj>
+	</view>
+</screen>
