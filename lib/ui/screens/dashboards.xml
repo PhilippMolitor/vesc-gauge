@@ -35,6 +35,14 @@
 			</lv_obj>
 		</lv_obj>
 
+		<!-- thermal alert ring on the rim, over every page: amber while the VESC derates, red at cut off.
+		     Pages keep the outer 12 px free for it. Only its border is drawn. -->
+		<lv_obj width="480" height="480" align="center" clickable="false" scrollable="false">
+			<style name="alert_ring" />
+			<bind_style name="alert_ring_cut" subject="thermal_state" ref_value="2" />
+			<bind_flag_if_eq subject="thermal_state" flag="hidden" ref_value="0" />
+		</lv_obj>
+
 		<!-- page dots -->
 		<lv_obj width="content" height="content" align="bottom_mid" y="-22" flex_flow="row" style_pad_column="8" clickable="false" scrollable="false">
 			<style name="bare" />

@@ -62,6 +62,7 @@ bool ui_check_target(uint32_t target);
 #define REGEN (lv_color_hex(0x19c3d6))
 #define WARN (lv_color_hex(0xd39111))
 #define HOT (lv_color_hex(0xd02626))
+#define ALERT (lv_color_hex(0xffb000))
 
 
 #ifndef LV_XML_EVAL_STRING_BUF_SIZE
@@ -133,6 +134,13 @@ extern lv_style_t bg_white;
 extern lv_style_t txt_mono_key;
 extern lv_style_t txt_mono_val;
 extern lv_style_t txt_jp;
+extern lv_style_t txt_stamp;
+extern lv_style_t tc_regen;
+extern lv_style_t tc_accent;
+extern lv_style_t alert_band;
+extern lv_style_t alert_band_cut;
+extern lv_style_t alert_ring;
+extern lv_style_t alert_ring_cut;
 extern lv_style_t rule;
 extern lv_style_t set_bare;
 extern lv_style_t set_bar;
@@ -161,17 +169,21 @@ extern lv_font_t * crixus_italic_md;
 extern lv_font_t * crixus_italic_lg;
 extern lv_font_t * crixus_italic_xxl;
 extern lv_font_t * crixus_italic_3xl;
-extern lv_font_t * crixus_italic_4xl;
-extern lv_font_t * chakra_bi_hero;
+extern lv_font_t * chakra_bi_xl;
 extern lv_font_t * chakra_bi_lg;
 extern lv_font_t * chakra_sb_md;
-extern lv_font_t * michroma_hero;
+extern lv_font_t * michroma_lg;
 extern lv_font_t * michroma_md;
-extern lv_font_t * mono_hero;
+extern lv_font_t * mono_xl;
 extern lv_font_t * mono_lg;
 extern lv_font_t * mono_md;
 extern lv_font_t * jp_md;
 extern lv_font_t * jp_lg;
+extern lv_font_t * hero_crixus;
+extern lv_font_t * hero_chakra;
+extern lv_font_t * hero_michroma;
+extern lv_font_t * hero_mono;
+extern lv_font_t * stamp_md;
 
 
 /*----------------
@@ -181,6 +193,7 @@ extern lv_font_t * jp_lg;
 /* Targets: any */
 extern const void * yaiba_logo;
 extern const void * yaiba_logo_black;
+extern const void * hazard_stripe;
 
 /*----------------
  * Subjects
@@ -327,6 +340,7 @@ void ui_init_gen(const char * asset_path);
 #include "components/gauge_atoms/speed_unit_label_gen.h"
 #include "components/gauge_atoms/stat_cell_gen.h"
 #include "components/gauge_atoms/stat_readout_gen.h"
+#include "components/gauge_atoms/thermal_alert_gen.h"
 #include "components/settings/set_look_gen.h"
 #include "components/settings/set_page_auto_gen.h"
 #include "components/settings/set_page_head_gen.h"

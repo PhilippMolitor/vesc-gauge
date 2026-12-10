@@ -16,11 +16,14 @@ fetch chakrapetch ChakraPetch-SemiBold.ttf
 fetch sharetechmono ShareTechMono-Regular.ttf
 fetch michroma Michroma-Regular.ttf
 fetch dotgothic16 DotGothic16-Regular.ttf
+fetch delagothicone DelaGothicOne-Regular.ttf
 
 # Latin: printable ASCII plus degree, plus-minus, middle dot.
 LATIN="U+0020-007E,U+00B0,U+00B1,U+00B7"
 # Every Japanese character the screens use.
-JP_TEXT="速度出力回生電池温度モーター制御器異常通信断設定負荷計器走行距離詳細技術"
+JP_TEXT="速度出力回生電池温度モーター制御器異常通信断設定負荷計器走行距離詳細技術過熱制限遮警告"
+# The heavy stamps on the gauge pages (Dela Gothic One).
+JP_STAMP="速度出力回生電池過熱制限遮断警告異常"
 
 subset() { # <in> <out> [extra pyftsubset args]
   local in="$1" out="$2"
@@ -35,3 +38,4 @@ subset ChakraPetch-SemiBold.ttf chakra-petch-semibold.ttf --unicodes="$LATIN"
 subset ShareTechMono-Regular.ttf share-tech-mono.ttf --unicodes="$LATIN"
 subset Michroma-Regular.ttf michroma.ttf --unicodes="$LATIN"
 subset DotGothic16-Regular.ttf dotgothic16-jp.ttf --unicodes="$LATIN" --text="$JP_TEXT"
+subset DelaGothicOne-Regular.ttf dela-gothic-jp.ttf --unicodes="U+0020" --text="$JP_STAMP"

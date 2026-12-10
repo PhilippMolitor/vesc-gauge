@@ -22,7 +22,7 @@ It is read-only towards the VESC by default: it never sends a command that moves
 
 Cyberpunk, Japanese, serious corporate.
 Black ground, white type, one hard accent red (`0xb70202`), straight edges, no rounded corners, no gradients.
-Big italic expanded numerals (Crixus Expanded Italic) for the hero value, Manrope for small text.
+Big italic expanded numerals (Crixus Expanded Italic) for the hero value, Manrope for small text, heavy Japanese stamps (Dela Gothic One) beside the English captions.
 Motion is short and linear: fades and slides, never bounces.
 The boot screens (`boot`, `boot_red`) set the tone: the brand bar slides in, `INITIALIZING...` with a square spinner, then a fade to the first dashboard.
 The full design language, colours and type scale are in `docs/ui.md`, The look.
@@ -35,6 +35,7 @@ The full design language, colours and type scale are in `docs/ui.md`, The look.
 | Dashboards | Swipe left and right between alternative gauge designs; up for technical stats, down for settings while standing | Ready; bringing the last page back after a reboot waits for settings (docs/ui.md, Dashboards) |
 | Pocket bike dashboard | Speed as the hero number, power out and regen as one arc around the left, battery around the right, power in kW, motor and controller temperature, voltage, a fault banner | Ready, checked in screenshots, not yet on the display |
 | Other gauge designs | The same essentials in three other looks: HUD (fighter cockpit), Ring (a modern round speedometer), Terminal (a monospaced data terminal) | Ready, checked in screenshots and the simulator, not yet on the display |
+| Thermal alert | On every gauge page: an amber 過熱 band with what limits power and the drive power left, and an amber rim, while the VESC reduces power for heat; red 遮断 at cut off (docs/ui.md, Thermal alert) | Ready, checked in screenshots and the simulator, not yet on the display |
 | Technical stats | Two pages: live (every value in a grid, currents, duty, fault code, limit bars, the link state) and session (the VESC's on-time, distance and energy used and regenerated since it powered on, ride time, average and top speed, peak power and regen, hottest temperatures) | Ready, checked in screenshots and the simulator, not yet on the display |
 | Settings | Units, gauge scales, fallback temperature limits, VESC link, WLED link and automations, on a menu of big tiles with one short page each; opened by swiping down while standing, left by swiping left | Ready, checked in the simulator, not yet on the display (docs/settings.md) |
 

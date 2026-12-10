@@ -1,0 +1,35 @@
+<component>
+	<!-- Thermal alert band (docs/ui.md, Thermal alert): hidden while temperature allows full power.
+	     Amber with 過熱 while the VESC derates, red with 遮断 at cut off. Names what limits power
+	     (motor or ESC) and the drive power that is left. Every design places one in its alert slot
+	     and may set its width; the text stays in the middle 284 px. -->
+	<view extends="lv_obj" width="296" height="50" scrollable="false" clickable="false">
+		<style name="alert_band" />
+		<bind_style name="alert_band_cut" subject="thermal_state" ref_value="2" />
+		<bind_flag_if_eq subject="thermal_state" flag="hidden" ref_value="0" />
+
+		<lv_image src="hazard_stripe" align="top_mid" />
+
+		<lv_obj width="284" height="40" align="bottom_mid" scrollable="false" clickable="false">
+			<style name="bare" />
+			<lv_label text="過熱" align="left_mid" x="4" style_text_font="stamp_md">
+				<bind_flag_if_eq subject="thermal_state" flag="hidden" ref_value="2" />
+			</lv_label>
+			<lv_label text="遮断" align="left_mid" x="4" style_text_font="stamp_md">
+				<bind_flag_if_not_eq subject="thermal_state" flag="hidden" ref_value="2" />
+			</lv_label>
+			<lv_label text="MOTOR" align="left_mid" x="56" style_text_font="chakra_bi_lg">
+				<bind_flag_if_not_eq subject="thermal_source" flag="hidden" ref_value="1" />
+			</lv_label>
+			<lv_label text="ESC" align="left_mid" x="56" style_text_font="chakra_bi_lg">
+				<bind_flag_if_not_eq subject="thermal_source" flag="hidden" ref_value="2" />
+			</lv_label>
+			<lv_label text="PWR" align="right_mid" x="-76" y="3" style_text_font="chakra_sb_md" />
+			<lv_label bind_text="thermal_power_percent" bind_text-fmt="%d%%" align="right_mid" x="0" width="74" style_text_align="right" style_text_font="chakra_bi_lg" style_pad_right="6" />
+		</lv_obj>
+	</view>
+
+	<previews>
+		<preview width="480" height="70" style_bg_color="0x000" />
+	</previews>
+</component>

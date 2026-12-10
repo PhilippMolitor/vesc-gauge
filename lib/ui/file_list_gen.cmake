@@ -10,6 +10,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/speed_unit_label_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_cell_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_readout_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/thermal_alert_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_look_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_page_auto_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_page_head_gen.c
@@ -30,9 +31,12 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/dotgothic16_jp_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/dotgothic16_jp_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/hero_chakra_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/hero_crixus_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/hero_michroma_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/hero_mono_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/manrope_bold_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/manrope_regular_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/michroma_ttf_data.c
@@ -40,6 +44,8 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/share_tech_mono_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/share_tech_mono_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/share_tech_mono_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/stamp_md_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/hazard_stripe_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/yaiba_logo_black_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/yaiba_logo_data.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/boot_gen.c

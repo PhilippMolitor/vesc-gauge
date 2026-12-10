@@ -69,9 +69,12 @@ const PRESETS = {
   riding: {},
   full_power: { speed_kmh: 142, power_w: 11800, duty: 0.97, battery_percent: 41, voltage: 66.2, motor_a: 320, battery_a: 178 },
   regen: { speed_kmh: 54, power_w: -1600, duty: -0.3, motor_a: -60, battery_a: -22 },
+  derating: { temp_motor: 88 },
+  esc_derating: { temp_fet: 78 },
   hot: { temp_motor: 104, temp_fet: 79 },
   low_battery: { battery_percent: 9, voltage: 60.8 },
   fault: { fault: 7 },
+  hot_fault: { temp_motor: 108, fault: 5 },
 };
 
 var Module = {

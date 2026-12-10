@@ -11,7 +11,7 @@ The LVGL Pro XML project, generated code, subjects, screens and the look. Entry 
 | `project.xml` | Targets and the LVGL version |
 | `globals.xml` | Subjects, colours and other constants, shared styles, images, fonts |
 | `screens/*.xml` | Screens: `boot`, `boot_red`, `dashboards`, `stats` and `settings_screen` (the last three permanent: created once by `ui_init`, so they keep their scroll position and are switched with `screen_load_event`). A screen file may not be called `settings.xml`: its generated global would collide with the `settings` namespace |
-| `components/*/` | Reusable parts: `gauge_atoms` (speed labels, `stat_readout`, `stat_cell`, `fault_banner`), `dashboards` (one gauge design each), `stats` (the two stats pages), `settings` (the settings tiles, pages and rows: `set_tile`, `set_page_head`, `set_page_*`, `set_toggle`, `set_stepper`, `set_pick`, `set_look`). Folder names must be C identifiers: no dashes |
+| `components/*/` | Reusable parts: `gauge_atoms` (speed labels, `stat_readout`, `stat_cell`, `fault_banner`, `thermal_alert`), `dashboards` (one gauge design each), `stats` (the two stats pages), `settings` (the settings tiles, pages and rows: `set_tile`, `set_page_head`, `set_page_*`, `set_toggle`, `set_stepper`, `set_pick`, `set_look`). Folder names must be C identifiers: no dashes |
 | `fonts/`, `images/` | Source TTF and PNG files and their converted `*_data.c` |
 | `*_gen.c`, `*_gen.h`, `ui_gen.*`, `*.cmake` | Generated. Never edit (AGENTS.md, rule 4) |
 | `ui.c`, `ui.h` | Hand-written entry: `ui_init` calls the generated `ui_init_gen` |
@@ -32,7 +32,7 @@ Commit the XML and the generated files together. A pull request that changes XML
 
 ## Visual check
 
-`mise run ui-shots` (`scripts/ui-shots.sh`) renders screens to `build/shots/*.png` with `lvglpro screenshot`, which runs the generated code in a headless runtime. Each shot sets subjects first (`--subject speed_kmh=87`), so one screen is rendered in several states: standing, riding, full power, regenerating, hot, low battery, faulted, link lost, mph.
+`mise run ui-shots` (`scripts/ui-shots.sh`) renders screens to `build/shots/*.png` with `lvglpro screenshot`, which runs the generated code in a headless runtime. Each shot sets subjects first (`--subject speed_kmh=87`), so one screen is rendered in several states: standing, riding, full power, regenerating, motor and ESC derating, cut off, cut off with a fault, low battery, faulted, link lost, mph.
 `lvglpro screenshot` also takes a component XML, which is how designs other than the first are shot: the pager is not scrolled in a screenshot.
 The cases are listed in the script; add one for every new state a screen can show. `scripts/ui-shots.sh pocket` renders only the cases whose name contains `pocket`. Each shot is one CLI command of the day's 250.
 Look at the PNGs after every UI change. The round mask is not applied: anything outside the 240 px radius is cut on the device.
@@ -48,7 +48,7 @@ The page exposes `window.sim` for agents and scripts:
 
 | Call | Does |
 | --- | --- |
-| `sim.preset(name)` | `standing`, `riding`, `full_power`, `regen`, `hot`, `low_battery`, `fault` |
+| `sim.preset(name)` | `standing`, `riding`, `full_power`, `regen`, `derating` (motor at 88 °C), `esc_derating` (ESC at 78 °C), `hot` (cut off), `low_battery`, `fault`, `hot_fault` |
 | `sim.input({ speed_kmh, power_w, battery_percent, voltage, temp_motor, temp_fet, duty, fault, trip_km, trip_wh, trip_wh_regen, motor_a, battery_a, vesc_uptime_s, vesc_km, vesc_wh, vesc_wh_regen, link })` | Sets telemetry inputs; the session runs on them from page load |
 | `sim.scale({ speed_kmh, power_w, regen_w, motor_warn, motor_max, fet_warn, fet_max })` | Sets gauge scales, as settings would |
 | `sim.subject(name, value)` / `sim.subject(name)` | Sets or reads any int or float subject in `globals.xml`, e.g. `ui_page`, `ui_speed_unit` |
@@ -112,17 +112,31 @@ Settings subjects are listed in `docs/settings.md`.
 ## Dashboards
 
 The `dashboards` screen is a horizontal pager: a row of 480 by 480 pages in an object with `scroll_snap_x="center"` and `scroll_one="true"`, so a swipe moves exactly one page. (LVGL Pro XML has no tileview; a snapping row does the same.)
-Each page is a complete gauge design, a component in `components/dashboards/` with its own black ground: the rider picks the one they like, the last one comes back after a reboot. All four show the same essentials (speed, power out and regen, battery, motor and ESC temperature, fault) in their own type.
+Each page is a complete gauge design, a component in `components/dashboards/` with its own black ground: the rider picks the one they like, the last one comes back after a reboot. All four show the same essentials (speed, power out and regen, battery, motor and ESC temperature, the thermal alert, fault) in their own type.
+The pages are made to be read at a glance on a 2.1 inch screen while riding: one hero number per page, every other value at 26 px or more, Japanese words as heavy stamps (Dela Gothic One) beside their English captions.
 
-| Page | Component | Design | Type |
-| --- | --- | --- | --- |
-| 0 | `dash_pocket` | The pocket bike face: speed hero, power out and regen on one left arc (green to amber to red, regen cyan growing the other way), battery on the right arc, temperatures in the lower corners, voltage | Crixus Expanded Italic |
-| 1 | `dash_hud` | Fighter cockpit: speed in red corner brackets, a centre-zero power bar (regen grows left, output right), battery and temperatures on one line | Chakra Petch Bold Italic and SemiBold |
-| 2 | `dash_ring` | A classic speedometer made modern: a 270° speed ring against the speed scale, power and regen on a thin inner ring, battery, temperatures and voltage in the open bottom | Michroma |
-| 3 | `dash_terminal` | A corporate data terminal: red title bar, zero-padded monospaced rows, thin load bars | Share Tech Mono |
+| Page | Component | Design | Type | Alert slot |
+| --- | --- | --- | --- | --- |
+| 0 | `dash_pocket` | The pocket bike face: kW on top, speed hero between two 26 px side arcs (power out and regen on the left, green to amber to red, regen cyan growing the other way; battery on the right), temperatures flanking the unit, voltage at the bottom | Crixus Expanded Italic | The voltage |
+| 1 | `dash_hud` | Fighter cockpit: kW on top, speed in red corner brackets, a centre-zero power bar cut into blocks (regen grows left, output right), temperatures and battery on one line | Chakra Petch Bold Italic and SemiBold | The kW line |
+| 2 | `dash_ring` | A classic speedometer made modern: a 26 px 270° speed ring against the speed scale, power and regen on an inner ring, kW under the speed, temperatures and battery in the open bottom | Michroma | The 速度 stamp above the speed |
+| 3 | `dash_terminal` | A corporate data terminal: red title bar, zero-padded monospaced rows for power, temperatures, the thermal limit (`LIM`, drive power left, with a bar) and battery | Share Tech Mono | The title bar |
 
 `ui_nav_begin` (`src/ui_bindings/navigation.h`, shared by the firmware and the simulator) finds the pager by its name (`pager`) and on every scroll end writes the page index to `ui_page`; the dots at the bottom edge bind to it. `ui_nav_show_page` scrolls to a page without animation, for restoring the last page from settings. The boot screens load `dashboards` with `screen_load_event`.
-A page never inserts or removes rows. Any link state but ok dims every page and shows `NO LINK`; a fault shows a red `FAULT nn` banner (`fault_banner`) where it hides nothing the rider needs: over the voltage, the header or the title bar, or inside the ring. Both are hidden objects made visible with `bind_flag_if_*`.
+A page never inserts or removes rows. Any link state but ok dims every page and shows `NO LINK`. Each page has one alert slot (table above): the thermal alert covers it, and a red `FAULT nn` banner (`fault_banner`) covers both. All of these are hidden objects made visible with `bind_flag_if_*`.
+
+## Thermal alert
+
+The rider must notice at once when heat makes the VESC cut power. The gauge reads the VESC's own ramp (docs/vesc.md, Thermal limits), so the alert starts exactly where power starts to fall.
+
+| `thermal_state` | Shows |
+| --- | --- |
+| 0 normal | Nothing. Temperatures are white |
+| 1 derating | An amber (`alert`) band with hazard stripes in the page's alert slot: 過熱, what limits power (`MOTOR` or `ESC`, from `thermal_source`) and the drive power left (`thermal_power_percent`). A 9 px amber ring around the rim of the screen. The hot temperature turns amber |
+| 2 cut off | The same band and ring in red, with 遮断 and `0%`. The temperature turns red |
+
+The band is `thermal_alert` (`components/gauge_atoms/`), the rim ring is in `screens/dashboards.xml` over the pager, so it shows on every page and during swipes. Pages keep their outer 12 px free for it. The ring draws only its border, no fill, so it costs a thin outline and no blending (docs/rendering.md, rule 3). Terminal also shows the drive power left all the time, in its `LIM` row.
+Temperature colours follow `temp_motor_state` and `temp_fet_state` on their own, so a warm ESC stays amber while the motor alone limits power.
 Adding a design: a component in `components/dashboards/`, a child of `pager` in `screens/dashboards.xml`, one more dot, `ui_page`'s `max_value`, and cases in `scripts/ui-shots.sh`. Follow docs/rendering.md, Designing fast screens: live values in fixed-width labels (the `speed_label` box takes a `width` and a `style_text_align`), no transforms.
 
 ## Navigation
@@ -154,13 +168,15 @@ The `stats` screen is the technical view, two pages in a pager like the gauges (
 | `power_low`, `power_mid`, `power_high` | `0x009a00`, `0xd39111`, `0xd02626` | Power arc by load |
 | `regen` | `0x19c3d6` | Regen arc and the regen caption |
 | `warn`, `hot` | `0xd39111`, `0xd02626` | Warm and hot values and bars |
+| `alert` | `0xffb000` | The thermal alert band and rim while derating; brighter than `warn`, so it reads as a signal |
 
-Shared styles in `globals.xml`: `bare` (an invisible container), `page`, `txt_value`, `txt_label`, `txt_muted`, `txt_warm`, `txt_hot`, `accent_bar`, `gauge_arc_*`, `arc_*`, `gauge_bar_*`, `bar_*`. Pages use these instead of local colours. The settings screen has its own `set_*` styles (tiles, headers, rows, buttons, switches).
+Shared styles in `globals.xml`: `bare` (an invisible container), `page`, `txt_value`, `txt_label`, `txt_muted`, `txt_warm`, `txt_hot`, `txt_stamp`, `tc_regen`, `accent_bar`, `alert_band`, `alert_ring`, `gauge_arc_*`, `arc_*`, `gauge_bar_*`, `bar_*`. Pages use these instead of local colours. The settings screen has its own `set_*` styles (tiles, headers, rows, buttons, switches).
 Generated colour constants become upper-case macros (`regen` is `#define REGEN`), so C++ code that includes `ui.h` must not use those names as identifiers.
 
-Type: Crixus Expanded Italic for numbers, labels and headlines (`crixus_italic_md` 16, `lg` 24, `xxl` 32, `3xl` 56, `4xl` 184), Manrope for running text (`manrope_md`, `manrope_bold_md` 24). Labels are written upper case; Crixus draws some capitals (E, S, C, D) in its own lower-case style, which is part of the look.
-Each other design has its own face, all from Google Fonts under the OFL (licences in `lib/ui/fonts/licenses/`): Chakra Petch (`chakra_bi_hero` 150, `chakra_bi_lg` 28, `chakra_sb_md` 18), Michroma (`michroma_hero` 108, `michroma_md` 16), Share Tech Mono (`mono_hero` 132, `mono_lg` 26, `mono_md` 20). Japanese secondary labels (速度, 出力, 回生 and others) use DotGothic16 (`jp_md` 16, `jp_lg` 32).
-`scripts/fonts-subset.sh` downloads the originals and cuts each to the glyphs used (printable ASCII and °, ±, ·; for DotGothic16 only the Japanese words in the script), about 8 to 15 KB each. A new Japanese word needs a line in that script and a rerun.
+Type: Crixus Expanded Italic for numbers, labels and headlines (`crixus_italic_md` 16, `lg` 24, `xxl` 32, `3xl` 56), Manrope for running text (`manrope_md`, `manrope_bold_md` 24). Labels are written upper case; Crixus draws some capitals (E, S, C, D) in its own lower-case style, which is part of the look.
+Each other design has its own face, all from Google Fonts under the OFL (licences in `lib/ui/fonts/licenses/`): Chakra Petch (`chakra_bi_xl` 38, `chakra_bi_lg` 28, `chakra_sb_md` 18), Michroma (`michroma_lg` 26, `michroma_md` 16), Share Tech Mono (`mono_xl` 32, `mono_lg` 26, `mono_md` 20). Japanese secondary labels use DotGothic16 (`jp_md` 16, `jp_lg` 32); the stamps on the gauge pages (速度, 出力, 回生, 電池, 過熱, 遮断) use Dela Gothic One (`stamp_md` 22).
+The speed digits are bitmap fonts with the digits 0 to 9 only (`<bin as_file="false">`, converted at generation): `hero_crixus` 162, `hero_chakra` 176, `hero_michroma` 114, `hero_mono` 150. They cost flash (about 50 to 150 KB each) instead of LVGL heap and rasterising (docs/rendering.md, rule 5). A speed label shows only digits, so nothing else is needed.
+`scripts/fonts-subset.sh` downloads the originals and cuts each to the glyphs used (printable ASCII and °, ±, ·; for DotGothic16 and Dela Gothic One only the Japanese words in the script), about 6 to 17 KB each. A new Japanese word needs a line in that script and a rerun; a new stamp word also goes into `stamp_md`'s `symbols` in `globals.xml`.
 Italic values clip at their right edge unless the label has a few pixels of right padding (`style_pad_right="8"`).
 Shapes: no radius, square arc ends, thin 2 px rules. Accent bars sit on the left of a block, like the boot screen's brand bar.
 Motion: linear fades and slides of 150 to 500 ms. No easing that overshoots.

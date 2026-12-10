@@ -63,19 +63,18 @@ extern size_t crixus_expanded_italic_ttf_data_size;
 lv_font_t * crixus_italic_lg;
 lv_font_t * crixus_italic_xxl;
 lv_font_t * crixus_italic_3xl;
-lv_font_t * crixus_italic_4xl;
-lv_font_t * chakra_bi_hero;
+lv_font_t * chakra_bi_xl;
 extern uint8_t chakra_petch_bold_italic_ttf_data[];
 extern size_t chakra_petch_bold_italic_ttf_data_size;
 lv_font_t * chakra_bi_lg;
 lv_font_t * chakra_sb_md;
 extern uint8_t chakra_petch_semibold_ttf_data[];
 extern size_t chakra_petch_semibold_ttf_data_size;
-lv_font_t * michroma_hero;
+lv_font_t * michroma_lg;
 extern uint8_t michroma_ttf_data[];
 extern size_t michroma_ttf_data_size;
 lv_font_t * michroma_md;
-lv_font_t * mono_hero;
+lv_font_t * mono_xl;
 extern uint8_t share_tech_mono_ttf_data[];
 extern size_t share_tech_mono_ttf_data_size;
 lv_font_t * mono_lg;
@@ -84,6 +83,16 @@ lv_font_t * jp_md;
 extern uint8_t dotgothic16_jp_ttf_data[];
 extern size_t dotgothic16_jp_ttf_data_size;
 lv_font_t * jp_lg;
+lv_font_t * hero_crixus;
+extern lv_font_t hero_crixus_data;
+lv_font_t * hero_chakra;
+extern lv_font_t hero_chakra_data;
+lv_font_t * hero_michroma;
+extern lv_font_t hero_michroma_data;
+lv_font_t * hero_mono;
+extern lv_font_t hero_mono_data;
+lv_font_t * stamp_md;
+extern lv_font_t stamp_md_data;
 
 /*----------------
  * Images
@@ -94,6 +103,8 @@ const void * yaiba_logo = NULL;
 extern const void * yaiba_logo_data;
 const void * yaiba_logo_black = NULL;
 extern const void * yaiba_logo_black_data;
+const void * hazard_stripe = NULL;
+extern const void * hazard_stripe_data;
 
 /*----------------
  * Global styles
@@ -129,6 +140,13 @@ lv_style_t bg_white;
 lv_style_t txt_mono_key;
 lv_style_t txt_mono_val;
 lv_style_t txt_jp;
+lv_style_t txt_stamp;
+lv_style_t tc_regen;
+lv_style_t tc_accent;
+lv_style_t alert_band;
+lv_style_t alert_band_cut;
+lv_style_t alert_ring;
+lv_style_t alert_ring_cut;
 lv_style_t rule;
 lv_style_t set_bare;
 lv_style_t set_bar;
@@ -310,16 +328,10 @@ void ui_init_gen(const char * asset_path)
             crixus_italic_3xl = lv_tiny_ttf_create_data(crixus_expanded_italic_ttf_data, crixus_expanded_italic_ttf_data_size, 56);
 
         }
-        if (!crixus_italic_4xl) {
-            /* crixus_italic_4xl */
-            /* create tiny ttf font 'crixus_italic_4xl' from C array */
-            crixus_italic_4xl = lv_tiny_ttf_create_data(crixus_expanded_italic_ttf_data, crixus_expanded_italic_ttf_data_size, 184);
-
-        }
-        if (!chakra_bi_hero) {
-            /* chakra_bi_hero */
-            /* create tiny ttf font 'chakra_bi_hero' from C array */
-            chakra_bi_hero = lv_tiny_ttf_create_data(chakra_petch_bold_italic_ttf_data, chakra_petch_bold_italic_ttf_data_size, 150);
+        if (!chakra_bi_xl) {
+            /* chakra_bi_xl */
+            /* create tiny ttf font 'chakra_bi_xl' from C array */
+            chakra_bi_xl = lv_tiny_ttf_create_data(chakra_petch_bold_italic_ttf_data, chakra_petch_bold_italic_ttf_data_size, 38);
 
         }
         if (!chakra_bi_lg) {
@@ -334,10 +346,10 @@ void ui_init_gen(const char * asset_path)
             chakra_sb_md = lv_tiny_ttf_create_data(chakra_petch_semibold_ttf_data, chakra_petch_semibold_ttf_data_size, 18);
 
         }
-        if (!michroma_hero) {
-            /* michroma_hero */
-            /* create tiny ttf font 'michroma_hero' from C array */
-            michroma_hero = lv_tiny_ttf_create_data(michroma_ttf_data, michroma_ttf_data_size, 108);
+        if (!michroma_lg) {
+            /* michroma_lg */
+            /* create tiny ttf font 'michroma_lg' from C array */
+            michroma_lg = lv_tiny_ttf_create_data(michroma_ttf_data, michroma_ttf_data_size, 26);
 
         }
         if (!michroma_md) {
@@ -346,10 +358,10 @@ void ui_init_gen(const char * asset_path)
             michroma_md = lv_tiny_ttf_create_data(michroma_ttf_data, michroma_ttf_data_size, 16);
 
         }
-        if (!mono_hero) {
-            /* mono_hero */
-            /* create tiny ttf font 'mono_hero' from C array */
-            mono_hero = lv_tiny_ttf_create_data(share_tech_mono_ttf_data, share_tech_mono_ttf_data_size, 132);
+        if (!mono_xl) {
+            /* mono_xl */
+            /* create tiny ttf font 'mono_xl' from C array */
+            mono_xl = lv_tiny_ttf_create_data(share_tech_mono_ttf_data, share_tech_mono_ttf_data_size, 32);
 
         }
         if (!mono_lg) {
@@ -376,6 +388,36 @@ void ui_init_gen(const char * asset_path)
             jp_lg = lv_tiny_ttf_create_data(dotgothic16_jp_ttf_data, dotgothic16_jp_ttf_data_size, 32);
 
         }
+        if (!hero_crixus) {
+            /* hero_crixus */
+            /* get font 'hero_crixus' from a C array */
+            hero_crixus = &hero_crixus_data;
+
+        }
+        if (!hero_chakra) {
+            /* hero_chakra */
+            /* get font 'hero_chakra' from a C array */
+            hero_chakra = &hero_chakra_data;
+
+        }
+        if (!hero_michroma) {
+            /* hero_michroma */
+            /* get font 'hero_michroma' from a C array */
+            hero_michroma = &hero_michroma_data;
+
+        }
+        if (!hero_mono) {
+            /* hero_mono */
+            /* get font 'hero_mono' from a C array */
+            hero_mono = &hero_mono_data;
+
+        }
+        if (!stamp_md) {
+            /* stamp_md */
+            /* get font 'stamp_md' from a C array */
+            stamp_md = &stamp_md_data;
+
+        }
     }
     #endif
 
@@ -393,6 +435,10 @@ void ui_init_gen(const char * asset_path)
         /* yaiba_logo_black */
         if (!yaiba_logo_black) {
             yaiba_logo_black = &yaiba_logo_black_data;
+        }
+        /* hazard_stripe */
+        if (!hazard_stripe) {
+            hazard_stripe = &hazard_stripe_data;
         }
     }
     #endif
@@ -435,6 +481,13 @@ void ui_init_gen(const char * asset_path)
         lv_style_init(&txt_mono_key);
         lv_style_init(&txt_mono_val);
         lv_style_init(&txt_jp);
+        lv_style_init(&txt_stamp);
+        lv_style_init(&tc_regen);
+        lv_style_init(&tc_accent);
+        lv_style_init(&alert_band);
+        lv_style_init(&alert_band_cut);
+        lv_style_init(&alert_ring);
+        lv_style_init(&alert_ring_cut);
         lv_style_init(&rule);
         lv_style_init(&set_bare);
         lv_style_init(&set_bar);
@@ -507,6 +560,25 @@ void ui_init_gen(const char * asset_path)
         lv_style_set_text_font(&txt_mono_val, mono_lg);
         lv_style_set_text_color(&txt_jp, FG_MUTED);
         lv_style_set_text_font(&txt_jp, jp_md);
+        lv_style_set_text_color(&txt_stamp, FG_MUTED);
+        lv_style_set_text_font(&txt_stamp, stamp_md);
+        lv_style_set_text_color(&tc_regen, REGEN);
+        lv_style_set_text_color(&tc_accent, BG_ACCENT);
+        lv_style_set_bg_color(&alert_band, ALERT);
+        lv_style_set_bg_opa(&alert_band, 255);
+        lv_style_set_border_width(&alert_band, 0);
+        lv_style_set_radius(&alert_band, 0);
+        lv_style_set_pad_all(&alert_band, 0);
+        lv_style_set_text_color(&alert_band, BG_MAIN);
+        lv_style_set_bg_color(&alert_band_cut, HOT);
+        lv_style_set_text_color(&alert_band_cut, FG_MAIN);
+        lv_style_set_bg_opa(&alert_ring, 0);
+        lv_style_set_border_width(&alert_ring, 9);
+        lv_style_set_border_color(&alert_ring, ALERT);
+        lv_style_set_border_opa(&alert_ring, 255);
+        lv_style_set_radius(&alert_ring, 240);
+        lv_style_set_pad_all(&alert_ring, 0);
+        lv_style_set_border_color(&alert_ring_cut, HOT);
         lv_style_set_bg_color(&rule, FG_MUTED);
         lv_style_set_bg_opa(&rule, 255);
         lv_style_set_border_width(&rule, 0);
@@ -832,17 +904,21 @@ void ui_init_gen(const char * asset_path)
     check_font(&crixus_italic_lg, "crixus_italic_lg");
     check_font(&crixus_italic_xxl, "crixus_italic_xxl");
     check_font(&crixus_italic_3xl, "crixus_italic_3xl");
-    check_font(&crixus_italic_4xl, "crixus_italic_4xl");
-    check_font(&chakra_bi_hero, "chakra_bi_hero");
+    check_font(&chakra_bi_xl, "chakra_bi_xl");
     check_font(&chakra_bi_lg, "chakra_bi_lg");
     check_font(&chakra_sb_md, "chakra_sb_md");
-    check_font(&michroma_hero, "michroma_hero");
+    check_font(&michroma_lg, "michroma_lg");
     check_font(&michroma_md, "michroma_md");
-    check_font(&mono_hero, "mono_hero");
+    check_font(&mono_xl, "mono_xl");
     check_font(&mono_lg, "mono_lg");
     check_font(&mono_md, "mono_md");
     check_font(&jp_md, "jp_md");
     check_font(&jp_lg, "jp_lg");
+    check_font(&hero_crixus, "hero_crixus");
+    check_font(&hero_chakra, "hero_chakra");
+    check_font(&hero_michroma, "hero_michroma");
+    check_font(&hero_mono, "hero_mono");
+    check_font(&stamp_md, "stamp_md");
 
     /* Register fonts */
     lv_xml_register_font(NULL, "manrope_md", manrope_md);
@@ -851,17 +927,21 @@ void ui_init_gen(const char * asset_path)
     lv_xml_register_font(NULL, "crixus_italic_lg", crixus_italic_lg);
     lv_xml_register_font(NULL, "crixus_italic_xxl", crixus_italic_xxl);
     lv_xml_register_font(NULL, "crixus_italic_3xl", crixus_italic_3xl);
-    lv_xml_register_font(NULL, "crixus_italic_4xl", crixus_italic_4xl);
-    lv_xml_register_font(NULL, "chakra_bi_hero", chakra_bi_hero);
+    lv_xml_register_font(NULL, "chakra_bi_xl", chakra_bi_xl);
     lv_xml_register_font(NULL, "chakra_bi_lg", chakra_bi_lg);
     lv_xml_register_font(NULL, "chakra_sb_md", chakra_sb_md);
-    lv_xml_register_font(NULL, "michroma_hero", michroma_hero);
+    lv_xml_register_font(NULL, "michroma_lg", michroma_lg);
     lv_xml_register_font(NULL, "michroma_md", michroma_md);
-    lv_xml_register_font(NULL, "mono_hero", mono_hero);
+    lv_xml_register_font(NULL, "mono_xl", mono_xl);
     lv_xml_register_font(NULL, "mono_lg", mono_lg);
     lv_xml_register_font(NULL, "mono_md", mono_md);
     lv_xml_register_font(NULL, "jp_md", jp_md);
     lv_xml_register_font(NULL, "jp_lg", jp_lg);
+    lv_xml_register_font(NULL, "hero_crixus", hero_crixus);
+    lv_xml_register_font(NULL, "hero_chakra", hero_chakra);
+    lv_xml_register_font(NULL, "hero_michroma", hero_michroma);
+    lv_xml_register_font(NULL, "hero_mono", hero_mono);
+    lv_xml_register_font(NULL, "stamp_md", stamp_md);
 
     /* Register subjects */
     lv_xml_register_subject(NULL, "bat_voltage", &bat_voltage);
@@ -976,6 +1056,7 @@ void ui_init_gen(const char * asset_path)
     /* Register images */
     lv_xml_register_image(NULL, "yaiba_logo", yaiba_logo);
     lv_xml_register_image(NULL, "yaiba_logo_black", yaiba_logo_black);
+    lv_xml_register_image(NULL, "hazard_stripe", hazard_stripe);
 #endif
 
 #if !defined(LV_USE_XML) || LV_USE_XML == 0

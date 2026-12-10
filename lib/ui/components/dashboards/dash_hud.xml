@@ -1,89 +1,84 @@
 <component>
-	<!-- HUD: a fighter-cockpit look. Chakra Petch numerals in corner brackets, a centre-zero power bar
-	     (regen grows left in cyan, output grows right), battery and temperatures on one line. -->
+	<!-- HUD: a fighter-cockpit look. Chakra Petch numerals in red corner brackets, a centre-zero power
+	     bar (regen grows left in cyan, output grows right), battery and temperatures on one line.
+	     The kW line at the top is the alert slot. -->
 	<styles>
-		<style name="hud_hero" text_color="#fg_main" text_font="chakra_bi_hero" pad_right="10" />
+		<style name="hud_hero" text_color="#fg_main" text_font="hero_chakra" pad_right="12" />
 		<style name="hud_cap" text_color="#fg_dimmed" text_font="chakra_sb_md" />
-		<style name="hud_val" text_color="#fg_main" text_font="chakra_bi_lg" pad_right="6" />
+		<style name="hud_val" text_color="#fg_main" text_font="chakra_bi_xl" pad_right="6" />
 		<style name="hud_bracket" bg_color="#bg_accent" bg_opa="255" border_width="0" radius="0" />
+		<style name="hud_tick" bg_color="#bg_main" bg_opa="255" border_width="0" radius="0" />
 	</styles>
 
 	<view width="480" height="480" scrollable="false">
 		<style name="bare" />
 		<style name="page" />
 
-		<!-- header -->
-		<lv_obj width="content" height="content" align="top_mid" y="54" flex_flow="row" style_pad_column="10" style_flex_cross_place="center" scrollable="false">
-			<style name="bare" />
-			<lv_label text="速度">
-				<style name="txt_jp" />
-			</lv_label>
-			<lv_label text="HUD-02">
-				<style name="hud_cap" />
-				<style name="tc_muted" />
-			</lv_label>
-		</lv_obj>
-
-		<!-- corner brackets around the speed -->
-		<lv_obj width="64" height="4" align="center" x="-138" y="-112"><style name="hud_bracket" /></lv_obj>
-		<lv_obj width="4" height="30" align="center" x="-168" y="-97"><style name="hud_bracket" /></lv_obj>
-		<lv_obj width="64" height="4" align="center" x="138" y="56"><style name="hud_bracket" /></lv_obj>
-		<lv_obj width="4" height="30" align="center" x="168" y="41"><style name="hud_bracket" /></lv_obj>
-
-		<!-- speed -->
-		<speed_label align="center" x="-6" y="-30" width="330" style_text_align="center">
-			<style name="hud_hero" />
-		</speed_label>
-		<speed_unit_label align="center" x="118" y="44">
-			<style name="hud_cap" />
-		</speed_unit_label>
-
-		<!-- kW readout -->
-		<lv_label bind_text="esc_power_kw" bind_text-fmt="%+.1f KW" align="center" x="-90" y="44" width="120" style_text_align="center">
-			<style name="hud_cap" />
+		<!-- top: power in kW -->
+		<lv_label text="出力" align="center" x="-104" y="-152">
+			<style name="txt_stamp" />
+			<bind_flag_if_eq subject="esc_power_state" flag="hidden" ref_value="-1" />
+		</lv_label>
+		<lv_label text="回生" align="center" x="-104" y="-152">
+			<style name="txt_stamp" />
+			<style name="tc_regen" />
+			<bind_flag_if_not_eq subject="esc_power_state" flag="hidden" ref_value="-1" />
+		</lv_label>
+		<lv_label bind_text="esc_power_kw" bind_text-fmt="%+.1f" align="center" x="-10" y="-152" width="120" style_text_align="center">
+			<style name="hud_val" />
 			<bind_style name="txt_hot" subject="esc_power_state" ref_value="2" />
+			<bind_style name="tc_regen" subject="esc_power_state" ref_value="-1" />
+		</lv_label>
+		<lv_label text="KW" align="center" x="78" y="-146">
+			<style name="hud_cap" />
 		</lv_label>
 
-		<!-- centre-zero power bar: regen left, output right -->
-		<lv_obj width="324" height="18" align="center" y="88" scrollable="false">
+		<!-- corner brackets around the speed -->
+		<lv_obj width="70" height="6" align="center" x="-153" y="-112"><style name="hud_bracket" /></lv_obj>
+		<lv_obj width="6" height="40" align="center" x="-185" y="-95"><style name="hud_bracket" /></lv_obj>
+		<lv_obj width="70" height="6" align="center" x="153" y="62"><style name="hud_bracket" /></lv_obj>
+		<lv_obj width="6" height="40" align="center" x="185" y="45"><style name="hud_bracket" /></lv_obj>
+
+		<!-- speed -->
+		<speed_label align="center" y="-26" width="356" style_text_align="center">
+			<style name="hud_hero" />
+		</speed_label>
+		<speed_unit_label align="center" x="-150" y="52">
+			<style name="hud_cap" />
+			<style name="tc_muted" />
+		</speed_unit_label>
+
+		<!-- centre-zero power bar: regen left, output right, cut into blocks -->
+		<lv_obj width="364" height="26" align="center" y="92" scrollable="false">
 			<style name="bare" />
-			<lv_bar width="160" height="12" align="left_mid" min_value="0" max_value="100" bind_value="esc_regen_percent" style_base_dir="rtl">
+			<lv_bar width="180" height="18" align="left_mid" min_value="0" max_value="100" bind_value="esc_regen_percent" style_base_dir="rtl">
 				<style name="gauge_bar_main" selector="main" />
 				<style name="gauge_bar_indicator" selector="indicator" />
 				<style name="bar_regen" selector="indicator" />
 			</lv_bar>
-			<lv_bar width="160" height="12" align="right_mid" min_value="0" max_value="100" bind_value="esc_power_percent">
+			<lv_bar width="180" height="18" align="right_mid" min_value="0" max_value="100" bind_value="esc_power_percent">
 				<style name="gauge_bar_main" selector="main" />
 				<style name="gauge_bar_indicator" selector="indicator" />
 				<style name="bar_ok" selector="indicator" />
 				<bind_style name="bar_power_mid" subject="esc_power_state" ref_value="1" selector="indicator" />
 				<bind_style name="bar_power_high" subject="esc_power_state" ref_value="2" selector="indicator" />
 			</lv_bar>
-			<lv_obj width="2" height="18" align="center">
+			<lv_obj width="3" height="18" align="center" x="-137"><style name="hud_tick" /></lv_obj>
+			<lv_obj width="3" height="18" align="center" x="-92"><style name="hud_tick" /></lv_obj>
+			<lv_obj width="3" height="18" align="center" x="-47"><style name="hud_tick" /></lv_obj>
+			<lv_obj width="3" height="18" align="center" x="47"><style name="hud_tick" /></lv_obj>
+			<lv_obj width="3" height="18" align="center" x="92"><style name="hud_tick" /></lv_obj>
+			<lv_obj width="3" height="18" align="center" x="137"><style name="hud_tick" /></lv_obj>
+			<lv_obj width="4" height="26" align="center">
 				<style name="rule" />
 				<style name="bg_white" />
 			</lv_obj>
 		</lv_obj>
-		<lv_label text="回生" align="center" x="-186" y="88">
-			<style name="txt_jp" />
-		</lv_label>
-		<lv_label text="出力" align="center" x="186" y="88">
-			<style name="txt_jp" />
-		</lv_label>
 
 		<!-- battery and temperatures -->
 		<lv_obj width="300" height="content" align="center" y="156" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
 			<style name="bare" />
-			<lv_obj width="96" height="content" flex_flow="column" style_text_align="center" scrollable="false">
-				<style name="bare" />
-				<lv_label text="BAT" width="100%"><style name="hud_cap" /></lv_label>
-				<lv_label bind_text="bat_soc_percent" bind_text-fmt="%d%%" width="100%">
-					<style name="hud_val" />
-					<bind_style name="txt_warm" subject="bat_soc_state" ref_value="1" />
-					<bind_style name="txt_hot" subject="bat_soc_state" ref_value="0" />
-				</lv_label>
-			</lv_obj>
-			<lv_obj width="96" height="content" flex_flow="column" style_text_align="center" scrollable="false">
+			<lv_obj width="100" height="content" flex_flow="column" style_text_align="center" scrollable="false">
 				<style name="bare" />
 				<lv_label text="MOTOR" width="100%"><style name="hud_cap" /></lv_label>
 				<lv_label bind_text="temp_motor" bind_text-fmt="%d°" width="100%">
@@ -92,7 +87,16 @@
 					<bind_style name="txt_hot" subject="temp_motor_state" ref_value="2" />
 				</lv_label>
 			</lv_obj>
-			<lv_obj width="96" height="content" flex_flow="column" style_text_align="center" scrollable="false">
+			<lv_obj width="100" height="content" flex_flow="column" style_text_align="center" scrollable="false">
+				<style name="bare" />
+				<lv_label text="BAT" width="100%"><style name="hud_cap" /></lv_label>
+				<lv_label bind_text="bat_soc_percent" bind_text-fmt="%d%%" width="100%">
+					<style name="hud_val" />
+					<bind_style name="txt_warm" subject="bat_soc_state" ref_value="1" />
+					<bind_style name="txt_hot" subject="bat_soc_state" ref_value="0" />
+				</lv_label>
+			</lv_obj>
+			<lv_obj width="100" height="content" flex_flow="column" style_text_align="center" scrollable="false">
 				<style name="bare" />
 				<lv_label text="ESC" width="100%"><style name="hud_cap" /></lv_label>
 				<lv_label bind_text="temp_fet" bind_text-fmt="%d°" width="100%">
@@ -103,8 +107,9 @@
 			</lv_obj>
 		</lv_obj>
 
-		<!-- a fault takes the place of the header -->
-		<fault_banner align="top_mid" y="44" width="260" />
+		<!-- alert slot: the kW line, covered by the thermal alert, then by a fault -->
+		<thermal_alert align="center" y="-152" width="296" />
+		<fault_banner align="center" y="-152" width="296" height="50" />
 	</view>
 
 	<previews>

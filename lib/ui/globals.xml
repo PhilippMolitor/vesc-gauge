@@ -150,6 +150,8 @@
 		<color name="regen" value="0x19c3d6" />
 		<color name="warn" value="0xd39111" />
 		<color name="hot" value="0xd02626" />
+		<!-- the thermal alert: brighter than warn, so it reads as a signal and not as a value colour -->
+		<color name="alert" value="0xffb000" />
 	</consts>
 
 	<fonts>
@@ -162,25 +164,32 @@
 		<tiny_ttf name="crixus_italic_lg" size="24" src_path="fonts/crixus-expanded-italic.ttf" />
 		<tiny_ttf name="crixus_italic_xxl" size="32" src_path="fonts/crixus-expanded-italic.ttf" />
 		<tiny_ttf name="crixus_italic_3xl" size="56" src_path="fonts/crixus-expanded-italic.ttf" />
-		<tiny_ttf name="crixus_italic_4xl" size="184" src_path="fonts/crixus-expanded-italic.ttf" />
 
 		<!-- HUD design: Chakra Petch -->
-		<tiny_ttf name="chakra_bi_hero" size="150" src_path="fonts/chakra-petch-bold-italic.ttf" />
+		<tiny_ttf name="chakra_bi_xl" size="38" src_path="fonts/chakra-petch-bold-italic.ttf" />
 		<tiny_ttf name="chakra_bi_lg" size="28" src_path="fonts/chakra-petch-bold-italic.ttf" />
 		<tiny_ttf name="chakra_sb_md" size="18" src_path="fonts/chakra-petch-semibold.ttf" />
 
 		<!-- Ring design: Michroma -->
-		<tiny_ttf name="michroma_hero" size="108" src_path="fonts/michroma.ttf" />
+		<tiny_ttf name="michroma_lg" size="26" src_path="fonts/michroma.ttf" />
 		<tiny_ttf name="michroma_md" size="16" src_path="fonts/michroma.ttf" />
 
 		<!-- Terminal design: Share Tech Mono -->
-		<tiny_ttf name="mono_hero" size="132" src_path="fonts/share-tech-mono.ttf" />
+		<tiny_ttf name="mono_xl" size="32" src_path="fonts/share-tech-mono.ttf" />
 		<tiny_ttf name="mono_lg" size="26" src_path="fonts/share-tech-mono.ttf" />
 		<tiny_ttf name="mono_md" size="20" src_path="fonts/share-tech-mono.ttf" />
 
 		<!-- Japanese labels: DotGothic16, subset by scripts/fonts-subset.sh -->
 		<tiny_ttf name="jp_md" size="16" src_path="fonts/dotgothic16-jp.ttf" />
 		<tiny_ttf name="jp_lg" size="32" src_path="fonts/dotgothic16-jp.ttf" />
+
+		<!-- hero speed digits as bitmaps: digits only (docs/rendering.md, rule 5) -->
+		<bin as_file="false" name="hero_crixus" size="162" bpp="4" range="0x30-0x39" src_path="fonts/crixus-expanded-italic.ttf" />
+		<bin as_file="false" name="hero_chakra" size="176" bpp="4" range="0x30-0x39" src_path="fonts/chakra-petch-bold-italic.ttf" />
+		<bin as_file="false" name="hero_michroma" size="114" bpp="4" range="0x30-0x39" src_path="fonts/michroma.ttf" />
+		<bin as_file="false" name="hero_mono" size="150" bpp="4" range="0x30-0x39" src_path="fonts/share-tech-mono.ttf" />
+		<!-- heavy Japanese stamps: Dela Gothic One, subset by scripts/fonts-subset.sh -->
+		<bin as_file="false" name="stamp_md" size="22" bpp="4" range="0x20" symbols="速度出力回生電池過熱制限遮断警告異常" src_path="fonts/dela-gothic-jp.ttf" />
 	</fonts>
 
 	<images>
@@ -191,6 +200,7 @@
 			file_format="png"
 			color_format="rgb565a8"
 		/>
+		<data name="hazard_stripe" src_path="images/hazard-stripe.png" file_format="png" color_format="rgb565a8" />
 	</images>
 
 	<styles>
@@ -240,6 +250,17 @@
 
 		<!-- Japanese secondary label -->
 		<style name="txt_jp" text_color="#fg_muted" text_font="jp_md" />
+
+		<!-- heavy Japanese stamp -->
+		<style name="txt_stamp" text_color="#fg_muted" text_font="stamp_md" />
+		<style name="tc_regen" text_color="#regen" />
+		<style name="tc_accent" text_color="#bg_accent" />
+
+		<!-- thermal alert (docs/ui.md, Thermal alert): amber while the VESC derates, red at cut off -->
+		<style name="alert_band" bg_color="#alert" bg_opa="255" border_width="0" radius="0" pad_all="0" text_color="#bg_main" />
+		<style name="alert_band_cut" bg_color="#hot" text_color="#fg_main" />
+		<style name="alert_ring" bg_opa="0" border_width="9" border_color="#alert" border_opa="255" radius="240" pad_all="0" />
+		<style name="alert_ring_cut" border_color="#hot" />
 
 		<!-- thin rule and HUD bracket pieces -->
 		<style name="rule" bg_color="#fg_muted" bg_opa="255" border_width="0" radius="0" />
