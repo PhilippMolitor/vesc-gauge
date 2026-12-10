@@ -6,9 +6,10 @@ How pixels get from LVGL to the panel, what each piece costs, and how to design 
 
 1. LVGL draws the changed areas of a frame into one draw buffer in internal RAM (partial render mode).
 2. `display_flush` hands each finished area to `esp_lcd_panel_draw_bitmap`, which copies it with the CPU into the panel's frame buffer in PSRAM and returns when the copy is done.
-3. The RGB peripheral scans the frame buffer out to the ST7701 all the time, through two bounce buffers in internal RAM, at 21 MHz pixel clock: 548 × 499 clocks per frame, about 77 frames a second.
+3. The RGB peripheral scans the frame buffer out to the ST7701 all the time, through two bounce buffers in internal RAM, at 16 MHz pixel clock: 548 × 499 clocks per frame, about 58 frames a second.
 
-LVGL refreshes at most every 33 ms (`LV_DEF_REFR_PERIOD`), so the UI runs at up to 30 FPS while the panel shows every frame about two and a half times.
+LVGL refreshes at most every 33 ms (`LV_DEF_REFR_PERIOD`), so the UI runs at up to 30 FPS while the panel shows every frame about twice.
+The pixel clock was 21 MHz (77 Hz); 16 MHz made a full redraw 17 % faster on the board, because the scan-out competes with drawing for PSRAM.
 
 ## Buffers
 
@@ -24,12 +25,14 @@ There is one frame buffer, not two. `draw_bitmap` copies a partial area into the
 The cost of a single frame buffer is possible tearing: a copy can land in the middle of a scan-out. Moving numbers make it barely visible; a tear-free mode is in docs/backlog.md (REN-2).
 If internal RAM is short at boot, the draw buffer shrinks to 40, 20 or 10 lines, then falls back to PSRAM, and the `lvgl` stack falls back to PSRAM. Both log an error and keep the screen working, slower.
 
-PSRAM has one bus. The scan-out alone reads about 35 MB/s from it (460.8 KB × 77). Everything else in PSRAM competes with that: the copy of each flushed area, the LVGL heap, glyph and image caches.
+PSRAM has one bus. The scan-out alone reads about 27 MB/s from it (460.8 KB × 58). Everything else in PSRAM competes with that: the copy of each flushed area, the LVGL heap, glyph and image caches.
 
 ## LVGL task
 
 The `lvgl` task runs `lv_timer_handler` under the LVGL lock, then sleeps until LVGL's next timer is due, at least 1 ms and at most 10 ms. It does not poll at a fixed rate.
-It runs on core 1 at priority 5, above the Arduino loop. A long redraw, such as a swipe, holds the loop for that long; VESC replies are short and the UART driver buffers them meanwhile.
+It runs on core 0 at priority 5. Core 1 runs the Arduino loop and the RGB panel's bounce-buffer interrupt, which refills the bounce buffers from PSRAM with the CPU about 58 times a second. On core 1 a swipe frame took about 30 % longer.
+Wi-Fi also runs on core 0, at a higher priority; ESP-NOW traffic is a few packets a second, so it barely interrupts drawing.
+Code on the loop that takes the LVGL lock waits for the frame being drawn, up to about 70 ms during a swipe (docs/backlog.md, REN-9).
 
 ## Build flags
 
@@ -41,6 +44,26 @@ Judge speed in `release-with-perf`: it is the release build with the FPS and CPU
 - The overlay at the bottom of the screen (`LV_USE_PERF_MONITOR`, in `debug` and `release-with-perf`) shows FPS and LVGL's CPU share.
 - The perf log every 10 s (debug level) prints free and largest internal block, the lowest internal free ever, the LVGL heap's use, peak and fragmentation, the draw buffer's lines and memory, and how much of the `lvgl` stack was never used.
 - Tune `LV_MEM_SIZE` from the peak and the stack size from the unused bytes, with a margin of at least a quarter, after riding through every page.
+
+## Measured on the board
+
+Debug build with LVGL at `-O2`, December 2026, dashboards with four gauge pages, NO LINK overlay hidden unless noted.
+
+| What | Time |
+| --- | --- |
+| Full redraw of a page, LVGL at `-O0` | 135 to 350 ms |
+| Full redraw of a page, LVGL at `-O2`, 21 MHz | 78 to 104 ms |
+| Same at 16 MHz | 63 to 86 ms |
+| Of that, copying the frame into PSRAM | 21 to 25 ms |
+| A black screen with no pages | 26 to 38 ms |
+| The NO LINK overlay on top | about 15 to 20 ms more |
+| Swipe between pages, LVGL at `-O0`, task on core 1 | 1.3 to 2.8 fps |
+| Swipe, LVGL at `-O2`, 16 MHz, task on core 0 | 52 to 74 ms a frame, 13 to 19 fps |
+| Touch read (6 bytes), 100 kHz I2C | up to 2.5 ms |
+| Touch read, 400 kHz I2C | up to 1.2 ms |
+
+Tried and not kept: LVGL drawing straight into the PSRAM frame buffer (direct mode) was about 25 % faster on a still full redraw but no faster in a swipe, and it can show half-drawn areas. Two LVGL draw units gave no gain in a swipe (docs/backlog.md, REN-4).
+How these were measured: a temporary build timed `lv_refr_now` after invalidating the screen, scrolled the pager with `lv_obj_scroll_to_view` and counted `LV_EVENT_REFR_READY` until it arrived, and timed the touch read and the lock waits. It is not in the firmware; rebuild it from this description when the numbers need checking again.
 
 ## Designing fast screens
 

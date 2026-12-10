@@ -26,6 +26,7 @@
 using namespace reactesp;
 
 static const char* LOG_TAG = "main";
+static constexpr uint32_t I2C_CLOCK_HZ = 400000;
 
 // handles
 static EventLoop runtime;
@@ -36,6 +37,10 @@ SemaphoreHandle_t lvgl_mutex;
 // Its stack lives in internal RAM: every call and local of the renderer goes through it, and a
 // PSRAM stack makes each of them a trip through the data cache.
 static constexpr uint32_t LVGL_TASK_STACK_BYTES = 32 * 1024;
+// Core 0: core 1 runs the Arduino loop and the RGB panel's bounce-buffer interrupt, which copies the
+// frame buffer out of PSRAM with the CPU. Measured on the board, a swipe frame takes about 30 % less
+// time on core 0 (docs/rendering.md, LVGL task).
+static constexpr BaseType_t LVGL_TASK_CORE = 0;
 static constexpr uint32_t LVGL_TASK_DELAY_MIN_MS = 1;
 static constexpr uint32_t LVGL_TASK_DELAY_MAX_MS = 10; // touch is read on LVGL's timers; keep it responsive
 static TaskHandle_t lvgl_task = NULL;
@@ -58,7 +63,7 @@ static void lvgl_task_run(void*)
 static void lvgl_task_start()
 {
   lvgl_task_stack_internal = xTaskCreatePinnedToCoreWithCaps(
-                                 lvgl_task_run, "lvgl", LVGL_TASK_STACK_BYTES, NULL, 5, &lvgl_task, 1,
+                                 lvgl_task_run, "lvgl", LVGL_TASK_STACK_BYTES, NULL, 5, &lvgl_task, LVGL_TASK_CORE,
                                  MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)
       == pdPASS;
   if (lvgl_task_stack_internal)
@@ -67,7 +72,7 @@ static void lvgl_task_start()
   // Short of internal RAM: a PSRAM stack draws slower but draws.
   ESP_LOGE(LOG_TAG, "no internal RAM for the lvgl stack, using PSRAM");
   if (xTaskCreatePinnedToCoreWithCaps(
-          lvgl_task_run, "lvgl", LVGL_TASK_STACK_BYTES, NULL, 5, &lvgl_task, 1,
+          lvgl_task_run, "lvgl", LVGL_TASK_STACK_BYTES, NULL, 5, &lvgl_task, LVGL_TASK_CORE,
           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
       != pdPASS) {
     lvgl_task = NULL;
@@ -178,7 +183,8 @@ void setup()
   telemetry_begin(Serial1);
 
   // I2C bus
-  Wire.begin(SDA, SCL);
+  // 400 kHz: every part on the bus supports it, and the touch read in the LVGL task takes half as long
+  Wire.begin(SDA, SCL, I2C_CLOCK_HZ);
 
   // ADC
   analogReadResolution(ANALOG_READ_RESOLUTION);

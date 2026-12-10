@@ -12,7 +12,10 @@
 #include "../tca9554pwr/tca9554.h"
 
 #define ST7701_LCD_DATA_WIDTH (16)
-#define ST7701_LCD_TIMING_FREQ_HZ (21 * 1000 * 1000)
+// 16 MHz: about 58 Hz scan-out. The scan-out reads the frame buffer from PSRAM all the time, and
+// a slower one leaves PSRAM to drawing: a full redraw measured 17 % faster than at 21 MHz
+// (docs/rendering.md, Pipeline).
+#define ST7701_LCD_TIMING_FREQ_HZ (16 * 1000 * 1000)
 #define ST7701_LCD_TIMING_HPW (8)
 #define ST7701_LCD_TIMING_HBP (10)
 #define ST7701_LCD_TIMING_HFP (50)

@@ -22,7 +22,7 @@ Two FreeRTOS tasks matter:
 
 | Task | Core | Runs |
 | --- | --- | --- |
-| `lvgl` | 1, priority 5, 32 KiB stack in internal RAM | `lv_timer_handler` under `lvgl_mutex`, then sleeps until the next LVGL timer, 1 to 10 ms (docs/rendering.md). Draws, animates, reads touch, fires UI events |
+| `lvgl` | 0, priority 5, 32 KiB stack in internal RAM | `lv_timer_handler` under `lvgl_mutex`, then sleeps until the next LVGL timer, 1 to 10 ms (docs/rendering.md). Draws, animates, reads touch, fires UI events |
 | Arduino `loopTask` | 1 | The ReactESP `EventLoop` (`runtime.tick()`): every other piece of firmware |
 
 Rule 3 follows from this: anything outside the `lvgl` task that touches LVGL takes `lvgl_mutex` through `lvgl_locked`, and touches subjects, not objects.

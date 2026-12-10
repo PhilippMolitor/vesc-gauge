@@ -39,11 +39,11 @@ Complexity:
 | REN-1 | Bitmap fonts limited to the glyphs used, starting with the 184 px speed digits, instead of Tiny TTF | Tiny TTF rasterises on first use and caches up to 128 glyphs per font size in the LVGL heap, about 20 KB per big digit (docs/rendering.md) | S |
 | REN-2 | Tear-free mode: LVGL in direct mode on two PSRAM frame buffers, swapped at vsync, compared against today's partial mode for FPS | One frame buffer can tear; direct mode draws in PSRAM, so it may be slower | M |
 | REN-3 | Asynchronous flush: copy the draw buffer to the frame buffer with GDMA and draw into a second draw buffer meanwhile | The CPU copy of each area blocks drawing; costs 76.8 KB more internal RAM | M |
-| REN-4 | Two LVGL draw units (`LV_USE_OS` FreeRTOS, `LV_DRAW_SW_DRAW_UNIT_CNT` 2) so core 0 helps draw | Rendering uses one core; changes the LVGL locking model and shares core 0 with Wi-Fi | L |
+| REN-4 | Two LVGL draw units (`LV_USE_OS` FreeRTOS, `LV_DRAW_SW_DRAW_UNIT_CNT` 2) with the second draw thread pinned away from the bounce-buffer interrupt | Unpinned, a first try gave no gain in a swipe (docs/rendering.md, Measured on the board) | M |
 | REN-5 | Measure on the board in `release-with-perf`: FPS and CPU of a swipe and a steady page, internal heap, LVGL heap peak, unused `lvgl` stack; then size `LV_MEM_SIZE` and the stack | Today's sizes are estimates; only the board shows the real numbers | S |
-| REN-6 | Try a 16 MHz pixel clock (about 58 Hz scan-out) instead of 21 MHz, checking for flicker | Cuts the scan-out's PSRAM reads by about a quarter, leaving more for drawing | XS |
 | REN-7 | Build the ESP-IDF libraries with a 64 KB data cache and 64 byte lines (`custom_sdkconfig`) | PSRAM-heavy drawing misses the 32 KB cache often; costs a full framework rebuild | M |
 | REN-8 | ESP32-S3 SIMD fill and blend routines for RGB565 (`LV_USE_DRAW_SW_ASM` custom, as in Espressif's LVGL port) | Fills and blends are most of the drawing time | M |
+| REN-9 | Loop code writes subjects without waiting for the frame being drawn (try the lock, or hand values to the LVGL task through a queue) | During a swipe each `lvgl_locked` on the loop waits up to a frame, about 70 ms, which delays telemetry and lights | M |
 
 ## Logging
 
