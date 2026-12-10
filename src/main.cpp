@@ -37,10 +37,10 @@ SemaphoreHandle_t lvgl_mutex;
 // Its stack lives in internal RAM: every call and local of the renderer goes through it, and a
 // PSRAM stack makes each of them a trip through the data cache.
 static constexpr uint32_t LVGL_TASK_STACK_BYTES = 32 * 1024;
-// Core 0: core 1 runs the Arduino loop and the RGB panel's bounce-buffer interrupt, which copies the
-// frame buffer out of PSRAM with the CPU. Measured on the board, a swipe frame takes about 30 % less
-// time on core 0 (docs/rendering.md, LVGL task).
-static constexpr BaseType_t LVGL_TASK_CORE = 0;
+// Core 1, with the RGB panel's bounce-buffer interrupt. On core 0 the flush's copy into PSRAM ran at the
+// same time as that interrupt's reads from PSRAM, the bounce buffers ran dry and the screen flickered
+// on every update, even with twice the bounce buffer (docs/rendering.md, LVGL task).
+static constexpr BaseType_t LVGL_TASK_CORE = 1;
 static constexpr uint32_t LVGL_TASK_DELAY_MIN_MS = 1;
 static constexpr uint32_t LVGL_TASK_DELAY_MAX_MS = 10; // touch is read on LVGL's timers; keep it responsive
 static TaskHandle_t lvgl_task = NULL;

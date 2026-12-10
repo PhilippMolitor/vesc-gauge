@@ -30,8 +30,8 @@ PSRAM has one bus. The scan-out alone reads about 27 MB/s from it (460.8 KB × 5
 ## LVGL task
 
 The `lvgl` task runs `lv_timer_handler` under the LVGL lock, then sleeps until LVGL's next timer is due, at least 1 ms and at most 10 ms. It does not poll at a fixed rate.
-It runs on core 0 at priority 5. Core 1 runs the Arduino loop and the RGB panel's bounce-buffer interrupt, which refills the bounce buffers from PSRAM with the CPU about 58 times a second. On core 1 a swipe frame took about 30 % longer.
-Wi-Fi also runs on core 0, at a higher priority; ESP-NOW traffic is a few packets a second, so it barely interrupts drawing.
+It runs on core 1 at priority 5, above the Arduino loop, on the same core as the RGB panel's bounce-buffer interrupt, which refills the bounce buffers from PSRAM with the CPU.
+It must stay there. On core 0 a swipe frame was about 30 % faster, but the flush's copy into PSRAM then ran at the same time as the interrupt's reads, the bounce buffers ran dry and the screen flickered on every update. Twice the bounce buffer made it worse. On one core the interrupt simply preempts the copy.
 Code on the loop that takes the LVGL lock waits for the frame being drawn, up to about 70 ms during a swipe (docs/backlog.md, REN-9).
 
 ## Build flags
@@ -58,11 +58,12 @@ Debug build with LVGL at `-O2`, December 2026, dashboards with four gauge pages,
 | A black screen with no pages | 26 to 38 ms |
 | The NO LINK overlay on top | about 15 to 20 ms more |
 | Swipe between pages, LVGL at `-O0`, task on core 1 | 1.3 to 2.8 fps |
-| Swipe, LVGL at `-O2`, 16 MHz, task on core 0 | 52 to 74 ms a frame, 13 to 19 fps |
+| Swipe, LVGL at `-O2`, 16 MHz, task on core 1 | 75 to 98 ms a frame, 10 to 13 fps |
+| Same with the task on core 0 (flickers, not kept) | 52 to 74 ms a frame, 13 to 19 fps |
 | Touch read (6 bytes), 100 kHz I2C | up to 2.5 ms |
 | Touch read, 400 kHz I2C | up to 1.2 ms |
 
-Tried and not kept: LVGL drawing straight into the PSRAM frame buffer (direct mode) was about 25 % faster on a still full redraw but no faster in a swipe, and it can show half-drawn areas. Two LVGL draw units gave no gain in a swipe (docs/backlog.md, REN-4).
+Tried and not kept: LVGL drawing straight into the PSRAM frame buffer (direct mode) was about 25 % faster on a still full redraw but no faster in a swipe, and it flickered visibly. The LVGL task on core 0 flickered too (LVGL task, above). Two LVGL draw units gave no gain in a swipe (docs/backlog.md, REN-4).
 How these were measured: a temporary build timed `lv_refr_now` after invalidating the screen, scrolled the pager with `lv_obj_scroll_to_view` and counted `LV_EVENT_REFR_READY` until it arrived, and timed the touch read and the lock waits. It is not in the firmware; rebuild it from this description when the numbers need checking again.
 
 ## Designing fast screens
