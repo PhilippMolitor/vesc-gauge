@@ -76,6 +76,16 @@ client.poll();
 
 A late reply that arrives after a new request for the same command was sent completes the new one. For the read commands the gauge uses that is harmless: it carries the same kind of data, just older by less than a timeout.
 
+### Where unsolicited packets go
+
+The VESC firmware (`commands_process_packet` in `comm/commands.c`) remembers the interface that sent it the last command (`send_func`).
+A reply always goes back to the interface that asked, so replies never cross between UART, USB, BLE and CAN.
+Everything the VESC sends on its own goes to that last interface: `PRINT` and `LISP_PRINT`, `CUSTOM_APP_DATA` from a Lisp script's `send-data`, plots (`PLOT_*`), `ROTOR_POSITION`, `EXPERIMENT_SAMPLE`, log streams (`LOG_*`) and BMS forwards.
+Two consequences:
+
+- The gauge hears unsolicited packets only while it is the last to talk. Telemetry polling at 20 Hz keeps it so.
+- While VESC Tool or a phone app is connected on another interface, the gauge's polling pulls those packets away from it: its terminal and plots go quiet. Pause telemetry when configuring the VESC.
+
 ### CAN
 
 `Client::setCanId(id)` makes every later frame `FORWARD_CAN, id, command, ...`. The VESC on UART forwards it and sends the target's reply back unwrapped, so matching does not change.

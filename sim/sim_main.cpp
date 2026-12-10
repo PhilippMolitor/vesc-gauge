@@ -12,15 +12,16 @@
 #include <dashboard.h>
 
 #include "sim_subjects.h"
+#include "ui_bindings/navigation.h"
 #include "ui_bindings/publish_values.h"
 
 static dash::Input s_in {};
 static dash::Scales s_scales {};
 static dash::Values s_shown {};
+static dash::Session s_session {};
 static bool s_live = true;
 static bool s_dirty = true;
 static bool s_published = false;
-static lv_obj_t* s_pager = nullptr;
 
 static const sim_subject_t* find_subject(const char* name)
 {
@@ -30,15 +31,6 @@ static const sim_subject_t* find_subject(const char* name)
     if (std::strcmp(sim_subjects[i].name, name) == 0)
       return &sim_subjects[i];
   return nullptr;
-}
-
-static void on_pager_scroll_end(lv_event_t* e)
-{
-  auto* pager = lv_event_get_current_target_obj(e);
-  const int pages = static_cast<int>(lv_obj_get_child_count(pager));
-  const int page = dash::pageForScroll(lv_obj_get_scroll_x(pager), lv_obj_get_content_width(pager), pages);
-  if (lv_subject_get_int(&ui_page) != page)
-    lv_subject_set_int(&ui_page, page);
 }
 
 extern "C" {
@@ -95,6 +87,10 @@ EMSCRIPTEN_KEEPALIVE int sim_input_set(const char* field, double value)
     s_in.tripWh = v;
   else if (!std::strcmp(field, "trip_wh_regen"))
     s_in.tripWhRegen = v;
+  else if (!std::strcmp(field, "motor_a"))
+    s_in.motorCurrentA = v;
+  else if (!std::strcmp(field, "battery_a"))
+    s_in.batteryCurrentA = v;
   else
     return 0;
   s_dirty = true;
@@ -119,6 +115,8 @@ EMSCRIPTEN_KEEPALIVE int sim_scale_set(const char* field, double value)
     s_scales.fetWarnC = v;
   else if (!std::strcmp(field, "fet_max"))
     s_scales.fetMaxC = v;
+  else if (!std::strcmp(field, "speed_kmh"))
+    s_scales.speedKmh = v;
   else
     return 0;
   s_published = false;
@@ -147,6 +145,10 @@ EMSCRIPTEN_KEEPALIVE int sim_load_screen(const char* name)
     lv_screen_load(boot_red_create());
   else if (!std::strcmp(name, "boot"))
     lv_screen_load(boot_create());
+  else if (!std::strcmp(name, "stats"))
+    lv_screen_load(stats);
+  else if (!std::strcmp(name, "settings"))
+    lv_screen_load(settings_screen);
   else
     return 0;
   return 1;
@@ -155,15 +157,17 @@ EMSCRIPTEN_KEEPALIVE int sim_load_screen(const char* name)
 // Scrolls the pager to a page without animation, as ui_bindings_show_page does on the device.
 EMSCRIPTEN_KEEPALIVE int sim_show_page(int page)
 {
-  if (!s_pager)
+  if (!ui_nav_pager() || page < 0 || page >= static_cast<int>(lv_obj_get_child_count(ui_nav_pager())))
     return 0;
-  const int pages = static_cast<int>(lv_obj_get_child_count(s_pager));
-  if (page < 0 || page >= pages)
-    return 0;
-  lv_obj_update_layout(dashboards);
-  lv_obj_scroll_to_view(lv_obj_get_child(s_pager, page), LV_ANIM_OFF);
-  lv_subject_set_int(&ui_page, page);
+  ui_nav_show_page(page);
   return 1;
+}
+
+// The screen shown: 0 dashboards, 1 stats, 2 settings, 3 any other.
+EMSCRIPTEN_KEEPALIVE int sim_screen()
+{
+  lv_obj_t* s = lv_screen_active();
+  return s == dashboards ? 0 : (s == stats ? 1 : (s == settings_screen ? 2 : 3));
 }
 
 // Pointer state as LVGL sees it: 0 x, 1 y, 2 pressed, 3 pager scroll x. For checking input in tests.
@@ -181,7 +185,7 @@ EMSCRIPTEN_KEEPALIVE int sim_pointer(int which)
   case 2:
     return indev && lv_indev_get_state(indev) == LV_INDEV_STATE_PRESSED ? 1 : 0;
   case 3:
-    return s_pager ? lv_obj_get_scroll_x(s_pager) : 0;
+    return ui_nav_pager() ? lv_obj_get_scroll_x(ui_nav_pager()) : 0;
   default:
     return 0;
   }
@@ -191,8 +195,10 @@ EMSCRIPTEN_KEEPALIVE int sim_pointer(int which)
 
 static void frame()
 {
-  if (s_live && s_dirty) {
-    const dash::Values v = dash::compute(s_in, s_scales);
+  // The session runs on every frame, as the firmware's runs on every publish tick.
+  if (s_live) {
+    s_session.update(s_in, lv_tick_get());
+    const dash::Values v = dash::compute(s_in, s_scales, s_session.stats());
     ui_publish_values(v, s_shown, !s_published);
     s_shown = v;
     s_published = true;
@@ -208,9 +214,7 @@ int main()
   lv_sdl_mouse_create();
   ui_init(nullptr);
 
-  s_pager = lv_obj_find_by_name(dashboards, "pager");
-  if (s_pager)
-    lv_obj_add_event_cb(s_pager, on_pager_scroll_end, LV_EVENT_SCROLL_END, nullptr);
+  ui_nav_begin();
 
   // A rider on the move with a healthy link, so the first frame shows a populated dashboard.
   s_in.link = dash::Link::OK;

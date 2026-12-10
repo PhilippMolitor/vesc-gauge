@@ -13,6 +13,7 @@
 		<float name="speed_ms" value="0" />
 		<float name="speed_kmh" value="0" />
 		<float name="speed_mph" value="0" />
+		<int name="speed_percent" value="0" min_value="0" max_value="100" help="Speed as percent of the speed scale" />
 
 		<int name="esc_power_watt" value="0" help="Battery power in W, negative while regenerating" />
 		<float name="esc_power_kw" value="0" help="Battery power in kW, one decimal, negative while regenerating" />
@@ -40,6 +41,18 @@
 		<float name="trip_wh" value="0" />
 		<float name="trip_wh_regen" value="0" />
 		<float name="trip_wh_km" value="0" />
+		<int name="esc_motor_a" value="0" help="Motor current in A, signed" />
+		<int name="esc_battery_a" value="0" help="Battery current in A, negative while regenerating" />
+
+		<!-- session: since power-on, only from readings with a healthy link -->
+		<string name="ses_time" value="0:00:00" help="Ride time (above 3 km/h) as H:MM:SS" />
+		<float name="ses_avg_kmh" value="0" />
+		<float name="ses_top_kmh" value="0" />
+		<float name="ses_peak_kw" value="0" />
+		<float name="ses_regen_kw" value="0" />
+		<int name="ses_max_motor" value="0" />
+		<int name="ses_max_fet" value="0" />
+		<float name="ses_min_volt" value="0" />
 
 		<int name="link_state" value="0" min_value="0" max_value="3" help="0=waiting 1=ok 2=stale 3=lost" />
 		<int name="veh_moving" value="0" min_value="0" max_value="1" />
@@ -55,7 +68,8 @@
 
 		<!-- ui settings -->
 		<int name="ui_speed_unit" value="1" help="0=m/s 1=km/h 2=mph" />
-		<int name="ui_page" value="0" min_value="0" max_value="4" help="Shown dashboard page" />
+		<int name="ui_page" value="0" min_value="0" max_value="3" help="Shown dashboard page" />
+		<int name="ui_stats_page" value="0" min_value="0" max_value="1" help="Shown stats page: 0 live, 1 session. Not stored" />
 		<!-- settings screen (docs/settings.md, Screen): written by the screen, stored by the firmware -->
 		<int name="set_speed_scale" value="80" min_value="10" max_value="200" help="Speed scale in km/h" />
 		<int name="set_power_scale" value="6000" min_value="500" max_value="30000" help="Power arc full scale in W" />
@@ -134,6 +148,24 @@
 		<tiny_ttf name="crixus_italic_xxl" size="32" src_path="fonts/crixus-expanded-italic.ttf" />
 		<tiny_ttf name="crixus_italic_3xl" size="56" src_path="fonts/crixus-expanded-italic.ttf" />
 		<tiny_ttf name="crixus_italic_4xl" size="184" src_path="fonts/crixus-expanded-italic.ttf" />
+
+		<!-- HUD design: Chakra Petch -->
+		<tiny_ttf name="chakra_bi_hero" size="150" src_path="fonts/chakra-petch-bold-italic.ttf" />
+		<tiny_ttf name="chakra_bi_lg" size="28" src_path="fonts/chakra-petch-bold-italic.ttf" />
+		<tiny_ttf name="chakra_sb_md" size="18" src_path="fonts/chakra-petch-semibold.ttf" />
+
+		<!-- Ring design: Michroma -->
+		<tiny_ttf name="michroma_hero" size="108" src_path="fonts/michroma.ttf" />
+		<tiny_ttf name="michroma_md" size="16" src_path="fonts/michroma.ttf" />
+
+		<!-- Terminal design: Share Tech Mono -->
+		<tiny_ttf name="mono_hero" size="132" src_path="fonts/share-tech-mono.ttf" />
+		<tiny_ttf name="mono_lg" size="26" src_path="fonts/share-tech-mono.ttf" />
+		<tiny_ttf name="mono_md" size="20" src_path="fonts/share-tech-mono.ttf" />
+
+		<!-- Japanese labels: DotGothic16, subset by scripts/fonts-subset.sh -->
+		<tiny_ttf name="jp_md" size="16" src_path="fonts/dotgothic16-jp.ttf" />
+		<tiny_ttf name="jp_lg" size="32" src_path="fonts/dotgothic16-jp.ttf" />
 	</fonts>
 
 	<images>
@@ -178,6 +210,24 @@
 		<style name="bar_warm" bg_color="#warn" />
 		<style name="bar_hot" bg_color="#hot" />
 		<style name="bar_ok" bg_color="#power_low" />
+		<style name="bar_power_mid" bg_color="#power_mid" />
+		<style name="bar_power_high" bg_color="#power_high" />
+		<style name="bar_regen" bg_color="#regen" />
+
+		<!-- colour-only overrides, added after a text style -->
+		<style name="tc_muted" text_color="#fg_muted" />
+		<style name="tc_main" text_color="#fg_main" />
+		<style name="bg_white" bg_color="#fg_main" />
+
+		<!-- monospaced readout (Terminal design, technical stats) -->
+		<style name="txt_mono_key" text_color="#fg_muted" text_font="mono_md" />
+		<style name="txt_mono_val" text_color="#fg_main" text_font="mono_lg" />
+
+		<!-- Japanese secondary label -->
+		<style name="txt_jp" text_color="#fg_muted" text_font="jp_md" />
+
+		<!-- thin rule and HUD bracket pieces -->
+		<style name="rule" bg_color="#fg_muted" bg_opa="255" border_width="0" radius="0" />
 		<!-- settings screen -->
 		<style name="set_bare" bg_opa="0" border_width="0" pad_all="0" radius="0" shadow_width="0" outline_width="0" />
 		<style name="set_bar" bg_color="#bg_accent" bg_opa="255" border_width="0" radius="0" />

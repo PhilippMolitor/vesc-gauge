@@ -10,7 +10,7 @@ Where code lives. Entry point: `AGENTS.md`.
 | `src/vehicle/` | PCF8575 read and write glue for the lights (docs/hardware.md) | no |
 | `src/wled_esp_now/` | Wi-Fi and ESP-NOW sender, and `wled_service`: settings and telemetry into the automations, the command queue (docs/wled.md) | no |
 | `src/settings_store/` | Settings in NVS: load at boot, debounced save, change listeners (docs/settings.md) | no |
-| `src/ui_bindings/` | Telemetry to subjects, page tracking, settings subjects to settings (`settings_bindings`), the LVGL lock (`lvgl_lock.h`) | no |
+| `src/ui_bindings/` | Telemetry to subjects, page tracking and swipe navigation (`navigation.h`, shared with the simulator), settings subjects to settings (`settings_bindings`), the LVGL lock (`lvgl_lock.h`) | no |
 | `src/drivers/` | Board drivers: display (ST7701, CST820), RTC, SD card, board expander, battery ADC | no |
 | `src/utils/` | Small helpers: FIFO, weighted moving average, I2C, macros. Header-only ones are tested from `test/test_utils/` | yes |
 | `lib/VESC/` | VESC protocol library (docs/vesc.md) | yes |
@@ -18,6 +18,7 @@ Where code lives. Entry point: `AGENTS.md`.
 | `lib/Settings/` | Settings model, clamping, codec, save debounce (docs/settings.md) | yes |
 | `lib/Dashboard/` | Telemetry to display values: rounding, bands, clamping (docs/ui.md, Subjects) | yes |
 | `lib/VehicleLogic/` | Lights, turn signals, switch debouncing, brake detection (docs/hardware.md) | yes |
+| `lib/Modules/` | Presence and back-off of optional parts (docs/architecture.md, Optional parts) | yes |
 | `lib/ui/` | LVGL Pro XML project and its generated C (docs/ui.md) | no |
 | `test/test_*/` | Native Unity tests, one folder per module | — |
 | `test/include/` | Test doubles: `Stream.h`, `TestStream.h`, a fake clock | — |

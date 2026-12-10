@@ -136,7 +136,9 @@ void Telemetry::tick() noexcept
   }
 
   // Skip a turn while the last poll is pending: nothing piles up behind a slow link.
-  if ((!m_polledOnce || static_cast<uint32_t>(t - m_lastPollMs) >= m_config.pollMs)
+  const bool answering = m_link == Link::OK || m_link == Link::STALE;
+  const uint32_t interval = answering ? m_config.pollMs : m_config.absentPollMs;
+  if ((!m_polledOnce || static_cast<uint32_t>(t - m_lastPollMs) >= interval)
       && !m_client->isPending(Command::GET_VALUES_SETUP_SELECTIVE)) {
     uint8_t body[4];
     const size_t n = encodeSelectiveMask(m_config.setupMask, body, sizeof(body));

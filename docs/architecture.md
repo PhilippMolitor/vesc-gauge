@@ -39,7 +39,7 @@ Registered on the ReactESP loop in `setup()`:
 | Telemetry poll | 20 Hz | Asks the VESC for values if the previous request is answered or timed out |
 | UI publish | 30 Hz | Turns the latest telemetry into display values and writes the subjects that changed |
 | Automations | 4 Hz | Evaluates the WLED rules against the latest telemetry and queues a WLED command on a change (docs/wled.md) |
-| WLED | 8 Hz | Sends at most one queued WLED command |
+| WLED | every loop tick | One non-blocking radio step for the queued WLED commands: switch the channel or send one packet (docs/wled.md, How it talks) |
 | Vehicle | 60 Hz | Polls the switches, runs the light logic, writes the lamps when they change, blinks the turn signals |
 | Settings | 1 Hz | Saves settings to NVS once they have been unchanged for 2 s |
 | Perf log | 0.1 Hz | Heap, PSRAM, internal RAM, the LVGL heap and the `lvgl` stack in the debug log (docs/rendering.md, Measuring) |
@@ -67,3 +67,11 @@ Settings flow the other way: settings screens bind to subjects too, and the sett
 The VESC link is one of: `waiting` (no reply since boot), `ok`, `stale` (no reply for 500 ms), `lost` (no reply for 2 s).
 The UI shows stale and lost without moving anything: values dim and a `NO LINK` tag shows over the dashboard.
 Automations treat lost as its own state (docs/wled.md, Automations).
+
+## Optional parts
+
+The integrator decides which parts a vehicle gets. The firmware runs with any of them missing: an absent part is a normal state, never an error, a stall or a stream of logs.
+
+- **Vehicle IO expander (PCF8575).** Looked for once at boot. If it is absent, the vehicle task returns at once and looks again after 5 s, doubling to at most 60 s. A present expander counts as gone after three failed reads in a row, so one glitch does not drop the lights. Each change is logged once. The rule lives in `module::Presence` (`lib/Modules/src/module_presence.h`), which any other optional I2C part reuses.
+- **VESC.** Never blocks: requests time out on their own and the link goes `waiting` or `lost`. While nothing answers, telemetry polls at 2 Hz instead of 20 Hz, so a VESC plugged in later is seen within half a second.
+- **WLED.** ESP-NOW broadcasts carry no reply, so a missing WLED cannot be seen and costs nothing. Commands go out only when an automation changes state or the rider asks; turn WLED off in the settings to stop them.

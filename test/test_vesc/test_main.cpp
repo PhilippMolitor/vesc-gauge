@@ -745,12 +745,44 @@ void test_telemetry_polls_and_tracks_link()
   TEST_ASSERT_TRUE(t.hasValues()); // last values kept
 }
 
+void test_telemetry_polls_slowly_without_a_vesc()
+{
+  Rig rig;
+  Telemetry t;
+  TelemetryConfig cfg;
+  cfg.firmwareRetryMs = 100000; // one firmware ask, so only polls count below
+  t.begin(rig.client, cfg);
+  const uint32_t start = g_now;
+  while (g_now - start < 2000) {
+    rig.client.poll();
+    t.tick();
+    g_now += 10;
+  }
+  // Firmware ask plus polls at 0, 500, 1000 and 1500 ms, instead of 40 at 20 Hz.
+  TEST_ASSERT_EQUAL_UINT32(1 + 4, rig.client.stats().framesSent);
+  TEST_ASSERT_EQUAL(Link::WAITING, t.link());
+
+  // Once the VESC answers, back to 20 Hz.
+  g_now += 500;
+  t.tick();
+  rig.feed(frame(setupPayload(SetupSample {}, TELEMETRY_SETUP_MASK, true)));
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_EQUAL(Link::OK, t.link());
+  const uint32_t sent = rig.client.stats().framesSent;
+  g_now += 50;
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_EQUAL_UINT32(sent + 1, rig.client.stats().framesSent);
+}
+
 void test_telemetry_skips_poll_while_pending()
 {
   Rig rig;
   Telemetry t;
   TelemetryConfig cfg;
   cfg.pollMs = 50;
+  cfg.absentPollMs = 50; // no reply in this test: keep the fast rate
   cfg.requestTimeoutMs = 200;
   t.begin(rig.client, cfg);
   t.tick();
@@ -851,6 +883,7 @@ int main(int, char**)
   RUN_TEST(test_client_resyncs_after_idle);
   RUN_TEST(test_telemetry_polls_and_tracks_link);
   RUN_TEST(test_telemetry_skips_poll_while_pending);
+  RUN_TEST(test_telemetry_polls_slowly_without_a_vesc);
   RUN_TEST(test_telemetry_trip_survives_vesc_reboot);
   RUN_TEST(test_telemetry_ignores_malformed_values);
   return UNITY_END();

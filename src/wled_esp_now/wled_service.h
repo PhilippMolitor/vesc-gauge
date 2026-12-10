@@ -14,7 +14,7 @@ void wled_service_apply(const settings::Settings& s);
 // Evaluates the automations against the latest telemetry and queues the commands. Call at 4 Hz.
 void wled_service_automations_tick();
 
-// Sends at most one queued command. Call at 8 Hz.
+// One non-blocking radio step of the queued commands. Call every loop tick.
 void wled_service_send_tick();
 
 // Manual control from the settings screen; pauses the automations until the vehicle changes state.

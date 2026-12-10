@@ -19,3 +19,14 @@ Rule: read source with the editor's file reader, not `cat`. To see raw command o
 What happened (in the first library): replies were handed to whichever callback was registered for their command, with no notion of a pending request, so a reply that came after a timeout looked like a fresh answer and a second request for the same command could not be told apart.
 
 Rule: one request in flight per reply command, a timeout per request, and listeners for everything else (docs/vesc.md, Matching rules).
+## The IO expander probed the board's own chip
+
+What happened: the PCF8575 defaulted to `0x20`, the address of the board's TCA9554. The probe found the TCA9554, wrote PCF8575 words into its registers (which drive the display and touch reset lines) and then failed every read, retrying every 2 s with a warning. The PCF8575 library also keeps the last error until `lastError()` reads it, so a failed write showed up as a failed read.
+
+Rule: the search skips `0x20` (docs/hardware.md, Vehicle IO expander), and code clears `lastError()` before the transfer it checks.
+
+## WLED sending stalled the main loop for seconds
+
+What happened: each WiZmote button was sent with a busy wait of up to 10 ms per send for the ESP-NOW callback, 3 repeats on each of 14 channels on automatic channel. Several queued buttons held the main loop for 0.4 to 3.2 s, delaying VESC reads and lights.
+
+Rule: nothing on the main loop waits for the radio. Radio work is a state machine polled every tick (`wled::Sender`), one step per poll.

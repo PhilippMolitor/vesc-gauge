@@ -87,13 +87,11 @@ lv_obj_t * dashboards_create(void)
         lv_obj_add_style(pager, &bare, 0);
         dash_pocket_create(pager);
 
-        dash_trip_create(pager);
+        dash_hud_create(pager);
 
-        dash_temps_create(pager);
+        dash_ring_create(pager);
 
-        dash_minimal_create(pager);
-
-        dash_settings_create(pager);
+        dash_terminal_create(pager);
 
         lv_obj_t * lv_obj_1 = lv_obj_create(lv_obj_0);
         lv_obj_set_width(lv_obj_1, lv_pct(100));
@@ -141,10 +139,6 @@ lv_obj_t * dashboards_create(void)
         lv_obj_t * lv_obj_7 = lv_obj_create(lv_obj_3);
         lv_obj_add_style(lv_obj_7, &dot, 0);
         lv_obj_bind_style(lv_obj_7, &dot_active, 0, &ui_page, 3);
-
-        lv_obj_t * lv_obj_8 = lv_obj_create(lv_obj_3);
-        lv_obj_add_style(lv_obj_8, &dot, 0);
-        lv_obj_bind_style(lv_obj_8, &dot_active, 0, &ui_page, 4);
 
         the_root = lv_obj_0;
     }

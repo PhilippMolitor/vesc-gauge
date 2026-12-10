@@ -29,7 +29,7 @@ static const char* LOG_TAG = "main";
 
 // handles
 static EventLoop runtime;
-static Vehicle vehicle_io(PCF8575_ADDRESS, Wire);
+static Vehicle vehicle_io(Wire, PCF8575_ADDRESS);
 SemaphoreHandle_t lvgl_mutex;
 
 // The LVGL task (docs/architecture.md, Threads; docs/rendering.md, LVGL task).
@@ -192,7 +192,7 @@ void setup()
   // otherwise the microcontroller will crash.
   wled_esp_now_init();
 
-  vehicle_io.begin();
+  vehicle_io.begin(millis());
 
   display_init();
   ui_init(NULL);
@@ -207,6 +207,7 @@ void setup()
     telemetry_set_can_id(s.vesc_can_id);
     wled_service_apply(s);
     dash::Scales scales;
+    scales.speedKmh = s.speed_scale_kmh;
     scales.powerW = s.power_scale_w;
     scales.regenW = s.regen_scale_w;
     scales.motorWarnC = s.motor_warn_c;
@@ -221,9 +222,9 @@ void setup()
 
   // tasks
   runtime.onTick(task_vesc_io);
+  runtime.onTick(task_wled);
   runtime.onRepeat(Hz(30), task_ui_publish);
   runtime.onRepeat(Hz(4), task_automations);
-  runtime.onRepeat(Hz(8), task_wled);
   runtime.onRepeat(Hz(10), task_settings);
   runtime.onRepeat(Hz(60), task_vehicle);
 

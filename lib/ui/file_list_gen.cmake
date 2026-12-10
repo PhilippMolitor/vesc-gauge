@@ -1,33 +1,45 @@
 list(
   APPEND
   LV_EDITOR_PROJECT_SOURCES
-  ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_minimal_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_hud_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_pocket_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_settings_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_temps_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_trip_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_ring_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_terminal_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/fault_banner_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/speed_label_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/speed_unit_label_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_bar_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_cell_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_readout_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_row_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_choice_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_header_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_look_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_stepper_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_toggle_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/stats/stats_live_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/stats/stats_session_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/chakra_petch_bold_italic_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/chakra_petch_bold_italic_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/chakra_petch_semibold_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/dotgothic16_jp_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/dotgothic16_jp_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/manrope_bold_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/manrope_regular_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/michroma_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/michroma_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/share_tech_mono_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/share_tech_mono_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/share_tech_mono_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/yaiba_logo_black_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/yaiba_logo_data.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/boot_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/boot_red_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/dashboards_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/settings_screen_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/stats_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/ui_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/ui.c)

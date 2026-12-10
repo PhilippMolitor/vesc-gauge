@@ -1,9 +1,9 @@
 /**
- * @file dash_settings_gen.h
+ * @file stat_cell_gen.h
  */
 
-#ifndef LVGL_PRO_DASH_SETTINGS_GEN_H
-#define LVGL_PRO_DASH_SETTINGS_GEN_H
+#ifndef LVGL_PRO_STAT_CELL_GEN_H
+#define LVGL_PRO_STAT_CELL_GEN_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -35,7 +35,7 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-lv_obj_t * dash_settings_create(lv_obj_t * parent);
+lv_obj_t * stat_cell_create(lv_obj_t * parent, const char * caption, lv_subject_t * value_subject, const char * fmt);
 
 /**********************
  *      MACROS
@@ -45,4 +45,4 @@ lv_obj_t * dash_settings_create(lv_obj_t * parent);
 } /*extern "C"*/
 #endif
 
-#endif /*LVGL_PRO_DASH_SETTINGS_GEN_H*/
+#endif /*LVGL_PRO_STAT_CELL_GEN_H*/
