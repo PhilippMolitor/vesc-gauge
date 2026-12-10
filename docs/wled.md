@@ -7,7 +7,7 @@ Steering a WLED light controller over ESP-NOW, and the automations that pick its
 WLED accepts the ESP-NOW packets of a Philips WiZmote remote. The gauge pretends to be one: it sends WiZmote button packets, WLED maps each button code to an action.
 No pairing handshake and no Wi-Fi network: the gauge stays in station mode, unconnected, and sends to the broadcast address.
 
-The packet (`wled_wizmote_packet`, 13 bytes): program byte (`0x91` for power on, `0x81` otherwise), a 32-bit sequence number (LSB first; WLED drops a packet whose number is not higher than the last), button data type `0x32`, the button code, battery data type `0x01`, a battery level, four unused bytes.
+The packet (`wled_wizmote_packet`, 13 bytes): program byte (`0x91` for power on, `0x81` otherwise), a 32-bit sequence number (LSB first; WLED drops a packet whose number equals the last one it took, which filters the repeats; the gauge starts it at a random value so the first packet after a reboot is not dropped), button data type `0x32`, the button code, battery data type `0x01`, a battery level, four unused bytes.
 Each packet is sent three times, waiting up to 10 ms for the send callback in between, because ESP-NOW broadcasts have no acknowledgement.
 
 ### Channel

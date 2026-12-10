@@ -17,7 +17,9 @@
 #include "utils/wmavg.h"
 #include "telemetry/telemetry.h"
 #include "vehicle.h"
+#include "settings/store.h"
 #include "wled_esp_now/wled_esp_now.h"
+#include "wled_esp_now/wled_service.h"
 
 using namespace reactesp;
 
@@ -36,37 +38,8 @@ static inline void lvgl_locked(F&& fn)
   xSemaphoreGive(lvgl_mutex);
 }
 
-// service state
-static FastFIFO<wled_wizmote_cmd, 16> state_wled_cmd;
-
 // ui state
 static WeightedMovingAverage<1000, 100> speed;
-
-// ui event hooks
-void ui_cb_wled_switch(lv_event_t* e)
-{
-  state_wled_cmd.enqueue(
-      lv_obj_has_state(lv_event_get_target_obj(e), LV_STATE_CHECKED)
-          ? wled_wizmote_cmd::POWER_ON
-          : wled_wizmote_cmd::POWER_OFF);
-}
-
-void ui_cb_wled_channel(lv_event_t* e)
-{
-  auto value = lv_dropdown_get_selected(lv_event_get_target_obj(e));
-  wled_esp_now_channel_set(value);
-}
-
-void ui_cb_wled_brightness_set(lv_event_t* e)
-{
-  auto obj = lv_event_get_target_obj(e);
-  auto value = lv_slider_get_value(obj);
-  auto min = lv_slider_get_min_value(obj);
-  auto max = lv_slider_get_max_value(obj);
-
-  uint8_t offset = map(value, min, max, 0, WLED_ESP_NOW_COUNT_BRIGHTNESS - 1);
-  state_wled_cmd.enqueue(static_cast<wled_wizmote_cmd>(wled_wizmote_cmd::BRIGHTNESS_1 + offset));
-}
 
 // tasks
 
@@ -124,26 +97,19 @@ void task_vesc_uidata()
   cache_soc = soc;
 }
 
+void task_automations()
+{
+  wled_service_automations_tick();
+}
+
 void task_wled()
 {
-  static bool initialized = false;
+  wled_service_send_tick();
+}
 
-  if (!initialized) {
-    // set esp-now mac address in UI
-    uint8_t wled_mac[6];
-    wled_esp_now_mac_get(wled_mac);
-    char wled_mac_str[18];
-    snprintf(wled_mac_str, sizeof(wled_mac_str), "%02X:%02X:%02X:%02X:%02X:%02X",
-        wled_mac[0], wled_mac[1], wled_mac[2], wled_mac[3], wled_mac[4], wled_mac[5]);
-
-    // TODO: update LVGL subject here
-
-    initialized = true;
-  }
-
-  wled_wizmote_cmd cmd;
-  if (state_wled_cmd.dequeue(&cmd))
-    wled_esp_now_wizmote_cmd(static_cast<wled_wizmote_cmd>(cmd));
+void task_settings()
+{
+  settings_tick();
 }
 
 void task_vehicle()
@@ -228,6 +194,13 @@ void setup()
 
   lvgl_mutex = xSemaphoreCreateMutex();
 
+  // settings, and the modules that read them
+  settings_begin();
+  settings_on_change([](const settings::Settings& s) {
+    telemetry_set_can_id(s.vesc_can_id);
+    wled_service_apply(s);
+  });
+
   xTaskCreatePinnedToCoreWithCaps(
       [](void*) {
         for (;;) {
@@ -241,7 +214,9 @@ void setup()
   // tasks
   runtime.onTick(task_vesc_io);
   runtime.onRepeat(Hz(30), task_vesc_uidata);
+  runtime.onRepeat(Hz(4), task_automations);
   runtime.onRepeat(Hz(8), task_wled);
+  runtime.onRepeat(Hz(1), task_settings);
   runtime.onRepeat(Hz(60), task_vehicle);
 
   // debugging
