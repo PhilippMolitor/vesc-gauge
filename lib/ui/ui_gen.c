@@ -45,6 +45,7 @@ static uint32_t ui_target = UI_COMPILE_TARGET;
 
 lv_obj_t * dashboards = NULL;
 lv_obj_t * settings_screen = NULL;
+lv_obj_t * stats = NULL;
 
 /*----------------
  * Fonts
@@ -63,6 +64,26 @@ lv_font_t * crixus_italic_lg;
 lv_font_t * crixus_italic_xxl;
 lv_font_t * crixus_italic_3xl;
 lv_font_t * crixus_italic_4xl;
+lv_font_t * chakra_bi_hero;
+extern uint8_t chakra_petch_bold_italic_ttf_data[];
+extern size_t chakra_petch_bold_italic_ttf_data_size;
+lv_font_t * chakra_bi_lg;
+lv_font_t * chakra_sb_md;
+extern uint8_t chakra_petch_semibold_ttf_data[];
+extern size_t chakra_petch_semibold_ttf_data_size;
+lv_font_t * michroma_hero;
+extern uint8_t michroma_ttf_data[];
+extern size_t michroma_ttf_data_size;
+lv_font_t * michroma_md;
+lv_font_t * mono_hero;
+extern uint8_t share_tech_mono_ttf_data[];
+extern size_t share_tech_mono_ttf_data_size;
+lv_font_t * mono_lg;
+lv_font_t * mono_md;
+lv_font_t * jp_md;
+extern uint8_t dotgothic16_jp_ttf_data[];
+extern size_t dotgothic16_jp_ttf_data_size;
+lv_font_t * jp_lg;
 
 /*----------------
  * Images
@@ -99,6 +120,16 @@ lv_style_t gauge_bar_indicator;
 lv_style_t bar_warm;
 lv_style_t bar_hot;
 lv_style_t bar_ok;
+lv_style_t bar_power_mid;
+lv_style_t bar_power_high;
+lv_style_t bar_regen;
+lv_style_t tc_muted;
+lv_style_t tc_main;
+lv_style_t bg_white;
+lv_style_t txt_mono_key;
+lv_style_t txt_mono_val;
+lv_style_t txt_jp;
+lv_style_t rule;
 lv_style_t set_bare;
 lv_style_t set_bar;
 lv_style_t set_rule;
@@ -128,6 +159,7 @@ lv_subject_t bat_soc_state;
 lv_subject_t speed_ms;
 lv_subject_t speed_kmh;
 lv_subject_t speed_mph;
+lv_subject_t speed_percent;
 lv_subject_t esc_power_watt;
 lv_subject_t esc_power_kw;
 lv_subject_t esc_power_percent;
@@ -259,6 +291,66 @@ void ui_init_gen(const char * asset_path)
             crixus_italic_4xl = lv_tiny_ttf_create_data(crixus_expanded_italic_ttf_data, crixus_expanded_italic_ttf_data_size, 184);
 
         }
+        if (!chakra_bi_hero) {
+            /* chakra_bi_hero */
+            /* create tiny ttf font 'chakra_bi_hero' from C array */
+            chakra_bi_hero = lv_tiny_ttf_create_data(chakra_petch_bold_italic_ttf_data, chakra_petch_bold_italic_ttf_data_size, 150);
+
+        }
+        if (!chakra_bi_lg) {
+            /* chakra_bi_lg */
+            /* create tiny ttf font 'chakra_bi_lg' from C array */
+            chakra_bi_lg = lv_tiny_ttf_create_data(chakra_petch_bold_italic_ttf_data, chakra_petch_bold_italic_ttf_data_size, 28);
+
+        }
+        if (!chakra_sb_md) {
+            /* chakra_sb_md */
+            /* create tiny ttf font 'chakra_sb_md' from C array */
+            chakra_sb_md = lv_tiny_ttf_create_data(chakra_petch_semibold_ttf_data, chakra_petch_semibold_ttf_data_size, 18);
+
+        }
+        if (!michroma_hero) {
+            /* michroma_hero */
+            /* create tiny ttf font 'michroma_hero' from C array */
+            michroma_hero = lv_tiny_ttf_create_data(michroma_ttf_data, michroma_ttf_data_size, 108);
+
+        }
+        if (!michroma_md) {
+            /* michroma_md */
+            /* create tiny ttf font 'michroma_md' from C array */
+            michroma_md = lv_tiny_ttf_create_data(michroma_ttf_data, michroma_ttf_data_size, 16);
+
+        }
+        if (!mono_hero) {
+            /* mono_hero */
+            /* create tiny ttf font 'mono_hero' from C array */
+            mono_hero = lv_tiny_ttf_create_data(share_tech_mono_ttf_data, share_tech_mono_ttf_data_size, 132);
+
+        }
+        if (!mono_lg) {
+            /* mono_lg */
+            /* create tiny ttf font 'mono_lg' from C array */
+            mono_lg = lv_tiny_ttf_create_data(share_tech_mono_ttf_data, share_tech_mono_ttf_data_size, 26);
+
+        }
+        if (!mono_md) {
+            /* mono_md */
+            /* create tiny ttf font 'mono_md' from C array */
+            mono_md = lv_tiny_ttf_create_data(share_tech_mono_ttf_data, share_tech_mono_ttf_data_size, 20);
+
+        }
+        if (!jp_md) {
+            /* jp_md */
+            /* create tiny ttf font 'jp_md' from C array */
+            jp_md = lv_tiny_ttf_create_data(dotgothic16_jp_ttf_data, dotgothic16_jp_ttf_data_size, 16);
+
+        }
+        if (!jp_lg) {
+            /* jp_lg */
+            /* create tiny ttf font 'jp_lg' from C array */
+            jp_lg = lv_tiny_ttf_create_data(dotgothic16_jp_ttf_data, dotgothic16_jp_ttf_data_size, 32);
+
+        }
     }
     #endif
 
@@ -309,6 +401,16 @@ void ui_init_gen(const char * asset_path)
         lv_style_init(&bar_warm);
         lv_style_init(&bar_hot);
         lv_style_init(&bar_ok);
+        lv_style_init(&bar_power_mid);
+        lv_style_init(&bar_power_high);
+        lv_style_init(&bar_regen);
+        lv_style_init(&tc_muted);
+        lv_style_init(&tc_main);
+        lv_style_init(&bg_white);
+        lv_style_init(&txt_mono_key);
+        lv_style_init(&txt_mono_val);
+        lv_style_init(&txt_jp);
+        lv_style_init(&rule);
         lv_style_init(&set_bare);
         lv_style_init(&set_bar);
         lv_style_init(&set_rule);
@@ -367,6 +469,22 @@ void ui_init_gen(const char * asset_path)
         lv_style_set_bg_color(&bar_warm, WARN);
         lv_style_set_bg_color(&bar_hot, HOT);
         lv_style_set_bg_color(&bar_ok, POWER_LOW);
+        lv_style_set_bg_color(&bar_power_mid, POWER_MID);
+        lv_style_set_bg_color(&bar_power_high, POWER_HIGH);
+        lv_style_set_bg_color(&bar_regen, REGEN);
+        lv_style_set_text_color(&tc_muted, FG_MUTED);
+        lv_style_set_text_color(&tc_main, FG_MAIN);
+        lv_style_set_bg_color(&bg_white, FG_MAIN);
+        lv_style_set_text_color(&txt_mono_key, FG_MUTED);
+        lv_style_set_text_font(&txt_mono_key, mono_md);
+        lv_style_set_text_color(&txt_mono_val, FG_MAIN);
+        lv_style_set_text_font(&txt_mono_val, mono_lg);
+        lv_style_set_text_color(&txt_jp, FG_MUTED);
+        lv_style_set_text_font(&txt_jp, jp_md);
+        lv_style_set_bg_color(&rule, FG_MUTED);
+        lv_style_set_bg_opa(&rule, 255);
+        lv_style_set_border_width(&rule, 0);
+        lv_style_set_radius(&rule, 0);
         lv_style_set_bg_opa(&set_bare, 0);
         lv_style_set_border_width(&set_bare, 0);
         lv_style_set_pad_all(&set_bare, 0);
@@ -433,6 +551,9 @@ void ui_init_gen(const char * asset_path)
     lv_subject_init_float(&speed_ms, 0);
     lv_subject_init_float(&speed_kmh, 0);
     lv_subject_init_float(&speed_mph, 0);
+    lv_subject_init_int(&speed_percent, 0);
+    lv_subject_set_min_value_int(&speed_percent, 0);
+    lv_subject_set_max_value_int(&speed_percent, 100);
     lv_subject_init_int(&esc_power_watt, 0);
     lv_subject_init_float(&esc_power_kw, 0);
     lv_subject_init_int(&esc_power_percent, 0);
@@ -496,7 +617,7 @@ void ui_init_gen(const char * asset_path)
     lv_subject_init_int(&ui_speed_unit, 1);
     lv_subject_init_int(&ui_page, 0);
     lv_subject_set_min_value_int(&ui_page, 0);
-    lv_subject_set_max_value_int(&ui_page, 4);
+    lv_subject_set_max_value_int(&ui_page, 3);
     lv_subject_init_int(&set_speed_scale, 80);
     lv_subject_set_min_value_int(&set_speed_scale, 10);
     lv_subject_set_max_value_int(&set_speed_scale, 200);
@@ -638,6 +759,16 @@ void ui_init_gen(const char * asset_path)
     check_font(&crixus_italic_xxl, "crixus_italic_xxl");
     check_font(&crixus_italic_3xl, "crixus_italic_3xl");
     check_font(&crixus_italic_4xl, "crixus_italic_4xl");
+    check_font(&chakra_bi_hero, "chakra_bi_hero");
+    check_font(&chakra_bi_lg, "chakra_bi_lg");
+    check_font(&chakra_sb_md, "chakra_sb_md");
+    check_font(&michroma_hero, "michroma_hero");
+    check_font(&michroma_md, "michroma_md");
+    check_font(&mono_hero, "mono_hero");
+    check_font(&mono_lg, "mono_lg");
+    check_font(&mono_md, "mono_md");
+    check_font(&jp_md, "jp_md");
+    check_font(&jp_lg, "jp_lg");
 
     /* Register fonts */
     lv_xml_register_font(NULL, "manrope_md", manrope_md);
@@ -647,6 +778,16 @@ void ui_init_gen(const char * asset_path)
     lv_xml_register_font(NULL, "crixus_italic_xxl", crixus_italic_xxl);
     lv_xml_register_font(NULL, "crixus_italic_3xl", crixus_italic_3xl);
     lv_xml_register_font(NULL, "crixus_italic_4xl", crixus_italic_4xl);
+    lv_xml_register_font(NULL, "chakra_bi_hero", chakra_bi_hero);
+    lv_xml_register_font(NULL, "chakra_bi_lg", chakra_bi_lg);
+    lv_xml_register_font(NULL, "chakra_sb_md", chakra_sb_md);
+    lv_xml_register_font(NULL, "michroma_hero", michroma_hero);
+    lv_xml_register_font(NULL, "michroma_md", michroma_md);
+    lv_xml_register_font(NULL, "mono_hero", mono_hero);
+    lv_xml_register_font(NULL, "mono_lg", mono_lg);
+    lv_xml_register_font(NULL, "mono_md", mono_md);
+    lv_xml_register_font(NULL, "jp_md", jp_md);
+    lv_xml_register_font(NULL, "jp_lg", jp_lg);
 
     /* Register subjects */
     lv_xml_register_subject(NULL, "bat_voltage", &bat_voltage);
@@ -659,6 +800,7 @@ void ui_init_gen(const char * asset_path)
     lv_xml_register_subject(NULL, "speed_ms", &speed_ms);
     lv_xml_register_subject(NULL, "speed_kmh", &speed_kmh);
     lv_xml_register_subject(NULL, "speed_mph", &speed_mph);
+    lv_xml_register_subject(NULL, "speed_percent", &speed_percent);
     lv_xml_register_subject(NULL, "esc_power_watt", &esc_power_watt);
     lv_xml_register_subject(NULL, "esc_power_kw", &esc_power_kw);
     lv_xml_register_subject(NULL, "esc_power_percent", &esc_power_percent);
@@ -747,9 +889,11 @@ void ui_init_gen(const char * asset_path)
     /* Create all the permanent screens first so that they can reference each other */
     dashboards = lv_obj_create(NULL);
     settings_screen = lv_obj_create(NULL);
+    stats = lv_obj_create(NULL);
 
     dashboards_create();
     settings_screen_create();
+    stats_create();
 #endif
 }
 

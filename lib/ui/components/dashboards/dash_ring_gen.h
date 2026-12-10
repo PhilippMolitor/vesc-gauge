@@ -1,9 +1,9 @@
 /**
- * @file dash_temps_gen.h
+ * @file dash_ring_gen.h
  */
 
-#ifndef LVGL_PRO_DASH_TEMPS_GEN_H
-#define LVGL_PRO_DASH_TEMPS_GEN_H
+#ifndef LVGL_PRO_DASH_RING_GEN_H
+#define LVGL_PRO_DASH_RING_GEN_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -35,7 +35,7 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-lv_obj_t * dash_temps_create(lv_obj_t * parent);
+lv_obj_t * dash_ring_create(lv_obj_t * parent);
 
 /**********************
  *      MACROS
@@ -45,4 +45,4 @@ lv_obj_t * dash_temps_create(lv_obj_t * parent);
 } /*extern "C"*/
 #endif
 
-#endif /*LVGL_PRO_DASH_TEMPS_GEN_H*/
+#endif /*LVGL_PRO_DASH_RING_GEN_H*/

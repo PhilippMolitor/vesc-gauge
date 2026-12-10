@@ -10,6 +10,7 @@ namespace dash {
 
 // Gauge scales and limits, from settings (docs/settings.md, Model). Defaults match the settings defaults.
 struct Scales {
+  float speedKmh { 80 }; // speed at a full speed ring
   float powerW { 6000 }; // battery power at a full power arc
   float regenW { 2000 }; // battery power at a full regen arc
   float motorWarnC { 80 };
@@ -55,6 +56,7 @@ struct Values {
   float speedKmh { 0 };
   float speedMs { 0 };
   float speedMph { 0 };
+  int speedPercent { 0 };
   int powerW { 0 };
   float powerKw { 0 };
   int powerPercent { 0 };

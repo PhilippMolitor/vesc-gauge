@@ -49,6 +49,7 @@ Values compute(const Input& in, const Scales& s) noexcept
   v.speedKmh = std::round(kmh);
   v.speedMs = std::round(kmh / 3.6f);
   v.speedMph = std::round(kmh * 0.621371f);
+  v.speedPercent = percentOf(kmh, s.speedKmh);
   v.moving = kmh > MOVING_KMH ? 1 : 0;
 
   const float powerW = finite(in.batteryPowerW);

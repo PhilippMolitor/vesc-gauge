@@ -33,6 +33,19 @@ void test_speed_is_rounded_in_every_unit()
   TEST_ASSERT_EQUAL(1, v.moving);
 }
 
+void test_speed_percent_follows_the_speed_scale()
+{
+  Scales s;
+  s.speedKmh = 120;
+  auto in = riding();
+  in.speedKmh = 60;
+  TEST_ASSERT_EQUAL(50, compute(in, s).speedPercent);
+  in.speedKmh = 200;
+  TEST_ASSERT_EQUAL(100, compute(in, s).speedPercent);
+  s.speedKmh = 0;
+  TEST_ASSERT_EQUAL(0, compute(in, s).speedPercent);
+}
+
 void test_rolling_backwards_shows_positive_speed()
 {
   auto in = riding();
@@ -223,6 +236,7 @@ int main()
 {
   UNITY_BEGIN();
   RUN_TEST(test_speed_is_rounded_in_every_unit);
+  RUN_TEST(test_speed_percent_follows_the_speed_scale);
   RUN_TEST(test_rolling_backwards_shows_positive_speed);
   RUN_TEST(test_standing_still_is_not_moving);
   RUN_TEST(test_power_bands_follow_the_power_scale);

@@ -21,6 +21,7 @@ inline void ui_publish_values(const dash::Values& v, const dash::Values& old, bo
   PUB_F(speedKmh, speed_kmh)
   PUB_F(speedMs, speed_ms)
   PUB_F(speedMph, speed_mph)
+  PUB_I(speedPercent, speed_percent)
   PUB_I(powerW, esc_power_watt)
   PUB_F(powerKw, esc_power_kw)
   PUB_I(powerPercent, esc_power_percent)

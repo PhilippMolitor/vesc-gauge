@@ -1,9 +1,9 @@
 /**
- * @file dash_trip_gen.h
+ * @file fault_banner_gen.h
  */
 
-#ifndef LVGL_PRO_DASH_TRIP_GEN_H
-#define LVGL_PRO_DASH_TRIP_GEN_H
+#ifndef LVGL_PRO_FAULT_BANNER_GEN_H
+#define LVGL_PRO_FAULT_BANNER_GEN_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -35,7 +35,7 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-lv_obj_t * dash_trip_create(lv_obj_t * parent);
+lv_obj_t * fault_banner_create(lv_obj_t * parent);
 
 /**********************
  *      MACROS
@@ -45,4 +45,4 @@ lv_obj_t * dash_trip_create(lv_obj_t * parent);
 } /*extern "C"*/
 #endif
 
-#endif /*LVGL_PRO_DASH_TRIP_GEN_H*/
+#endif /*LVGL_PRO_FAULT_BANNER_GEN_H*/

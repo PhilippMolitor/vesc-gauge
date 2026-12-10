@@ -43,5 +43,5 @@ target_link_options(vescgauge_sim PRIVATE
   -sINITIAL_MEMORY=33554432
   -sMODULARIZE=0
   -sEXPORTED_RUNTIME_METHODS=ccall,cwrap
-  -sEXPORTED_FUNCTIONS=_main,_sim_subject_set,_sim_subject_get,_sim_input_set,_sim_inputs_live,_sim_scale_set,_sim_load_screen,_sim_show_page,_sim_pointer
+  -sEXPORTED_FUNCTIONS=_main,_sim_subject_set,_sim_subject_get,_sim_input_set,_sim_inputs_live,_sim_scale_set,_sim_load_screen,_sim_show_page,_sim_pointer,_sim_screen
 )

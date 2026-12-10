@@ -149,6 +149,7 @@ void setup()
     telemetry_set_can_id(s.vesc_can_id);
     wled_service_apply(s);
     dash::Scales scales;
+    scales.speedKmh = s.speed_scale_kmh;
     scales.powerW = s.power_scale_w;
     scales.regenW = s.regen_scale_w;
     scales.motorWarnC = s.motor_warn_c;

@@ -31,7 +31,6 @@ Complexity:
 | UI-1 | Profile buttons switch VESC current profiles or dashboard pages | The buttons are read but do nothing | M |
 | UI-2 | Night colour scheme (dimmed whites, red accents only) | Night riding | S |
 | UI-3 | XML interaction tests with reference screenshots (`lvglpro run-all-tests`) in a CI job with a licence token | Screenshots are checked by eye today | M |
-| UI-4 | Japanese secondary labels (速度, 出力, 回生, 温度, 電池) with a CJK font subset to just those glyphs | The look calls for them; Crixus and Manrope have no CJK glyphs and a full CJK font is megabytes | S |
 
 ## Logging
 

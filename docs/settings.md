@@ -27,7 +27,7 @@ One `Settings` struct with defaults in its initialisers. Every field has a range
 
 ## Screen
 
-The settings screen (`screens/settings_screen.xml`) is one vertical list, centred on the round display, reached from the last dashboard page and only while `veh_moving` is 0. Groups: WLED, automations (with one block per state), gauge, VESC, and a back button.
+The settings screen (`screens/settings_screen.xml`) is one vertical list, centred on the round display, reached by swiping down on the dashboards and only while `veh_moving` is 0 (docs/ui.md, Navigation). Groups: WLED, automations (with one block per state), gauge, VESC, and a back button.
 Numbers use minus and plus steppers (`subject_increment_event` with the field's range), choices use dropdowns, on and off use switches: nothing needs a keyboard.
 Each control binds to a settings subject: `ui_speed_unit`, `set_speed_scale`, `set_wled_channel`, `set_auto_<state>_en`, `set_auto_<state>_preset`, `set_auto_<state>_bri`, ... (all in `lib/ui/globals.xml`).
 `settings_bindings_poll` (`src/ui_bindings/`, 10 Hz) compares every settings subject with the value it last wrote; on a difference it stores the change through `settings_update`, which clamps it, and writes the clamped values back. It also stores `ui_page` as the last page, and `settings_bindings_begin` restores that page at boot.

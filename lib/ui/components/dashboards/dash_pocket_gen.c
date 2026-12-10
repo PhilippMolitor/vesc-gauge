@@ -112,18 +112,16 @@ lv_obj_t * dash_pocket_create(lv_obj_t * parent)
 
         lv_obj_t * lv_label_0 = lv_label_create(lv_obj_0);
         lv_label_set_text(lv_label_0, "PWR");
-        lv_obj_set_align(lv_label_0, LV_ALIGN_LEFT_MID);
-        lv_obj_set_x(lv_label_0, 34);
+        lv_obj_set_align(lv_label_0, LV_ALIGN_CENTER);
+        lv_obj_set_x(lv_label_0, -150);
         lv_obj_set_y(lv_label_0, -118);
-        lv_obj_set_style_transform_rotation(lv_label_0, -450, 0);
         lv_obj_add_style(lv_label_0, &txt_muted, 0);
 
         lv_obj_t * lv_label_1 = lv_label_create(lv_obj_0);
         lv_label_set_text(lv_label_1, "BAT");
-        lv_obj_set_align(lv_label_1, LV_ALIGN_RIGHT_MID);
-        lv_obj_set_x(lv_label_1, -34);
+        lv_obj_set_align(lv_label_1, LV_ALIGN_CENTER);
+        lv_obj_set_x(lv_label_1, 150);
         lv_obj_set_y(lv_label_1, -118);
-        lv_obj_set_style_transform_rotation(lv_label_1, 450, 0);
         lv_obj_add_style(lv_label_1, &txt_muted, 0);
 
         lv_obj_t * lv_obj_1 = lv_obj_create(lv_obj_0);
@@ -160,13 +158,15 @@ lv_obj_t * dash_pocket_create(lv_obj_t * parent)
 
         lv_obj_t * lv_label_4 = lv_label_create(lv_obj_3);
         lv_label_bind_text(lv_label_4, &esc_power_kw, "%+.1f");
+        lv_obj_set_width(lv_label_4, 96);
         lv_obj_add_style(lv_label_4, &txt_value, 0);
 
         lv_obj_t * speed_label_0 = speed_label_create(lv_obj_0);
         lv_obj_set_style_text_font(speed_label_0, crixus_italic_4xl, 0);
         lv_obj_set_align(speed_label_0, LV_ALIGN_CENTER);
         lv_obj_set_y(speed_label_0, -6);
-        lv_obj_set_style_pad_right(speed_label_0, 20, 0);
+        lv_obj_set_width(speed_label_0, 420);
+        lv_obj_set_style_text_align(speed_label_0, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_add_style(speed_label_0, &txt_value, 0);
         lv_obj_add_style(speed_label_0, &txt_value, LV_PART_MAIN);
 
@@ -190,20 +190,14 @@ lv_obj_t * dash_pocket_create(lv_obj_t * parent)
         lv_label_bind_text(lv_label_5, &bat_voltage, "%.1f V");
         lv_obj_set_align(lv_label_5, LV_ALIGN_BOTTOM_MID);
         lv_obj_set_y(lv_label_5, -58);
+        lv_obj_set_width(lv_label_5, 120);
+        lv_obj_set_style_text_align(lv_label_5, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_add_style(lv_label_5, &txt_label, 0);
 
-        lv_obj_t * lv_obj_4 = lv_obj_create(lv_obj_0);
-        lv_obj_set_width(lv_obj_4, lv_pct(100));
-        lv_obj_set_height(lv_obj_4, 48);
-        lv_obj_set_align(lv_obj_4, LV_ALIGN_BOTTOM_MID);
-        lv_obj_set_y(lv_obj_4, -110);
-        lv_obj_set_flag(lv_obj_4, LV_OBJ_FLAG_SCROLLABLE, false);
-        lv_obj_add_style(lv_obj_4, &accent_bar, 0);
-        lv_obj_bind_flag_if_eq(lv_obj_4, &esc_fault, LV_OBJ_FLAG_HIDDEN, 0);
-        lv_obj_t * lv_label_6 = lv_label_create(lv_obj_4);
-        lv_label_bind_text(lv_label_6, &esc_fault, "FAULT %02d");
-        lv_obj_set_align(lv_label_6, LV_ALIGN_CENTER);
-        lv_obj_add_style(lv_label_6, &txt_value, 0);
+        lv_obj_t * fault_banner_0 = fault_banner_create(lv_obj_0);
+        lv_obj_set_align(fault_banner_0, LV_ALIGN_BOTTOM_MID);
+        lv_obj_set_y(fault_banner_0, -44);
+        lv_obj_set_width(fault_banner_0, 220);
 
         the_root = lv_obj_0;
     }

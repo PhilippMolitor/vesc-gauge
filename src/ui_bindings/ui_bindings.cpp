@@ -5,6 +5,7 @@
 #include "ui.h"
 
 #include "lvgl_lock.h"
+#include "navigation.h"
 #include "publish_values.h"
 #include "utils/wmavg.h"
 
@@ -15,30 +16,12 @@ static dash::Values s_shown {};
 static bool s_published = false;
 static uint32_t s_sequence = UINT32_MAX;
 static WeightedMovingAverage<1000, 100> s_speed;
-static lv_obj_t* s_pager = nullptr;
-
-static void on_pager_scroll_end(lv_event_t* e)
-{
-  auto* pager = lv_event_get_current_target_obj(e);
-  const int pages = static_cast<int>(lv_obj_get_child_count(pager));
-  const int page = dash::pageForScroll(lv_obj_get_scroll_x(pager), lv_obj_get_content_width(pager), pages);
-  if (lv_subject_get_int(&ui_page) != page)
-    lv_subject_set_int(&ui_page, page);
-}
 
 void ui_bindings_begin()
 {
   lvgl_locked([] {
-    if (!dashboards) {
-      ESP_LOGE(LOG_TAG, "dashboards screen missing");
-      return;
-    }
-    s_pager = lv_obj_find_by_name(dashboards, "pager");
-    if (!s_pager) {
-      ESP_LOGE(LOG_TAG, "dashboards pager missing");
-      return;
-    }
-    lv_obj_add_event_cb(s_pager, on_pager_scroll_end, LV_EVENT_SCROLL_END, nullptr);
+    if (!ui_nav_begin())
+      ESP_LOGE(LOG_TAG, "dashboards screen or pager missing");
   });
 }
 
@@ -50,17 +33,7 @@ void ui_bindings_set_scales(const dash::Scales& scales)
 
 void ui_bindings_show_page(int page)
 {
-  lvgl_locked([page] {
-    if (!s_pager)
-      return;
-    const int pages = static_cast<int>(lv_obj_get_child_count(s_pager));
-    if (pages <= 0)
-      return;
-    const int target = page < 0 ? 0 : (page >= pages ? pages - 1 : page);
-    lv_obj_update_layout(dashboards);
-    lv_obj_scroll_to_view(lv_obj_get_child(s_pager, target), LV_ANIM_OFF);
-    lv_subject_set_int(&ui_page, target);
-  });
+  lvgl_locked([page] { ui_nav_show_page(page); });
 }
 
 static dash::Input input_from(const vesc::Telemetry& t, float smoothed_kmh)

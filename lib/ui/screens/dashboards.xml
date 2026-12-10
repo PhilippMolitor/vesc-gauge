@@ -19,10 +19,9 @@
 		>
 			<style name="bare" />
 			<dash_pocket />
-			<dash_trip />
-			<dash_temps />
-			<dash_minimal />
-			<dash_settings />
+			<dash_hud />
+			<dash_ring />
+			<dash_terminal />
 		</lv_obj>
 
 		<!-- link lost or not yet up: dim everything, tag it -->
@@ -43,7 +42,6 @@
 			<lv_obj><style name="dot" /><bind_style name="dot_active" subject="ui_page" ref_value="1" /></lv_obj>
 			<lv_obj><style name="dot" /><bind_style name="dot_active" subject="ui_page" ref_value="2" /></lv_obj>
 			<lv_obj><style name="dot" /><bind_style name="dot_active" subject="ui_page" ref_value="3" /></lv_obj>
-			<lv_obj><style name="dot" /><bind_style name="dot_active" subject="ui_page" ref_value="4" /></lv_obj>
 		</lv_obj>
 	</view>
 </screen>

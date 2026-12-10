@@ -1,9 +1,9 @@
 /**
- * @file stat_bar_gen.h
+ * @file dash_hud_gen.h
  */
 
-#ifndef LVGL_PRO_STAT_BAR_GEN_H
-#define LVGL_PRO_STAT_BAR_GEN_H
+#ifndef LVGL_PRO_DASH_HUD_GEN_H
+#define LVGL_PRO_DASH_HUD_GEN_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -35,7 +35,7 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-lv_obj_t * stat_bar_create(lv_obj_t * parent, const char * caption, lv_subject_t * value_subject, lv_subject_t * percent_subject, lv_subject_t * state_subject, const char * fmt);
+lv_obj_t * dash_hud_create(lv_obj_t * parent);
 
 /**********************
  *      MACROS
@@ -45,4 +45,4 @@ lv_obj_t * stat_bar_create(lv_obj_t * parent, const char * caption, lv_subject_t
 } /*extern "C"*/
 #endif
 
-#endif /*LVGL_PRO_STAT_BAR_GEN_H*/
+#endif /*LVGL_PRO_DASH_HUD_GEN_H*/

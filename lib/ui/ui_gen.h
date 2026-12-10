@@ -97,6 +97,7 @@ static inline int32_t ui_style_transition_bezier_path_helper(const lv_anim_t * a
 
 extern lv_obj_t * dashboards;
 extern lv_obj_t * settings_screen;
+extern lv_obj_t * stats;
 
 /*----------------
  * Global styles
@@ -123,6 +124,16 @@ extern lv_style_t gauge_bar_indicator;
 extern lv_style_t bar_warm;
 extern lv_style_t bar_hot;
 extern lv_style_t bar_ok;
+extern lv_style_t bar_power_mid;
+extern lv_style_t bar_power_high;
+extern lv_style_t bar_regen;
+extern lv_style_t tc_muted;
+extern lv_style_t tc_main;
+extern lv_style_t bg_white;
+extern lv_style_t txt_mono_key;
+extern lv_style_t txt_mono_val;
+extern lv_style_t txt_jp;
+extern lv_style_t rule;
 extern lv_style_t set_bare;
 extern lv_style_t set_bar;
 extern lv_style_t set_rule;
@@ -150,6 +161,16 @@ extern lv_font_t * crixus_italic_lg;
 extern lv_font_t * crixus_italic_xxl;
 extern lv_font_t * crixus_italic_3xl;
 extern lv_font_t * crixus_italic_4xl;
+extern lv_font_t * chakra_bi_hero;
+extern lv_font_t * chakra_bi_lg;
+extern lv_font_t * chakra_sb_md;
+extern lv_font_t * michroma_hero;
+extern lv_font_t * michroma_md;
+extern lv_font_t * mono_hero;
+extern lv_font_t * mono_lg;
+extern lv_font_t * mono_md;
+extern lv_font_t * jp_md;
+extern lv_font_t * jp_lg;
 
 
 /*----------------
@@ -174,6 +195,7 @@ extern lv_subject_t bat_soc_state;
 extern lv_subject_t speed_ms;
 extern lv_subject_t speed_kmh;
 extern lv_subject_t speed_mph;
+extern lv_subject_t speed_percent;
 extern lv_subject_t esc_power_watt;
 extern lv_subject_t esc_power_kw;
 extern lv_subject_t esc_power_percent;
@@ -271,16 +293,15 @@ void ui_init_gen(const char * asset_path);
  **********************/
 
 /*Include all the widgets, components and screens of this library*/
-#include "components/dashboards/dash_minimal_gen.h"
+#include "components/dashboards/dash_hud_gen.h"
 #include "components/dashboards/dash_pocket_gen.h"
-#include "components/dashboards/dash_settings_gen.h"
-#include "components/dashboards/dash_temps_gen.h"
-#include "components/dashboards/dash_trip_gen.h"
+#include "components/dashboards/dash_ring_gen.h"
+#include "components/dashboards/dash_terminal_gen.h"
+#include "components/gauge_atoms/fault_banner_gen.h"
 #include "components/gauge_atoms/speed_label_gen.h"
 #include "components/gauge_atoms/speed_unit_label_gen.h"
-#include "components/gauge_atoms/stat_bar_gen.h"
+#include "components/gauge_atoms/stat_cell_gen.h"
 #include "components/gauge_atoms/stat_readout_gen.h"
-#include "components/gauge_atoms/stat_row_gen.h"
 #include "components/settings/set_choice_gen.h"
 #include "components/settings/set_header_gen.h"
 #include "components/settings/set_look_gen.h"
@@ -290,6 +311,7 @@ void ui_init_gen(const char * asset_path);
 #include "screens/boot_red_gen.h"
 #include "screens/dashboards_gen.h"
 #include "screens/settings_screen_gen.h"
+#include "screens/stats_gen.h"
 
 #ifdef __cplusplus
 } /*extern "C"*/
