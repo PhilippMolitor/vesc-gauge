@@ -39,7 +39,7 @@ Registered on the ReactESP loop in `setup()`:
 | Telemetry poll | 20 Hz | Asks the VESC for values if the previous request is answered or timed out |
 | UI publish | 30 Hz | Turns the latest telemetry into display values and writes the subjects that changed |
 | Automations | 4 Hz | Evaluates the WLED rules against the latest telemetry and queues a WLED command on a change (docs/wled.md) |
-| WLED | 8 Hz | Sends at most one queued WLED command |
+| WLED | every loop tick | One non-blocking radio step for the queued WLED commands: switch the channel or send one packet (docs/wled.md, How it talks) |
 | Vehicle | 60 Hz | Polls the switches, runs the light logic, writes the lamps when they change, blinks the turn signals |
 | Settings | 1 Hz | Saves settings to NVS once they have been unchanged for 2 s |
 | Perf log | 0.1 Hz | Heap and PSRAM in the debug log |

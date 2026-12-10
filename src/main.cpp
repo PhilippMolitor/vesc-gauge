@@ -172,9 +172,9 @@ void setup()
 
   // tasks
   runtime.onTick(task_vesc_io);
+  runtime.onTick(task_wled);
   runtime.onRepeat(Hz(30), task_ui_publish);
   runtime.onRepeat(Hz(4), task_automations);
-  runtime.onRepeat(Hz(8), task_wled);
   runtime.onRepeat(Hz(10), task_settings);
   runtime.onRepeat(Hz(60), task_vehicle);
 

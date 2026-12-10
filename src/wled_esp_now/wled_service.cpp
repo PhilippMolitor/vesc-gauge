@@ -5,13 +5,11 @@
 
 #include <settings_automation.h>
 #include "../telemetry/telemetry.h"
-#include "../utils/fifo.h"
 #include "wled_esp_now.h"
 
 static const char* LOG_TAG = "wled";
 
 static automations::Engine state_engine;
-static FastFIFO<wled_wizmote_cmd, 16> state_queue;
 static bool state_enabled = true;
 static uint8_t state_channel = 0xFF;
 
@@ -20,7 +18,7 @@ static void enqueue(const wled_wizmote_cmd* cmds, size_t n)
   if (!state_enabled)
     return;
   for (size_t i = 0; i < n; i++) {
-    if (!state_queue.enqueue(cmds[i]))
+    if (!wled_esp_now_enqueue(cmds[i]))
       ESP_LOGW(LOG_TAG, "queue full, dropped %d", cmds[i]);
   }
 }
@@ -42,10 +40,8 @@ static automations::Link map_link(vesc::Link link)
 void wled_service_apply(const settings::Settings& s)
 {
   state_enabled = s.wled_enabled;
-  if (!state_enabled) {
-    wled_wizmote_cmd dropped;
-    while (state_queue.dequeue(&dropped)) { }
-  }
+  if (!state_enabled)
+    wled_esp_now_clear();
   if (s.wled_channel != state_channel) {
     if (wled_esp_now_channel_set(s.wled_channel) == 0)
       state_channel = s.wled_channel;
@@ -78,9 +74,7 @@ void wled_service_automations_tick()
 
 void wled_service_send_tick()
 {
-  wled_wizmote_cmd cmd;
-  if (state_enabled && state_queue.dequeue(&cmd))
-    wled_esp_now_wizmote_cmd(cmd);
+  wled_esp_now_tick();
 }
 
 void wled_service_manual_power(bool on)
