@@ -59,6 +59,15 @@ inline void ui_publish_values(const dash::Values& v, const dash::Values& old, bo
   PUB_I(sesMaxMotor, ses_max_motor)
   PUB_I(sesMaxFet, ses_max_fet)
   PUB_F(sesMinVolt, ses_min_volt)
+  if (all || v.vescTimeS != old.vescTimeS) {
+    char buf[16];
+    dash::formatDuration(v.vescTimeS, buf, sizeof buf);
+    lv_subject_copy_string(&vesc_uptime, buf);
+  }
+  PUB_F(vescKm, vesc_km)
+  PUB_F(vescWh, vesc_wh)
+  PUB_F(vescWhRegen, vesc_wh_regen)
+  PUB_F(vescWhKm, vesc_wh_km)
 
 #undef PUB_F
 #undef PUB_I

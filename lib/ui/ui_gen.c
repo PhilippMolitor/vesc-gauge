@@ -188,6 +188,11 @@ lv_subject_t ses_regen_kw;
 lv_subject_t ses_max_motor;
 lv_subject_t ses_max_fet;
 lv_subject_t ses_min_volt;
+lv_subject_t vesc_uptime;
+lv_subject_t vesc_km;
+lv_subject_t vesc_wh;
+lv_subject_t vesc_wh_regen;
+lv_subject_t vesc_wh_km;
 lv_subject_t link_state;
 lv_subject_t veh_moving;
 lv_subject_t periph_headlight;
@@ -614,6 +619,14 @@ void ui_init_gen(const char * asset_path)
     lv_subject_init_int(&ses_max_motor, 0);
     lv_subject_init_int(&ses_max_fet, 0);
     lv_subject_init_float(&ses_min_volt, 0);
+    static char vesc_uptime_buf[UI_SUBJECT_STRING_LENGTH];
+    static char vesc_uptime_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&vesc_uptime, vesc_uptime_buf, vesc_uptime_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "0:00:00");
+    lv_subject_init_float(&vesc_km, 0);
+    lv_subject_init_float(&vesc_wh, 0);
+    lv_subject_init_float(&vesc_wh_regen, 0);
+    lv_subject_init_float(&vesc_wh_km, 0);
     lv_subject_init_int(&link_state, 0);
     lv_subject_set_min_value_int(&link_state, 0);
     lv_subject_set_max_value_int(&link_state, 3);
@@ -856,6 +869,11 @@ void ui_init_gen(const char * asset_path)
     lv_xml_register_subject(NULL, "ses_max_motor", &ses_max_motor);
     lv_xml_register_subject(NULL, "ses_max_fet", &ses_max_fet);
     lv_xml_register_subject(NULL, "ses_min_volt", &ses_min_volt);
+    lv_xml_register_subject(NULL, "vesc_uptime", &vesc_uptime);
+    lv_xml_register_subject(NULL, "vesc_km", &vesc_km);
+    lv_xml_register_subject(NULL, "vesc_wh", &vesc_wh);
+    lv_xml_register_subject(NULL, "vesc_wh_regen", &vesc_wh_regen);
+    lv_xml_register_subject(NULL, "vesc_wh_km", &vesc_wh_km);
     lv_xml_register_subject(NULL, "link_state", &link_state);
     lv_xml_register_subject(NULL, "veh_moving", &veh_moving);
     lv_xml_register_subject(NULL, "periph_headlight", &periph_headlight);

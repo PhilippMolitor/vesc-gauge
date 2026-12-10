@@ -24,7 +24,7 @@ const char* linkName(Link link) noexcept;
 constexpr uint32_t TELEMETRY_SETUP_MASK = setup_bit::TEMP_FET | setup_bit::TEMP_MOTOR | setup_bit::CURRENT_MOTOR
     | setup_bit::CURRENT_IN | setup_bit::DUTY | setup_bit::ERPM | setup_bit::SPEED | setup_bit::VOLTAGE_IN
     | setup_bit::BATTERY_LEVEL | setup_bit::WH | setup_bit::WH_CHARGED | setup_bit::DISTANCE_ABS | setup_bit::FAULT
-    | setup_bit::NUM_VESCS | setup_bit::ODOMETER;
+    | setup_bit::NUM_VESCS | setup_bit::ODOMETER | setup_bit::UPTIME;
 
 struct TelemetryConfig {
   uint32_t pollMs { 50 }; // 20 Hz
