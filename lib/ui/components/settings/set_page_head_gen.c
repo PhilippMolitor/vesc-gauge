@@ -48,6 +48,7 @@ lv_obj_t * set_page_head_create(lv_obj_t * parent, const char * caption)
 
         lv_obj_add_style(lv_obj_0, &set_head, 0);
         lv_obj_t * lv_button_0 = lv_button_create(lv_obj_0);
+        lv_obj_set_flag(lv_button_0, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_button_0, 260);
         lv_obj_set_height(lv_button_0, 60);
         lv_obj_set_align(lv_button_0, LV_ALIGN_BOTTOM_MID);

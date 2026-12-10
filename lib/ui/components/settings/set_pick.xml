@@ -14,7 +14,7 @@
 		<lv_label text="$caption" align="top_mid" y="4">
 			<style name="set_caption" />
 		</lv_label>
-		<lv_button width="96" height="60" align="bottom_left" y="-8">
+		<lv_button scroll_on_focus="false" width="96" height="60" align="bottom_left" y="-8">
 			<style name="set_btn" />
 			<style name="set_btn_pressed" selector="main|pressed" />
 			<lv_label text="-" align="center" />
@@ -38,7 +38,7 @@
 			<style name="set_value" />
 			<bind_flag_if_not_eq subject="$subject" flag="hidden" ref_value="$max_value" />
 		</lv_label>
-		<lv_button width="96" height="60" align="bottom_right" y="-8">
+		<lv_button scroll_on_focus="false" width="96" height="60" align="bottom_right" y="-8">
 			<style name="set_btn" />
 			<style name="set_btn_pressed" selector="main|pressed" />
 			<lv_label text="+" align="center" />

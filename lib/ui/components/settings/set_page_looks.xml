@@ -6,9 +6,9 @@
 		<bind_flag_if_not_eq subject="ui_set_page" flag="hidden" ref_value="3" />
 		<lv_obj width="320" height="content" align="top_mid" y="96" flex_flow="column" style_pad_row="4" scrollable="false">
 			<style name="set_bare" />
-			<lv_obj width="100%" height="64" scrollable="false">
+			<lv_obj scroll_on_focus="false" width="100%" height="64" scrollable="false">
 				<style name="set_bare" />
-				<lv_button width="72" height="60" align="left_mid">
+				<lv_button scroll_on_focus="false" width="72" height="60" align="left_mid">
 					<style name="set_btn" />
 					<style name="set_btn_pressed" selector="main|pressed" />
 					<lv_label text="&lt;" align="center" />
@@ -21,7 +21,7 @@
 				<lv_label text="HOT" align="center"><style name="set_title" /><bind_flag_if_not_eq subject="ui_set_look" flag="hidden" ref_value="4" /></lv_label>
 				<lv_label text="NO LINK" align="center"><style name="set_title" /><bind_flag_if_not_eq subject="ui_set_look" flag="hidden" ref_value="5" /></lv_label>
 				<lv_label text="FAULT" align="center"><style name="set_title" /><bind_flag_if_not_eq subject="ui_set_look" flag="hidden" ref_value="6" /></lv_label>
-				<lv_button width="72" height="60" align="right_mid">
+				<lv_button scroll_on_focus="false" width="72" height="60" align="right_mid">
 					<style name="set_btn" />
 					<style name="set_btn_pressed" selector="main|pressed" />
 					<lv_label text="&gt;" align="center" />

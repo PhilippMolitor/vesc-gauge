@@ -80,6 +80,7 @@ lv_obj_t * set_page_scales_create(lv_obj_t * parent)
         lv_obj_set_flag(lv_obj_2, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_add_style(lv_obj_2, &set_bare, 0);
         lv_obj_t * lv_button_0 = lv_button_create(lv_obj_2);
+        lv_obj_set_flag(lv_button_0, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_button_0, 100);
         lv_obj_set_height(lv_button_0, 60);
         lv_obj_add_style(lv_button_0, &set_btn, 0);
@@ -93,6 +94,7 @@ lv_obj_t * set_page_scales_create(lv_obj_t * parent)
         lv_obj_add_subject_set_int_event(lv_button_0, &ui_speed_unit, LV_EVENT_CLICKED, 0);
 
         lv_obj_t * lv_button_1 = lv_button_create(lv_obj_2);
+        lv_obj_set_flag(lv_button_1, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_button_1, 100);
         lv_obj_set_height(lv_button_1, 60);
         lv_obj_add_style(lv_button_1, &set_btn, 0);
@@ -106,6 +108,7 @@ lv_obj_t * set_page_scales_create(lv_obj_t * parent)
         lv_obj_add_subject_set_int_event(lv_button_1, &ui_speed_unit, LV_EVENT_CLICKED, 1);
 
         lv_obj_t * lv_button_2 = lv_button_create(lv_obj_2);
+        lv_obj_set_flag(lv_button_2, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_button_2, 100);
         lv_obj_set_height(lv_button_2, 60);
         lv_obj_add_style(lv_button_2, &set_btn, 0);
@@ -142,10 +145,19 @@ lv_obj_t * set_page_scales_create(lv_obj_t * parent)
         lv_obj_add_style(lv_label_4, &set_value, 0);
 
         lv_obj_t * lv_label_5 = lv_label_create(lv_obj_4);
-        lv_label_set_text(lv_label_5, "IF VESC LIMITS UNKNOWN");
+        lv_label_set_text(lv_label_5, "NOT USED: VESC LIMITS KNOWN");
         lv_obj_set_align(lv_label_5, LV_ALIGN_BOTTOM_MID);
         lv_obj_set_y(lv_label_5, -2);
         lv_obj_add_style(lv_label_5, &set_hint, 0);
+        lv_obj_bind_flag_if_eq(lv_label_5, &temp_limits_vesc, LV_OBJ_FLAG_HIDDEN, 0);
+
+        lv_obj_t * lv_label_6 = lv_label_create(lv_obj_4);
+        lv_label_set_text(lv_label_6, "IN USE: VESC LIMITS UNKNOWN");
+        lv_obj_set_align(lv_label_6, LV_ALIGN_BOTTOM_MID);
+        lv_obj_set_y(lv_label_6, -2);
+        lv_obj_set_style_text_color(lv_label_6, WARN, 0);
+        lv_obj_add_style(lv_label_6, &set_hint, 0);
+        lv_obj_bind_flag_if_eq(lv_label_6, &temp_limits_vesc, LV_OBJ_FLAG_HIDDEN, 1);
 
         set_stepper_create(list, "MOTOR WARM °C", &set_motor_warn, "%d", 5, -5, 40, 150);
 

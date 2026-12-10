@@ -36,7 +36,7 @@ The full design language, colours and type scale are in `docs/ui.md`, The look.
 | Pocket bike dashboard | Speed as the hero number, power out and regen as one arc around the left, battery around the right, power in kW, motor and controller temperature, voltage, a fault banner | Ready, checked in screenshots, not yet on the display |
 | Other gauge designs | The same essentials in three other looks: HUD (fighter cockpit), Ring (a modern round speedometer), Terminal (a monospaced data terminal) | Ready, checked in screenshots and the simulator, not yet on the display |
 | Technical stats | Two pages: live (every value in a grid, currents, duty, fault code, limit bars, the link state) and session (the VESC's on-time, distance and energy used and regenerated since it powered on, ride time, average and top speed, peak power and regen, hottest temperatures) | Ready, checked in screenshots and the simulator, not yet on the display |
-| Settings | Units, gauge scales, temperature limits, VESC link, WLED link and automations; opened by swiping down while standing | Ready, checked in the simulator, not yet on the display (docs/settings.md) |
+| Settings | Units, gauge scales, fallback temperature limits, VESC link, WLED link and automations, on a menu of big tiles with one short page each; opened by swiping down while standing, left by swiping left | Ready, checked in the simulator, not yet on the display (docs/settings.md) |
 
 A dashboard never moves while the rider uses it: link lost, fault and warnings are overlays or colour changes, not new rows.
 Settings open only while the vehicle stands still.

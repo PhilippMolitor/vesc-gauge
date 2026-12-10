@@ -11,7 +11,7 @@ The LVGL Pro XML project, generated code, subjects, screens and the look. Entry 
 | `project.xml` | Targets and the LVGL version |
 | `globals.xml` | Subjects, colours and other constants, shared styles, images, fonts |
 | `screens/*.xml` | Screens: `boot`, `boot_red`, `dashboards`, `stats` and `settings_screen` (the last three permanent: created once by `ui_init`, so they keep their scroll position and are switched with `screen_load_event`). A screen file may not be called `settings.xml`: its generated global would collide with the `settings` namespace |
-| `components/*/` | Reusable parts: `gauge_atoms` (speed labels, `stat_readout`, `stat_cell`, `fault_banner`), `dashboards` (one gauge design each), `stats` (the two stats pages), `settings` (settings rows: `set_header`, `set_toggle`, `set_choice`, `set_stepper`, `set_look`). Folder names must be C identifiers: no dashes |
+| `components/*/` | Reusable parts: `gauge_atoms` (speed labels, `stat_readout`, `stat_cell`, `fault_banner`), `dashboards` (one gauge design each), `stats` (the two stats pages), `settings` (the settings tiles, pages and rows: `set_tile`, `set_page_head`, `set_page_*`, `set_toggle`, `set_stepper`, `set_pick`, `set_look`). Folder names must be C identifiers: no dashes |
 | `fonts/`, `images/` | Source TTF and PNG files and their converted `*_data.c` |
 | `*_gen.c`, `*_gen.h`, `ui_gen.*`, `*.cmake` | Generated. Never edit (AGENTS.md, rule 4) |
 | `ui.c`, `ui.h` | Hand-written entry: `ui_init` calls the generated `ui_init_gen` |
@@ -103,6 +103,7 @@ Live values, written by the UI publish task at 30 Hz, only when changed:
 | `periph_*` | int | Lights and turn signals (docs/hardware.md) |
 | `ui_page` | int | The gauge design shown, 0 to 3, written when a swipe ends |
 | `ui_stats_page` | int | The stats page shown: 0 live, 1 session. Not stored |
+| `ui_set_page`, `ui_set_look` | int | The settings page shown (0 menu, 1 WLED, 2 AUTO, 3 LOOKS, 4 SCALES, 5 VESC) and the look shown on LOOKS. Not stored |
 
 The rules that turn telemetry into these values (rounding, bands, clamping, non-finite input) are in the headless `lib/Dashboard` (`dash::compute`, tested in `test/test_dashboard`). Session values come from `dash::Session`, which the publish task updates on every tick: ride time and distance accrue above 3 km/h, peaks keep the highest value seen, and only readings with link ok count, so stale or missing telemetry never sets a record. A gap longer than 1 s between ticks counts as 1 s. The session starts at power-on; nothing stores it. `src/ui_bindings/` fills its input from `vesc::Telemetry`, smooths speed, and writes only the subjects that changed. Scales and limits come in through `ui_bindings_set_scales`, which the settings module calls; until it does, the `dash::Scales` defaults (the settings defaults) apply.
 
@@ -133,7 +134,9 @@ Adding a design: a component in `components/dashboards/`, a child of `pager` in 
 | `dashboards` | down | `settings_screen`, sliding down, only while `veh_moving` is 0 |
 | `stats` | left, right | The live or the session page |
 | `stats` | down | Back to `dashboards` |
-| `settings_screen` | | Its back button |
+| `settings_screen` | left | Back to `dashboards`, sliding left, from the menu or any page |
+| `settings_screen` | right | From a page back to the settings menu (`ui_set_page` 0) |
+A gesture calls `lv_indev_wait_release`, so lifting the finger after a swipe clicks nothing: a swipe across a settings row never flips it. The settings lists scroll vertically only (`lv_obj_set_scroll_dir` in `ui_nav_begin`, the XML has no attribute for it): a list that may scroll sideways takes a sideways drag for an elastic scroll and the swipe never becomes a gesture. Settings buttons and rows set `scroll_on_focus="false"`, or a long press scrolls the list under the finger.
 
 LVGL's gesture event bubbles from the pressed object to the screen, where `ui_nav_on_gesture` reads its direction. Gestures that arrive while the last screen load is still animating are ignored, so a quick second swipe cannot chain two loads. Nothing on `dashboards` or `stats` scrolls vertically, which a gesture would otherwise lose to.
 The `stats` screen is the technical view, two pages in a pager like the gauges (`stats_pager`, page in `ui_stats_page`, two dots). `stats_live`: twelve values in a monospaced grid (speed, power in W, duty, voltage, battery and motor current, battery percent, motor and ESC temperature, fault code, trip distance, Wh/km), bars for motor and ESC temperature and duty against their limits, and the link state. `stats_session`: VESC on-time, distance, energy used and regenerated and Wh/km from the VESC's own counters (since the VESC powered on, so they survive a gauge reboot), then ride time, average and top speed, peak power and regen, hottest motor and ESC from `dash::Session` (since the gauge powered on). On the vehicle both power up together.
@@ -152,7 +155,7 @@ The `stats` screen is the technical view, two pages in a pager like the gauges (
 | `regen` | `0x19c3d6` | Regen arc and the regen caption |
 | `warn`, `hot` | `0xd39111`, `0xd02626` | Warm and hot values and bars |
 
-Shared styles in `globals.xml`: `bare` (an invisible container), `page`, `txt_value`, `txt_label`, `txt_muted`, `txt_warm`, `txt_hot`, `accent_bar`, `gauge_arc_*`, `arc_*`, `gauge_bar_*`, `bar_*`. Pages use these instead of local colours. The settings screen has its own `set_*` styles (rows, buttons, switches, dropdowns).
+Shared styles in `globals.xml`: `bare` (an invisible container), `page`, `txt_value`, `txt_label`, `txt_muted`, `txt_warm`, `txt_hot`, `accent_bar`, `gauge_arc_*`, `arc_*`, `gauge_bar_*`, `bar_*`. Pages use these instead of local colours. The settings screen has its own `set_*` styles (tiles, headers, rows, buttons, switches).
 Generated colour constants become upper-case macros (`regen` is `#define REGEN`), so C++ code that includes `ui.h` must not use those names as identifiers.
 
 Type: Crixus Expanded Italic for numbers, labels and headlines (`crixus_italic_md` 16, `lg` 24, `xxl` 32, `3xl` 56, `4xl` 184), Manrope for running text (`manrope_md`, `manrope_bold_md` 24). Labels are written upper case; Crixus draws some capitals (E, S, C, D) in its own lower-case style, which is part of the look.

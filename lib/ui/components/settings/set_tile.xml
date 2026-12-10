@@ -5,7 +5,7 @@
 		<prop name="page" type="int" default="1" />
 	</api>
 
-	<view extends="lv_button" width="160" height="96">
+	<view extends="lv_button" scroll_on_focus="false" width="160" height="96">
 		<style name="set_btn" />
 		<style name="set_btn_pressed" selector="main|pressed" />
 		<lv_obj width="6" height="100%" align="left_mid" clickable="false">

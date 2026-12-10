@@ -41,6 +41,7 @@ lv_obj_t * set_tile_create(lv_obj_t * parent, const char * caption, int32_t page
     if (ui_check_target(UI_TARGET_ALL)) {
         lv_obj_t * lv_button_0 = lv_button_create(parent);
         lv_obj_set_name_static(lv_button_0, "set_tile_#");
+        lv_obj_set_flag(lv_button_0, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_button_0, 160);
         lv_obj_set_height(lv_button_0, 96);
 

@@ -57,11 +57,13 @@ lv_obj_t * set_page_looks_create(lv_obj_t * parent)
         lv_obj_set_flag(lv_obj_1, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_add_style(lv_obj_1, &set_bare, 0);
         lv_obj_t * lv_obj_2 = lv_obj_create(lv_obj_1);
+        lv_obj_set_flag(lv_obj_2, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_obj_2, lv_pct(100));
         lv_obj_set_height(lv_obj_2, 64);
         lv_obj_set_flag(lv_obj_2, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_add_style(lv_obj_2, &set_bare, 0);
         lv_obj_t * lv_button_0 = lv_button_create(lv_obj_2);
+        lv_obj_set_flag(lv_button_0, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_button_0, 72);
         lv_obj_set_height(lv_button_0, 60);
         lv_obj_set_align(lv_button_0, LV_ALIGN_LEFT_MID);
@@ -119,6 +121,7 @@ lv_obj_t * set_page_looks_create(lv_obj_t * parent)
         lv_obj_bind_flag_if_not_eq(lv_label_7, &ui_set_look, LV_OBJ_FLAG_HIDDEN, 6);
 
         lv_obj_t * lv_button_1 = lv_button_create(lv_obj_2);
+        lv_obj_set_flag(lv_button_1, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_button_1, 72);
         lv_obj_set_height(lv_button_1, 60);
         lv_obj_set_align(lv_button_1, LV_ALIGN_RIGHT_MID);

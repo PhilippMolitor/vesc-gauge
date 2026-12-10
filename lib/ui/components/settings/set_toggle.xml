@@ -5,7 +5,7 @@
 		<prop name="subject" type="subject" />
 	</api>
 
-	<view extends="lv_obj" width="320" height="64" scrollable="false">
+	<view extends="lv_obj" scroll_on_focus="false" width="320" height="64" scrollable="false">
 		<style name="set_bare" />
 		<style name="set_row_pressed" selector="main|pressed" />
 		<lv_label text="$caption" align="left_mid" x="8">

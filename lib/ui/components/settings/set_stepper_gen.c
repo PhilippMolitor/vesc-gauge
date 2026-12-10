@@ -53,6 +53,7 @@ lv_obj_t * set_stepper_create(lv_obj_t * parent, const char * caption, lv_subjec
         lv_obj_add_style(lv_label_0, &set_caption, 0);
 
         lv_obj_t * lv_button_0 = lv_button_create(lv_obj_0);
+        lv_obj_set_flag(lv_button_0, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_button_0, 96);
         lv_obj_set_height(lv_button_0, 60);
         lv_obj_set_align(lv_button_0, LV_ALIGN_BOTTOM_LEFT);
@@ -79,6 +80,7 @@ lv_obj_t * set_stepper_create(lv_obj_t * parent, const char * caption, lv_subjec
         lv_obj_add_style(lv_label_2, &set_value, 0);
 
         lv_obj_t * lv_button_1 = lv_button_create(lv_obj_0);
+        lv_obj_set_flag(lv_button_1, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_button_1, 96);
         lv_obj_set_height(lv_button_1, 60);
         lv_obj_set_align(lv_button_1, LV_ALIGN_BOTTOM_RIGHT);

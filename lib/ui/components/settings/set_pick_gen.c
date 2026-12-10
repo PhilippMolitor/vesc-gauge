@@ -53,6 +53,7 @@ lv_obj_t * set_pick_create(lv_obj_t * parent, const char * caption, lv_subject_t
         lv_obj_add_style(lv_label_0, &set_caption, 0);
 
         lv_obj_t * lv_button_0 = lv_button_create(lv_obj_0);
+        lv_obj_set_flag(lv_button_0, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_button_0, 96);
         lv_obj_set_height(lv_button_0, 60);
         lv_obj_set_align(lv_button_0, LV_ALIGN_BOTTOM_LEFT);
@@ -106,6 +107,7 @@ lv_obj_t * set_pick_create(lv_obj_t * parent, const char * caption, lv_subject_t
         lv_obj_bind_flag_if_not_eq(lv_label_4, subject, LV_OBJ_FLAG_HIDDEN, max_value);
 
         lv_obj_t * lv_button_1 = lv_button_create(lv_obj_0);
+        lv_obj_set_flag(lv_button_1, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_button_1, 96);
         lv_obj_set_height(lv_button_1, 60);
         lv_obj_set_align(lv_button_1, LV_ALIGN_BOTTOM_RIGHT);

@@ -30,3 +30,9 @@ Rule: the search skips `0x20` (docs/hardware.md, Vehicle IO expander), and code 
 What happened: each WiZmote button was sent with a busy wait of up to 10 ms per send for the ESP-NOW callback, 3 repeats on each of 14 channels on automatic channel. Several queued buttons held the main loop for 0.4 to 3.2 s, delaying VESC reads and lights.
 
 Rule: nothing on the main loop waits for the radio. Radio work is a state machine polled every tick (`wled::Sender`), one step per poll.
+
+## A swipe on settings flipped the row it started on
+
+What happened: in the simulator a sideways swipe over a settings row both ran the gesture and, on release, clicked the row, so leaving settings flipped a toggle. A swipe that started on a scrolling list did nothing at all, because LVGL took it for an elastic sideways scroll.
+
+Rule: `ui_nav_on_gesture` calls `lv_indev_wait_release` on every gesture, and every list on a screen with sideways gestures scrolls vertically only (`lv_obj_set_scroll_dir`). Check a new screen's swipes in the simulator starting on a button, a row and empty space.

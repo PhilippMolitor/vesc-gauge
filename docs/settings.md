@@ -27,11 +27,21 @@ One `Settings` struct with defaults in its initialisers. Every field has a range
 
 ## Screen
 
-The settings screen (`screens/settings_screen.xml`) is one vertical list, centred on the round display, reached by swiping down on the dashboards and only while `veh_moving` is 0 (docs/ui.md, Navigation). Groups: WLED, automations (with one block per state), gauge, VESC, and a back button.
-Numbers use minus and plus steppers (`subject_increment_event` with the field's range), choices use dropdowns, on and off use switches: nothing needs a keyboard.
+The settings screen (`screens/settings_screen.xml`) is made for a 2.4 inch round screen used with gloves on a standing bike: few taps, big targets, nothing at the edge. It is reached by swiping down on the dashboards, only while `veh_moving` is 0 (docs/ui.md, Navigation).
+It opens on a menu of six tiles of 160 by 96 px: WLED, AUTO, LOOKS, SCALES, VESC and EXIT. A tile opens one short page with a fixed header; tapping the header, or swiping right, goes back to the menu. A swipe left leaves settings from the menu or any page.
+
+| Page | Holds |
+| --- | --- |
+| WLED | Link on or off, ESP-NOW channel (AUTO or 1 to 14), manual light on or off and brightness, the gauge's own MAC (`wled_mac`) to enter in WLED |
+| AUTO | Automations on or off, the active state (`wled_state`), the fast, regen and idle thresholds, speed brightness |
+| LOOKS | One automation state at a time, chosen with arrows: on or off, a test button that sends that look once (`wled_test`), WLED preset (KEEP or 1 to 16) and brightness (OFF, 1 to 10, KEEP). Never scrolls |
+| SCALES | Speed unit as three buttons, speed, power and regen scales, and the fallback temperatures, marked as in use only while the VESC's own limits are unknown (`temp_limits_vesc`) |
+| VESC | CAN id |
+
+Numbers use a caption over big minus and plus buttons of 96 by 60 px (`set_stepper`, `subject_increment_event` with the field's range); holding a button repeats. Values with names at their ends (AUTO, KEEP, OFF) use `set_pick`. On and off rows flip when tapped anywhere (`set_toggle`). Nothing needs a keyboard, and there are no dropdowns or sliders: a dropdown list is too small, and a sideways drag on a slider would be taken for the exit swipe.
 Each control binds to a settings subject: `ui_speed_unit`, `set_speed_scale`, `set_wled_channel`, `set_auto_<state>_en`, `set_auto_<state>_preset`, `set_auto_<state>_bri`, ... (all in `lib/ui/globals.xml`).
 `settings_bindings_poll` (`src/ui_bindings/`, 10 Hz) compares every settings subject with the value it last wrote; on a difference it stores the change through `settings_update`, which clamps it, and writes the clamped values back. It also stores `ui_page` as the last page, and `settings_bindings_begin` restores that page at boot.
-The WLED group also shows the gauge's own ESP-NOW MAC address (`wled_mac`) to enter in WLED, the active automation state (`wled_state`), the manual power switch and brightness slider, and a test button per state that sends that state's look once (`wled_test`).
+The page shown is `ui_set_page` (0 menu, 1 to 5 the pages) and the look shown is `ui_set_look`; neither is stored. Settings always reopen on the menu.
 
 ## Storage
 

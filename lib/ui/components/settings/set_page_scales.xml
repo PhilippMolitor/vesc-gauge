@@ -24,19 +24,19 @@
 				</lv_label>
 				<lv_obj width="100%" height="60" align="bottom_mid" y="-8" flex_flow="row" style_pad_column="10" scrollable="false">
 					<style name="set_bare" />
-					<lv_button width="100" height="60">
+					<lv_button scroll_on_focus="false" width="100" height="60">
 						<style name="set_btn" /><style name="set_btn_pressed" selector="main|pressed" />
 						<bind_style name="set_seg_on" subject="ui_speed_unit" ref_value="0" />
 						<lv_label text="M/S" align="center" style_text_font="crixus_italic_md" />
 						<subject_set_int_event subject="ui_speed_unit" trigger="clicked" value="0" />
 					</lv_button>
-					<lv_button width="100" height="60">
+					<lv_button scroll_on_focus="false" width="100" height="60">
 						<style name="set_btn" /><style name="set_btn_pressed" selector="main|pressed" />
 						<bind_style name="set_seg_on" subject="ui_speed_unit" ref_value="1" />
 						<lv_label text="KM/H" align="center" style_text_font="crixus_italic_md" />
 						<subject_set_int_event subject="ui_speed_unit" trigger="clicked" value="1" />
 					</lv_button>
-					<lv_button width="100" height="60">
+					<lv_button scroll_on_focus="false" width="100" height="60">
 						<style name="set_btn" /><style name="set_btn_pressed" selector="main|pressed" />
 						<bind_style name="set_seg_on" subject="ui_speed_unit" ref_value="2" />
 						<lv_label text="MPH" align="center" style_text_font="crixus_italic_md" />
@@ -56,8 +56,13 @@
 				<lv_label text="TEMP FALLBACK" align="top_mid" y="10">
 					<style name="set_value" />
 				</lv_label>
-				<lv_label text="IF VESC LIMITS UNKNOWN" align="bottom_mid" y="-2">
+				<lv_label text="NOT USED: VESC LIMITS KNOWN" align="bottom_mid" y="-2">
 					<style name="set_hint" />
+					<bind_flag_if_eq subject="temp_limits_vesc" flag="hidden" ref_value="0" />
+				</lv_label>
+				<lv_label text="IN USE: VESC LIMITS UNKNOWN" align="bottom_mid" y="-2" style_text_color="#warn">
+					<style name="set_hint" />
+					<bind_flag_if_eq subject="temp_limits_vesc" flag="hidden" ref_value="1" />
 				</lv_label>
 			</lv_obj>
 			<set_stepper caption="MOTOR WARM °C" subject="set_motor_warn" step="5" step_down="-5" min_value="40" max_value="150" />

@@ -67,10 +67,13 @@ shot stats             screens/stats.xml
 shot stats-hot         components/stats/stats_live.xml temp_motor=104 temp_motor_percent=100 temp_motor_state=2 esc_duty_percent=97 esc_duty_state=2 esc_fault=7 link_state=2
 shot stats-session     components/stats/stats_session.xml
 
-# Settings (swipe down from the gauges while standing): the top of the screen and its rows.
-shot settings              screens/settings_screen.xml wled_mac=A0:B1:C2:D3:E4:F5 wled_state=1
-shot settings-look         components/settings/set_look.xml
-shot settings-stepper      components/settings/set_stepper.xml
+# Settings (swipe down from the gauges while standing): the tile menu, then each page through ui_set_page.
+shot settings              screens/settings_screen.xml veh_moving=0
+shot settings-wled         screens/settings_screen.xml veh_moving=0 ui_set_page=1 wled_mac=A0:B1:C2:D3:E4:F5
+shot settings-auto         screens/settings_screen.xml veh_moving=0 ui_set_page=2 wled_state=1
+shot settings-looks        screens/settings_screen.xml veh_moving=0 ui_set_page=3 ui_set_look=5
+shot settings-scales       screens/settings_screen.xml veh_moving=0 ui_set_page=4
+shot settings-vesc         screens/settings_screen.xml veh_moving=0 ui_set_page=5
 
 # Boot screen halfway through its animation.
 shot boot-red          screens/boot_red.xml

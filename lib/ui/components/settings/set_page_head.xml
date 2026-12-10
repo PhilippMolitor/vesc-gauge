@@ -6,7 +6,7 @@
 
 	<view extends="lv_obj" width="480" height="92" align="top_mid" scrollable="false">
 		<style name="set_head" />
-		<lv_button width="260" height="60" align="bottom_mid" y="-6" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center" style_pad_column="12">
+		<lv_button scroll_on_focus="false" width="260" height="60" align="bottom_mid" y="-6" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center" style_pad_column="12">
 			<style name="set_bare" />
 			<style name="set_row_pressed" selector="main|pressed" />
 			<lv_label text="&lt;" style_text_color="#bg_accent">

@@ -15,7 +15,7 @@
 		<lv_label text="$caption" align="top_mid" y="4">
 			<style name="set_caption" />
 		</lv_label>
-		<lv_button width="96" height="60" align="bottom_left" y="-8">
+		<lv_button scroll_on_focus="false" width="96" height="60" align="bottom_left" y="-8">
 			<style name="set_btn" />
 			<style name="set_btn_pressed" selector="main|pressed" />
 			<lv_label text="-" align="center" />
@@ -25,7 +25,7 @@
 		<lv_label bind_text="$subject" bind_text-fmt="$fmt" width="128" align="bottom_mid" y="-24" style_text_align="center">
 			<style name="set_value" />
 		</lv_label>
-		<lv_button width="96" height="60" align="bottom_right" y="-8">
+		<lv_button scroll_on_focus="false" width="96" height="60" align="bottom_right" y="-8">
 			<style name="set_btn" />
 			<style name="set_btn_pressed" selector="main|pressed" />
 			<lv_label text="+" align="center" />

@@ -11,10 +11,10 @@
 	<view extends="lv_obj" width="320" height="content" flex_flow="column" style_pad_row="0" scrollable="false">
 		<style name="set_bare" />
 		<bind_flag_if_not_eq subject="ui_set_look" flag="hidden" ref_value="$index" />
-		<lv_obj width="100%" height="64" scrollable="false">
+		<lv_obj scroll_on_focus="false" width="100%" height="64" scrollable="false">
 			<style name="set_bare" />
 			<style name="set_row_pressed" selector="main|pressed" />
-			<lv_button width="104" height="48" align="left_mid">
+			<lv_button scroll_on_focus="false" width="104" height="48" align="left_mid">
 				<style name="set_btn" />
 				<style name="set_btn_pressed" selector="main|pressed" />
 				<lv_label text="TEST" align="center" style_text_font="crixus_italic_md" />
