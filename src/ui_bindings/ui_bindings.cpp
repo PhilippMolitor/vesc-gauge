@@ -5,6 +5,7 @@
 #include "ui.h"
 
 #include "lvgl_lock.h"
+#include "publish_values.h"
 #include "utils/wmavg.h"
 
 static const char* LOG_TAG = "ui";
@@ -93,44 +94,7 @@ void ui_bindings_publish(const vesc::Telemetry& t)
   const dash::Values& old = s_shown;
   const bool all = !s_published;
 
-  lvgl_locked([&] {
-#define PUB_F(field, subject) \
-  if (all || v.field != old.field) \
-    lv_subject_set_float(&subject, v.field);
-#define PUB_I(field, subject) \
-  if (all || v.field != old.field) \
-    lv_subject_set_int(&subject, v.field);
-
-    PUB_F(speedKmh, speed_kmh)
-    PUB_F(speedMs, speed_ms)
-    PUB_F(speedMph, speed_mph)
-    PUB_I(powerW, esc_power_watt)
-    PUB_F(powerKw, esc_power_kw)
-    PUB_I(powerPercent, esc_power_percent)
-    PUB_I(regenPercent, esc_regen_percent)
-    PUB_I(powerState, esc_power_state)
-    PUB_I(dutyPercent, esc_duty_percent)
-    PUB_I(dutyState, esc_duty_state)
-    PUB_I(fault, esc_fault)
-    PUB_I(tempMotor, temp_motor)
-    PUB_I(tempFet, temp_fet)
-    PUB_I(tempMotorPercent, temp_motor_percent)
-    PUB_I(tempFetPercent, temp_fet_percent)
-    PUB_I(tempMotorState, temp_motor_state)
-    PUB_I(tempFetState, temp_fet_state)
-    PUB_F(batVoltage, bat_voltage)
-    PUB_I(socPercent, bat_soc_percent)
-    PUB_I(socState, bat_soc_state)
-    PUB_F(tripKm, trip_km)
-    PUB_F(tripWh, trip_wh)
-    PUB_F(tripWhRegen, trip_wh_regen)
-    PUB_F(tripWhKm, trip_wh_km)
-    PUB_I(link, link_state)
-    PUB_I(moving, veh_moving)
-
-#undef PUB_F
-#undef PUB_I
-  });
+  lvgl_locked([&] { ui_publish_values(v, old, all); });
 
   s_shown = v;
   s_published = true;
