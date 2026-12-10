@@ -54,6 +54,7 @@ lv_obj_t * stat_readout_create(lv_obj_t * parent, const char * caption, lv_subje
 
         lv_obj_t * lv_label_1 = lv_label_create(lv_obj_0);
         lv_label_bind_text(lv_label_1, value_subject, fmt);
+        lv_obj_set_style_pad_right(lv_label_1, 8, 0);
         lv_obj_add_style(lv_label_1, &txt_value, 0);
         lv_obj_bind_style(lv_label_1, &txt_warm, 0, state_subject, 1);
         lv_obj_bind_style(lv_label_1, &txt_hot, 0, state_subject, 2);

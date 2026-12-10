@@ -369,7 +369,7 @@ void ui_init_gen(const char * asset_path)
     lv_subject_set_max_value_int(&periph_breaklight, 1);
     lv_subject_init_int(&periph_turnsignal, 0);
     lv_subject_set_min_value_int(&periph_turnsignal, -1);
-    lv_subject_set_max_value_int(&periph_turnsignal, 1);
+    lv_subject_set_max_value_int(&periph_turnsignal, 2);
     lv_subject_init_int(&periph_lights_enabled, 0);
     lv_subject_set_min_value_int(&periph_lights_enabled, 0);
     lv_subject_set_max_value_int(&periph_lights_enabled, 1);
