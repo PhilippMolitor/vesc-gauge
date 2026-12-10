@@ -49,7 +49,7 @@ The page exposes `window.sim` for agents and scripts:
 | Call | Does |
 | --- | --- |
 | `sim.preset(name)` | `standing`, `riding`, `full_power`, `regen`, `hot`, `low_battery`, `fault` |
-| `sim.input({ speed_kmh, power_w, battery_percent, voltage, temp_motor, temp_fet, duty, fault, trip_km, trip_wh, trip_wh_regen, motor_a, battery_a, link })` | Sets telemetry inputs; the session runs on them from page load |
+| `sim.input({ speed_kmh, power_w, battery_percent, voltage, temp_motor, temp_fet, duty, fault, trip_km, trip_wh, trip_wh_regen, motor_a, battery_a, vesc_uptime_s, vesc_km, vesc_wh, vesc_wh_regen, link })` | Sets telemetry inputs; the session runs on them from page load |
 | `sim.scale({ speed_kmh, power_w, regen_w, motor_warn, motor_max, fet_warn, fet_max })` | Sets gauge scales, as settings would |
 | `sim.subject(name, value)` / `sim.subject(name)` | Sets or reads any int or float subject in `globals.xml`, e.g. `ui_page`, `ui_speed_unit` |
 | `sim.live(false)` | Stops `dash::compute` so subjects set by hand stay |
@@ -90,6 +90,8 @@ Live values, written by the UI publish task at 30 Hz, only when changed:
 | `ses_avg_kmh`, `ses_top_kmh` | float | Average speed over the ride time (0 below 10 s), top speed |
 | `ses_peak_kw`, `ses_regen_kw` | float | Highest power out and highest regen power, positive |
 | `ses_max_motor`, `ses_max_fet`, `ses_min_volt` | int, int, float | Hottest motor and ESC, lowest voltage (sag) |
+| `vesc_uptime` | string | Time since the VESC powered on, as `H:MM:SS` |
+| `vesc_km`, `vesc_wh`, `vesc_wh_regen`, `vesc_wh_km` | float | The VESC's own counters since it powered on: distance, energy used and regenerated, net Wh per km (0 below 0.1 km) |
 | `esc_fault` | int | VESC fault code, 0 for none |
 | `link_state` | int | 0 waiting, 1 ok, 2 stale, 3 lost (docs/architecture.md, Link state) |
 | `veh_moving` | int | 1 above 3 km/h: settings cannot be opened |
@@ -129,7 +131,7 @@ Adding a design: a component in `components/dashboards/`, a child of `pager` in 
 | `settings_screen` | | Its back button |
 
 LVGL's gesture event bubbles from the pressed object to the screen, where `ui_nav_on_gesture` reads its direction. Gestures that arrive while the last screen load is still animating are ignored, so a quick second swipe cannot chain two loads. Nothing on `dashboards` or `stats` scrolls vertically, which a gesture would otherwise lose to.
-The `stats` screen is the technical view, two pages in a pager like the gauges (`stats_pager`, page in `ui_stats_page`, two dots). `stats_live`: twelve values in a monospaced grid (speed, power in W, duty, voltage, battery and motor current, battery percent, motor and ESC temperature, fault code, trip distance, Wh/km), bars for motor and ESC temperature and duty against their limits, and the link state. `stats_session`: ride time, distance, average and top speed, peak power and regen, energy used and regenerated, hottest motor and ESC, lowest voltage, all since power-on.
+The `stats` screen is the technical view, two pages in a pager like the gauges (`stats_pager`, page in `ui_stats_page`, two dots). `stats_live`: twelve values in a monospaced grid (speed, power in W, duty, voltage, battery and motor current, battery percent, motor and ESC temperature, fault code, trip distance, Wh/km), bars for motor and ESC temperature and duty against their limits, and the link state. `stats_session`: VESC on-time, distance, energy used and regenerated and Wh/km from the VESC's own counters (since the VESC powered on, so they survive a gauge reboot), then ride time, average and top speed, peak power and regen, hottest motor and ESC from `dash::Session` (since the gauge powered on). On the vehicle both power up together.
 
 ## The look
 

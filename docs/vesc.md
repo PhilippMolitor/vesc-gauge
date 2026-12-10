@@ -100,7 +100,7 @@ Telemetry does not need it on a multi-VESC vehicle: `GET_VALUES_SETUP` already s
 `vesc::Telemetry` (`vesc/telemetry.h`) sits on a client and keeps the latest state of the vehicle:
 
 - On start, and again after the link was lost, it asks `FW_VERSION` until it gets an answer.
-- Then every 50 ms it asks `GET_VALUES_SETUP_SELECTIVE` with the fields the gauge uses (temperatures, motor and battery current, duty, eRPM, speed, voltage, battery level, energy used and regenerated, distance, fault, number of VESCs, odometer). If the previous request is still pending it skips the turn: no request piles up behind a slow link.
+- Then every 50 ms it asks `GET_VALUES_SETUP_SELECTIVE` with the fields the gauge uses (temperatures, motor and battery current, duty, eRPM, speed, voltage, battery level, energy used and regenerated, distance, fault, number of VESCs, odometer, uptime). If the previous request is still pending it skips the turn: no request piles up behind a slow link.
 - It holds the last `SetupValues`, the firmware info, and the time of the last reply, and reports the link as `waiting`, `ok`, `stale` (500 ms without a reply) or `lost` (2 s) (docs/architecture.md, Link state).
 
 Derived values the screens and automations need are computed from it, not by each consumer: battery power in W (`voltage × input current`, negative while regenerating), motor power, speed in the rider's unit, battery percent.

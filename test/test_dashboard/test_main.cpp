@@ -374,6 +374,27 @@ void test_format_duration()
   TEST_ASSERT_EQUAL(0, formatDuration(1, nullptr, 8));
 }
 
+void test_vesc_counters()
+{
+  auto in = riding();
+  in.vescUptimeMs = 3723999;
+  in.vescKm = 18.46f;
+  in.vescWh = 402.6f;
+  in.vescWhRegen = 39.4f;
+  auto v = compute(in, Scales {});
+  TEST_ASSERT_EQUAL(3723, v.vescTimeS);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 18.5f, v.vescKm);
+  TEST_ASSERT_EQUAL_FLOAT(403, v.vescWh);
+  TEST_ASSERT_EQUAL_FLOAT(39, v.vescWhRegen);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 19.7f, v.vescWhKm);
+
+  in.vescUptimeMs = 0xFFFFFFFFu; // the largest uptime still fits an int
+  in.vescKm = 0.05f; // too short for energy per km
+  v = compute(in, Scales {});
+  TEST_ASSERT_EQUAL(4294967, v.vescTimeS);
+  TEST_ASSERT_EQUAL_FLOAT(0, v.vescWhKm);
+}
+
 int main()
 {
   UNITY_BEGIN();
@@ -401,5 +422,6 @@ int main()
   RUN_TEST(test_session_ignores_non_finite_input);
   RUN_TEST(test_session_values);
   RUN_TEST(test_format_duration);
+  RUN_TEST(test_vesc_counters);
   return UNITY_END();
 }

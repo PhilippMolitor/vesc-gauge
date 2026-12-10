@@ -58,6 +58,10 @@ const INPUTS = [
   ["trip_wh_regen", "Regen Wh", 0, 1000, 1, 41],
   ["motor_a", "Motor A", -200, 400, 1, 86],
   ["battery_a", "Battery A", -60, 200, 1, 29],
+  ["vesc_uptime_s", "VESC up s", 0, 36000, 1, 1834],
+  ["vesc_km", "VESC km", 0, 200, 0.1, 18.5],
+  ["vesc_wh", "VESC Wh", 0, 5000, 1, 402],
+  ["vesc_wh_regen", "VESC regen Wh", 0, 1500, 1, 39],
 ];
 const BASE = Object.fromEntries(INPUTS.map(i => [i[0], i[5]]));
 const PRESETS = {

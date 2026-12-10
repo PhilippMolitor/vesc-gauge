@@ -54,6 +54,13 @@
 		<int name="ses_max_fet" value="0" />
 		<float name="ses_min_volt" value="0" />
 
+		<!-- the VESC's own counters, since the VESC powered on -->
+		<string name="vesc_uptime" value="0:00:00" help="VESC uptime as H:MM:SS" />
+		<float name="vesc_km" value="0" />
+		<float name="vesc_wh" value="0" />
+		<float name="vesc_wh_regen" value="0" />
+		<float name="vesc_wh_km" value="0" />
+
 		<int name="link_state" value="0" min_value="0" max_value="3" help="0=waiting 1=ok 2=stale 3=lost" />
 		<int name="veh_moving" value="0" min_value="0" max_value="1" />
 

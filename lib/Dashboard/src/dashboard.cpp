@@ -103,6 +103,13 @@ Values compute(const Input& in, const Scales& s, const SessionStats& ses) noexce
   v.sesMaxMotor = roundInt(ses.maxMotorC);
   v.sesMaxFet = roundInt(ses.maxFetC);
   v.sesMinVolt = round1(ses.minVoltage);
+
+  v.vescTimeS = static_cast<int>(in.vescUptimeMs / 1000u);
+  const float vkm = finite(in.vescKm);
+  v.vescKm = round1(vkm);
+  v.vescWh = std::round(finite(in.vescWh));
+  v.vescWhRegen = std::round(finite(in.vescWhRegen));
+  v.vescWhKm = vkm >= WH_KM_MIN_KM ? round1((finite(in.vescWh) - finite(in.vescWhRegen)) / vkm) : 0.0f;
   return v;
 }
 

@@ -91,6 +91,14 @@ EMSCRIPTEN_KEEPALIVE int sim_input_set(const char* field, double value)
     s_in.motorCurrentA = v;
   else if (!std::strcmp(field, "battery_a"))
     s_in.batteryCurrentA = v;
+  else if (!std::strcmp(field, "vesc_uptime_s"))
+    s_in.vescUptimeMs = value <= 0 ? 0u : (value >= 4294967.0 ? 0xFFFFFFFFu : static_cast<uint32_t>(value * 1000.0));
+  else if (!std::strcmp(field, "vesc_km"))
+    s_in.vescKm = v;
+  else if (!std::strcmp(field, "vesc_wh"))
+    s_in.vescWh = v;
+  else if (!std::strcmp(field, "vesc_wh_regen"))
+    s_in.vescWhRegen = v;
   else
     return 0;
   s_dirty = true;

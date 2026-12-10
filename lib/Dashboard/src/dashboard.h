@@ -52,6 +52,11 @@ struct Input {
   float tripWhRegen { 0 };
   float motorCurrentA { 0 }; // signed
   float batteryCurrentA { 0 }; // negative while regenerating
+  // The VESC's own counters, since the VESC powered on
+  uint32_t vescUptimeMs { 0 };
+  float vescKm { 0 };
+  float vescWh { 0 };
+  float vescWhRegen { 0 };
 };
 
 // A longer gap between two session updates (a stalled task) counts as this much, so a stall
@@ -132,6 +137,12 @@ struct Values {
   int sesMaxMotor { 0 };
   int sesMaxFet { 0 };
   float sesMinVolt { 0 };
+  // Since the VESC powered on
+  int vescTimeS { 0 };
+  float vescKm { 0 };
+  float vescWh { 0 };
+  float vescWhRegen { 0 };
+  float vescWhKm { 0 };
 };
 
 // Pure: same input, same output. Non-finite inputs count as 0; every percent is clamped to 0..100.

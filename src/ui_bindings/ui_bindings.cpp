@@ -55,6 +55,10 @@ static dash::Input input_from(const vesc::Telemetry& t, float smoothed_kmh)
   in.tripWhRegen = d.tripWhRegen;
   in.motorCurrentA = t.values().currentMotor;
   in.batteryCurrentA = t.values().currentIn;
+  in.vescUptimeMs = t.values().uptimeMs;
+  in.vescKm = t.values().distanceAbs / 1000.0f;
+  in.vescWh = t.values().wh;
+  in.vescWhRegen = t.values().whCharged;
   return in;
 }
 
