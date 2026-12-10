@@ -3,7 +3,7 @@
 #include <Arduino.h>
 #include <esp_log.h>
 
-#include "../settings/automation_config.h"
+#include <settings_automation.h>
 #include "../telemetry/telemetry.h"
 #include "../utils/fifo.h"
 #include "wled_esp_now.h"

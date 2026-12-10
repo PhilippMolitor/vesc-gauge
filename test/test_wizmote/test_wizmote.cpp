@@ -1,6 +1,6 @@
 #include <unity.h>
 
-#include "../../src/wled_esp_now/wizmote.h"
+#include <wizmote.h>
 
 void setUp() { }
 void tearDown() { }

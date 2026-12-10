@@ -6,7 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "../wled_esp_now/wizmote.h"
+#include "wizmote.h"
 
 namespace automations {
 

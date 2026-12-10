@@ -2,8 +2,8 @@
 
 // Settings to automations::Config. Headless.
 
-#include "../automations/automations.h"
-#include "settings.h"
+#include <automations.h>
+#include "settings_model.h"
 
 namespace settings {
 

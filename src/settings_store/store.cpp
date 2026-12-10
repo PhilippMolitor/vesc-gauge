@@ -6,8 +6,8 @@
 #include <Preferences.h>
 #include <esp_log.h>
 
-#include "codec.h"
-#include "debounce.h"
+#include <settings_codec.h>
+#include <settings_debounce.h>
 
 static const char* LOG_TAG = "settings";
 static const char* NVS_NAMESPACE = "vescgauge";

@@ -5,8 +5,8 @@
 
 #include <stddef.h>
 
-#include "../automations/automations.h"
-#include "../settings/settings.h"
+#include <automations.h>
+#include <settings_model.h>
 
 // Applies the WLED settings: enabled, channel, automation rules. Called on every settings change.
 void wled_service_apply(const settings::Settings& s);

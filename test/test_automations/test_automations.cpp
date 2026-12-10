@@ -3,7 +3,7 @@
 
 #include <unity.h>
 
-#include "../../src/automations/automations.h"
+#include <automations.h>
 
 using namespace automations;
 

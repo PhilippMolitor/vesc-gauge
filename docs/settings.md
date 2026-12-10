@@ -1,6 +1,6 @@
 # Settings
 
-What the rider can change on the display, where it is stored, and how versions migrate. Entry point: `AGENTS.md`. Code: `src/settings/` (model and codec are headless). Tests: `test/test_settings/`.
+What the rider can change on the display, where it is stored, and how versions migrate. Entry point: `AGENTS.md`. Code: `lib/Settings/` (model, codec, debounce: headless), `src/settings_store/` (NVS). Tests: `test/test_settings/`.
 
 ## Model
 

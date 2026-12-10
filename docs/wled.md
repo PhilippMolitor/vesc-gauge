@@ -1,6 +1,6 @@
 # WLED
 
-Steering a WLED light controller over ESP-NOW, and the automations that pick its effect. Entry point: `AGENTS.md`. Code: `src/wled_esp_now/` (radio), `src/automations/` (rules, headless). Tests: `test/test_automations/`.
+Steering a WLED light controller over ESP-NOW, and the automations that pick its effect. Entry point: `AGENTS.md`. Code: `src/wled_esp_now/` (radio and `wled_service` glue), `lib/Automations/` (rules and the WiZmote packet, headless). Tests: `test/test_automations/`, `test/test_wizmote/`.
 
 ## How it talks
 

@@ -13,7 +13,7 @@ Complexity:
 
 | Id | Item | Why | Complexity |
 | --- | --- | --- | --- |
-| HW-1 | Confirm the PCF8575 pin map, input and output polarity and the interrupt GPIO against the real wiring (`src/settings.h`) | The map is a proposal: pin 8 was used twice and GPIO 0 is the boot strap pin | XS |
+| HW-1 | Confirm the PCF8575 pin map and polarities against the real wiring (`vehicle::PinMap`) | The map is a proposal; the old one used pin 8 twice | XS |
 | HW-2 | Gauge backlight dimming from the ambient light or the headlight switch | A full-bright panel blinds at night | S |
 
 ## VESC

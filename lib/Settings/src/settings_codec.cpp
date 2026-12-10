@@ -1,4 +1,4 @@
-#include "codec.h"
+#include "settings_codec.h"
 
 namespace settings {
 

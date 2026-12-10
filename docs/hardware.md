@@ -25,23 +25,36 @@ Driver: `src/drivers/tca9554pwr/`.
 ## Vehicle IO expander (PCF8575)
 
 A PCF8575 at I2C address `0x20` connects the vehicle: lights out, handlebar switches in.
-Its interrupt line (falling edge) goes to GPIO `PIN_PCF8575_INTERRUPT`; the interrupt only sets a flag and the 60 Hz vehicle task reads the expander.
-Pins, from `src/settings.h`:
+It is polled at 60 Hz by the vehicle task (one 2-byte I2C read, about 60 µs); its interrupt line is not used, so it can stay unconnected. Polling gives a steady rate for debouncing and blinking, and keeps GPIO 0 (a boot strap pin) free.
+If the expander does not answer, the lights stay off and the firmware probes it again every 2 s.
+
+The pin map and polarities are one table, `vehicle::PinMap` in `lib/VehicleLogic/src/vehicle_logic.h`:
 
 | Pin | Function | Direction |
 | --- | --- | --- |
-| 1 | Headlight | out |
-| 2 | Taillight | out |
-| 3 | Brake light | out |
-| 4 | Turn signal left | out |
-| 5 | Turn signal right | out |
-| 6 | Profile up button | in |
-| 7 | Profile down button | in |
+| 0 | Headlight | out |
+| 1 | Taillight | out |
+| 2 | Brake light | out |
+| 3 | Turn signal left | out |
+| 4 | Turn signal right | out |
 | 8 | Lights switch | in |
-| 8 | Turn signal switch left | in |
-| 9 | Turn signal switch right | in |
+| 9 | Turn signal switch left | in |
+| 10 | Turn signal switch right | in |
+| 11 | Profile up button | in |
+| 12 | Profile down button | in |
 
-These assignments are placeholders: the lights switch and the left turn switch share pin 8, and the interrupt GPIO 0 is the boot strap pin. The real wiring is open (docs/backlog.md, HW-1).
+Inputs are active-low: a switch pulls its pin to ground, the PCF8575's weak pull-up holds it high otherwise. Outputs are active-high: a light is on when its pin is high. The PCF8575 sources almost no current, so each output drives a transistor or MOSFET stage, never a lamp.
+The map is a proposal until checked against the real wiring (docs/backlog.md, HW-1).
+
+### Behaviour
+
+- Lights switch on: headlight and taillight on.
+- Turn switch left or right: that side blinks at 80 per minute (750 ms period), starting with the lamp on. Released: off. Both at once: hazard, both sides blink.
+- Brake light: on while the VESC reports regenerative braking (motor current below −3 A, off again above −1 A), and never while the VESC link is not ok.
+- Profile buttons: one event per press, debounced; nothing uses them yet (docs/backlog.md, UI-1).
+- Every switch is debounced for 30 ms. A switch already on at boot is taken as is.
+
+The logic is headless (`vehicle::Lights`, `vehicle::BrakeDetector`, tested in `test/test_vehicle/`); `src/vehicle/vehicle.*` only reads and writes the port. The UI gets `periph_lights_enabled`, `periph_headlight`, `periph_taillight`, `periph_breaklight` and `periph_turnsignal` (-1 left, 0 off, 1 right, 2 hazard).
 
 ## Power
 

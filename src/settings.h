@@ -1,23 +1,10 @@
 #pragma once
 
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 constexpr uint8_t ANALOG_READ_RESOLUTION = 12;
 
-// external IO expander address
-constexpr size_t PIN_PCF8575_INTERRUPT = 0;
+// Vehicle IO expander (PCF8575) on the shared I2C bus. Its pin map and polarities are
+// vehicle::PinMap in src/vehicle/vehicle_logic.h (docs/hardware.md, Vehicle IO expander).
 constexpr uint8_t PCF8575_ADDRESS = 0x20;
-
-// external IO expander pins
-constexpr uint8_t PCF8575_PIN_LIGHT_HEADLIGHT = 1; // TODO
-constexpr uint8_t PCF8575_PIN_LIGHT_TAILLIGHT = 2; // TODO
-constexpr uint8_t PCF8575_PIN_LIGHT_BRAKELIGHT = 3; // TODO
-constexpr uint8_t PCF8575_PIN_LIGHT_TURNSIGNAL_LEFT = 4; // TODO
-constexpr uint8_t PCF8575_PIN_LIGHT_TURNSIGNAL_RIGHT = 5; // TODO
-
-constexpr uint8_t PCF8575_PIN_BUTTON_PROFILE_UP = 6; // TODO
-constexpr uint8_t PCF8575_PIN_BUTTON_PROFILE_DOWN = 7; // TODO
-constexpr uint8_t PCF8575_PIN_SWITCH_LIGHTS_SWITCH = 8; // TODO
-constexpr uint8_t PCF8575_PIN_SWITCH_TURNSIGNAL_LEFT = 8; // TODO
-constexpr uint8_t PCF8575_PIN_SWITCH_TURNSIGNAL_RIGHT = 9; // TODO
