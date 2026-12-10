@@ -45,3 +45,11 @@ run = "lvglpro validate lib/ui --plain"
 [tasks.ui-shots]
 description = "Render every screen to PNG in build/shots for a visual check"
 run = "scripts/ui-shots.sh"
+
+[tasks.sim]
+description = "Build the browser simulator of the UI to build/sim/out"
+run = "scripts/sim.sh"
+
+[tasks.sim-serve]
+description = "Build the browser simulator and serve it on http://localhost:8480"
+run = "scripts/sim.sh serve"

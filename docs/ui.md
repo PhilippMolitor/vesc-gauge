@@ -38,6 +38,28 @@ The cases are listed in the script; add one for every new state a screen can sho
 Look at the PNGs after every UI change. The round mask is not applied: anything outside the 240 px radius is cut on the device.
 `lvglpro run-all-tests lib/ui` runs XML interaction tests (`test*.xml`) with screenshot comparison; none exist yet (docs/backlog.md, UI-3).
 
+## Simulator
+
+`mise run sim` builds the real UI into a web page: the generated `lib/ui` code, LVGL (`release/v9.5`, cloned into `build/sim/lvgl`) and `lib/Dashboard`, compiled with the pinned Emscripten into `build/sim/out/`. `mise run sim-serve` builds and serves it at `http://localhost:8480`. A rebuild takes about 20 s; it needs no LVGL Pro sign-in and uses no CLI command.
+Drag the gauge to swipe pages. Sliders set raw telemetry, which goes through the same `dash::compute` the firmware uses, so bands, clamping and rounding are the real ones. The round mask can be turned off to see what the device cuts.
+Use it to check that the UI works, not only how it looks: open the page in a browser, act on it, then read state back.
+
+The page exposes `window.sim` for agents and scripts:
+
+| Call | Does |
+| --- | --- |
+| `sim.preset(name)` | `standing`, `riding`, `full_power`, `regen`, `hot`, `low_battery`, `fault` |
+| `sim.input({ speed_kmh, power_w, battery_percent, voltage, temp_motor, temp_fet, duty, fault, trip_km, trip_wh, trip_wh_regen, link })` | Sets telemetry inputs |
+| `sim.scale({ power_w, regen_w, motor_warn, motor_max, fet_warn, fet_max })` | Sets gauge scales, as settings would |
+| `sim.subject(name, value)` / `sim.subject(name)` | Sets or reads any int or float subject in `globals.xml`, e.g. `ui_page`, `ui_speed_unit` |
+| `sim.live(false)` | Stops `dash::compute` so subjects set by hand stay |
+| `sim.screen(name)` | `dashboards`, `boot_red`, `boot` |
+| `sim.page(n)` | Shows page n without animation |
+
+URL parameters do the same at load: `?preset=hot&page=2&screen=boot_red&mask=0`.
+The canvas must keep the id `canvas`: Emscripten's SDL attaches mouse input to `#canvas` and ignores any other id. A drag only registers when it spans several frames; a swipe's snap animation takes about a second before `ui_page` changes.
+The simulator's own files are `sim/` (entry, LVGL config, page, CMake) and `scripts/sim.sh`; `scripts/sim_subjects.py` generates the subject name table from `globals.xml`.
+
 ## Subjects
 
 Subjects in `globals.xml` are the only interface between the firmware and the screens (docs/architecture.md, Data flow).

@@ -30,6 +30,7 @@ VESCGauge is embedded firmware for a round 480 by 480 touch display that works a
 | `mise run build` | Firmware build of the `debug` environment (`pio run -e debug`) |
 | `mise run ui` | Regenerates the C code in `lib/ui` from its XML with the LVGL Pro CLI (docs/ui.md, Code generation) |
 | `mise run ui-shots` | Renders every screen and component preview to PNG for a visual check (docs/ui.md, Visual check) |
+| `mise run sim` / `mise run sim-serve` | Builds the UI as a web page with telemetry sliders and serves it on port 8480, for checking that it looks and works right in a browser (docs/ui.md, Simulator) |
 | `mise run flash` | Builds and uploads to a connected board. Touches hardware: only when the owner asks |
 | `mise run monitor` | Serial monitor at 115200 with the exception decoder |
 
