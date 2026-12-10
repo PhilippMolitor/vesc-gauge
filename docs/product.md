@@ -5,7 +5,7 @@ What VESCGauge is and what each screen shows. Entry point: `AGENTS.md`.
 ## What it is
 
 VESCGauge is the instrument cluster of a light electric vehicle driven by a VESC motor controller.
-It is one round 2.1 inch touch display (480 by 480) with an ESP32-S3 behind it, mounted where a speedometer would sit.
+It is one round 2.4 inch touch display (480 by 480) with an ESP32-S3 behind it, mounted where a speedometer would sit.
 The first vehicle is the owner's experimental pocket bike: small, very light and with far more power than the frame suggests.
 Nothing in the firmware assumes a bike. Any vehicle with one VESC (or several on CAN behind one) works: scooter, kart, board, boat.
 

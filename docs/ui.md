@@ -113,7 +113,7 @@ Settings subjects are listed in `docs/settings.md`.
 
 The `dashboards` screen is a horizontal pager: a row of 480 by 480 pages in an object with `scroll_snap_x="center"` and `scroll_one="true"`, so a swipe moves exactly one page. (LVGL Pro XML has no tileview; a snapping row does the same.)
 Each page is a complete gauge design, a component in `components/dashboards/` with its own black ground: the rider picks the one they like, the last one comes back after a reboot. All four show the same essentials (speed, power out and regen, battery, motor and ESC temperature, the thermal alert, fault) in their own type.
-The pages are made to be read at a glance on a 2.1 inch screen while riding: one hero number per page, every other value at 26 px or more, Japanese words as heavy stamps (Dela Gothic One) beside their English captions.
+The pages are made to be read at a glance on a 2.4 inch screen while riding: one hero number per page, every other value at 26 px or more, Japanese words as heavy stamps (Dela Gothic One) beside their English captions.
 
 | Page | Component | Design | Type | Alert slot |
 | --- | --- | --- | --- | --- |
