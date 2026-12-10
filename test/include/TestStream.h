@@ -13,6 +13,7 @@ class TestStream : public Stream {
   private:
   std::deque<uint8_t> m_readBuffer;
   std::vector<uint8_t> m_writeBuffer;
+  int m_writeLimit { -1 };
 
   class Test {
 public:
@@ -56,6 +57,12 @@ public:
     bool isWriteBufferEmpty() const
     {
       return m_parent.m_writeBuffer.empty();
+    }
+
+    // Makes the next writes accept at most this many bytes each (a full UART buffer). -1: no limit.
+    void setWriteLimit(int limit)
+    {
+      m_parent.m_writeLimit = limit;
     }
 
 private:
@@ -103,6 +110,8 @@ private:
   {
     if (!buffer || size == 0)
       return 0;
+    if (m_writeLimit >= 0 && size > static_cast<size_t>(m_writeLimit))
+      size = static_cast<size_t>(m_writeLimit);
     for (size_t i = 0; i < size; ++i)
       m_writeBuffer.push_back(buffer[i]);
     return size;

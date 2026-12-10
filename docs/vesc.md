@@ -24,6 +24,7 @@ A frame on the wire:
 
 `vesc::Decoder` turns bytes into payloads. It keeps a linear buffer of one maximum frame (`vesc::MAX_PAYLOAD` = 512 bytes plus framing) and, after every byte, tries to read a frame at the buffer's start.
 A wrong start byte, a length in the wrong form, a length above the cap, a wrong end byte or a wrong CRC drops exactly one byte and tries again from the next one. So a real frame that starts inside a broken one is still found, and garbage is skipped in at most one pass per byte.
+A noise byte that looks like a start with a long length makes the decoder wait for that many bytes. When the line goes quiet for 20 ms with bytes buffered, the client calls `Decoder::resync`, which drops one byte and looks again, so complete frames behind a false start are not held back.
 A payload is handed out as a pointer and length that are valid only during the call.
 `vesc::encodeFrame` writes a frame into a caller's buffer and refuses one that does not fit.
 
@@ -93,6 +94,10 @@ Telemetry does not need it on a multi-VESC vehicle: `GET_VALUES_SETUP` already s
 - It holds the last `SetupValues`, the firmware info, and the time of the last reply, and reports the link as `waiting`, `ok`, `stale` (500 ms without a reply) or `lost` (2 s) (docs/architecture.md, Link state).
 
 Derived values the screens and automations need are computed from it, not by each consumer: battery power in W (`voltage × input current`, negative while regenerating), motor power, speed in the rider's unit, battery percent.
+
+## In the firmware
+
+`src/telemetry/telemetry.h` owns the one `Client` on `Serial1` and the one `Telemetry`. Other modules read `telemetry_get()` on the main loop: `link()`, `values()`, `derived()`, and `sequence()` to tell whether anything changed since they last looked. `telemetry_tick()` runs on every loop tick (`runtime.onTick`). VESC `PRINT` text and the firmware version go to the log; the link counters are in the 10 s debug log.
 
 ## Testing
 

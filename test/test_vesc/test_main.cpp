@@ -1,0 +1,857 @@
+// VESC library tests: framing, parsers, client matching and telemetry (docs/vesc.md, Testing).
+// Reply payloads are built with the VESC firmware's own buffer helpers (buffer.h), the way commands.c builds them.
+
+#include <cstring>
+#include <string>
+#include <vector>
+
+#include <unity.h>
+
+#include "VESC.h"
+#include "buffer.h"
+
+#include "TestStream.h"
+
+using namespace vesc;
+
+namespace {
+
+uint32_t g_now = 1000;
+uint32_t fakeClock() { return g_now; }
+
+using Bytes = std::vector<uint8_t>;
+
+Bytes frame(const Bytes& payload)
+{
+  Bytes out(payload.size() + MAX_FRAME_OVERHEAD);
+  const size_t n = encodeFrame(payload.data(), payload.size(), out.data(), out.size());
+  out.resize(n);
+  return out;
+}
+
+Bytes fwPayload(uint8_t major, uint8_t minor, const char* hw = "60_MK6")
+{
+  Bytes p { static_cast<uint8_t>(Command::FW_VERSION), major, minor };
+  for (const char* c = hw; *c; c++)
+    p.push_back(static_cast<uint8_t>(*c));
+  p.push_back(0);
+  for (int i = 0; i < 12; i++)
+    p.push_back(static_cast<uint8_t>(0xA0 + i));
+  p.push_back(1); // pairing done
+  p.push_back(0); // test version
+  p.push_back(0); // hw type
+  return p;
+}
+
+struct SetupSample {
+  float tempFet = 41.5f;
+  float tempMotor = 63.2f;
+  float currentMotor = 55.25f;
+  float currentIn = -12.5f;
+  float duty = 0.42f;
+  float erpm = 31000.0f;
+  float speed = 13.889f; // 50 km/h
+  float voltage = 71.3f;
+  float battery = 0.734f;
+  float wh = 12.5f;
+  float whCharged = 1.25f;
+  float distanceAbs = 4321.0f;
+  uint8_t fault = 0;
+  uint8_t numVescs = 2;
+  uint32_t odometer = 123456;
+};
+
+// Builds a GET_VALUES_SETUP(_SELECTIVE) payload exactly as commands.c does for the given mask.
+Bytes setupPayload(const SetupSample& s, uint32_t mask, bool selective)
+{
+  uint8_t buf[256];
+  int32_t i = 0;
+  buf[i++] = static_cast<uint8_t>(selective ? Command::GET_VALUES_SETUP_SELECTIVE : Command::GET_VALUES_SETUP);
+  if (selective)
+    buffer_append_uint32(buf, mask, &i);
+  if (mask & (1u << 0)) buffer_append_float16(buf, s.tempFet, 1e1, &i);
+  if (mask & (1u << 1)) buffer_append_float16(buf, s.tempMotor, 1e1, &i);
+  if (mask & (1u << 2)) buffer_append_float32(buf, s.currentMotor, 1e2, &i);
+  if (mask & (1u << 3)) buffer_append_float32(buf, s.currentIn, 1e2, &i);
+  if (mask & (1u << 4)) buffer_append_float16(buf, s.duty, 1e3, &i);
+  if (mask & (1u << 5)) buffer_append_float32(buf, s.erpm, 1e0, &i);
+  if (mask & (1u << 6)) buffer_append_float32(buf, s.speed, 1e3, &i);
+  if (mask & (1u << 7)) buffer_append_float16(buf, s.voltage, 1e1, &i);
+  if (mask & (1u << 8)) buffer_append_float16(buf, s.battery, 1e3, &i);
+  if (mask & (1u << 9)) buffer_append_float32(buf, 1.0f, 1e4, &i);
+  if (mask & (1u << 10)) buffer_append_float32(buf, 0.1f, 1e4, &i);
+  if (mask & (1u << 11)) buffer_append_float32(buf, s.wh, 1e4, &i);
+  if (mask & (1u << 12)) buffer_append_float32(buf, s.whCharged, 1e4, &i);
+  if (mask & (1u << 13)) buffer_append_float32(buf, 1000.0f, 1e3, &i);
+  if (mask & (1u << 14)) buffer_append_float32(buf, s.distanceAbs, 1e3, &i);
+  if (mask & (1u << 15)) buffer_append_float32(buf, 0.0f, 1e6, &i);
+  if (mask & (1u << 16)) buf[i++] = s.fault;
+  if (mask & (1u << 17)) buf[i++] = 7;
+  if (mask & (1u << 18)) buf[i++] = s.numVescs;
+  if (mask & (1u << 19)) buffer_append_float32(buf, 300.0f, 1e3, &i);
+  if (mask & (1u << 20)) buffer_append_uint32(buf, s.odometer, &i);
+  if (mask & (1u << 21)) buffer_append_uint32(buf, 99999, &i);
+  return Bytes(buf, buf + i);
+}
+
+// GET_VALUES as an older firmware sends it: fields 0 to 17.
+Bytes valuesPayload(float tempFet, float tempMotor, float currentMotor, float currentIn, uint8_t fault, size_t fields = 18)
+{
+  uint8_t buf[128];
+  int32_t i = 0;
+  buf[i++] = static_cast<uint8_t>(Command::GET_VALUES);
+  const size_t sizes[] = { 2, 2, 4, 4, 4, 4, 2, 4, 2, 4, 4, 4, 4, 4, 4, 1, 4, 1 };
+  for (size_t f = 0; f < fields && f < 18; f++) {
+    switch (f) {
+    case 0: buffer_append_float16(buf, tempFet, 1e1, &i); break;
+    case 1: buffer_append_float16(buf, tempMotor, 1e1, &i); break;
+    case 2: buffer_append_float32(buf, currentMotor, 1e2, &i); break;
+    case 3: buffer_append_float32(buf, currentIn, 1e2, &i); break;
+    case 15: buf[i++] = fault; break;
+    default:
+      for (size_t b = 0; b < sizes[f]; b++)
+        buf[i++] = 0;
+    }
+  }
+  return Bytes(buf, buf + i);
+}
+
+struct Rig {
+  TestStream stream;
+  Client client;
+  Rig()
+  {
+    g_now = 1000;
+    client.begin(&stream, fakeClock);
+  }
+  void feed(const Bytes& bytes) { stream.test.addReadBufferData(bytes); }
+  Bytes written()
+  {
+    Bytes w = stream.test.getWriteBufferData();
+    stream.test.clearWriteBuffer();
+    return w;
+  }
+};
+
+std::vector<Bytes> decodeAll(const Bytes& wire, Decoder& d)
+{
+  std::vector<Bytes> got;
+  d.setSink([&](const uint8_t* p, size_t n) { got.emplace_back(p, p + n); });
+  d.push(wire.data(), wire.size());
+  return got;
+}
+
+}
+
+void setUp() { g_now = 1000; }
+void tearDown() { }
+
+// ---------- Reader and Writer ----------
+
+void test_reader_latches_failure_past_end()
+{
+  const uint8_t data[] = { 0x01, 0x02, 0x03 };
+  Reader r(data, sizeof(data));
+  TEST_ASSERT_EQUAL_HEX16(0x0102, r.u16());
+  TEST_ASSERT_TRUE(r.ok());
+  TEST_ASSERT_EQUAL_UINT32(0, r.u32()); // only 1 byte left
+  TEST_ASSERT_FALSE(r.ok());
+  TEST_ASSERT_EQUAL_UINT8(0, r.u8()); // stays failed
+  TEST_ASSERT_EQUAL(0, r.remaining());
+}
+
+void test_reader_cstring_needs_terminator()
+{
+  const uint8_t good[] = { 'H', 'W', 0, 9 };
+  char out[8];
+  Reader r(good, sizeof(good));
+  TEST_ASSERT_TRUE(r.cstring(out, sizeof(out)));
+  TEST_ASSERT_EQUAL_STRING("HW", out);
+  TEST_ASSERT_EQUAL_UINT8(9, r.u8());
+
+  const uint8_t bad[] = { 'H', 'W' };
+  Reader r2(bad, sizeof(bad));
+  TEST_ASSERT_FALSE(r2.cstring(out, sizeof(out)));
+  TEST_ASSERT_FALSE(r2.ok());
+
+  const uint8_t longer[] = { 'A', 'B', 'C', 'D', 'E', 0 };
+  char small[3];
+  Reader r3(longer, sizeof(longer));
+  TEST_ASSERT_TRUE(r3.cstring(small, sizeof(small)));
+  TEST_ASSERT_EQUAL_STRING("AB", small);
+  TEST_ASSERT_TRUE(r3.atEnd());
+}
+
+void test_writer_refuses_overflow_and_saturates()
+{
+  uint8_t buf[5];
+  Writer w(buf, sizeof(buf));
+  w.f32(1e12f, 1000.0f); // saturates to INT32_MAX
+  TEST_ASSERT_TRUE(w.ok());
+  TEST_ASSERT_EQUAL_HEX8(0x7F, buf[0]);
+  TEST_ASSERT_EQUAL_HEX8(0xFF, buf[3]);
+  w.u16(1);
+  TEST_ASSERT_FALSE(w.ok());
+  TEST_ASSERT_EQUAL(4, w.size());
+}
+
+// ---------- Framing ----------
+
+void test_encode_frame_matches_firmware_layout()
+{
+  const Bytes payload { 4 };
+  const Bytes f = frame(payload);
+  TEST_ASSERT_EQUAL(6, f.size());
+  TEST_ASSERT_EQUAL_UINT8(2, f[0]);
+  TEST_ASSERT_EQUAL_UINT8(1, f[1]);
+  TEST_ASSERT_EQUAL_UINT8(4, f[2]);
+  const uint16_t crc = crc16(payload.data(), 1);
+  TEST_ASSERT_EQUAL_UINT8(crc >> 8, f[3]);
+  TEST_ASSERT_EQUAL_UINT8(crc & 0xFF, f[4]);
+  TEST_ASSERT_EQUAL_UINT8(3, f[5]);
+}
+
+void test_encode_frame_uses_16_bit_length_above_255()
+{
+  Bytes payload(300, 0x55);
+  const Bytes f = frame(payload);
+  TEST_ASSERT_EQUAL(300 + 6, f.size());
+  TEST_ASSERT_EQUAL_UINT8(3, f[0]);
+  TEST_ASSERT_EQUAL_UINT8(300 >> 8, f[1]);
+  TEST_ASSERT_EQUAL_UINT8(300 & 0xFF, f[2]);
+
+  Decoder d;
+  auto got = decodeAll(f, d);
+  TEST_ASSERT_EQUAL(1, got.size());
+  TEST_ASSERT_EQUAL(300, got[0].size());
+}
+
+void test_encode_frame_refuses_empty_oversized_and_small_output()
+{
+  uint8_t out[16];
+  const uint8_t one = 1;
+  TEST_ASSERT_EQUAL(0, encodeFrame(&one, 0, out, sizeof(out)));
+  Bytes big(MAX_PAYLOAD + 1, 0);
+  Bytes outBig(MAX_FRAME + 8);
+  TEST_ASSERT_EQUAL(0, encodeFrame(big.data(), big.size(), outBig.data(), outBig.size()));
+  const uint8_t p[] = { 1, 2, 3, 4, 5 };
+  TEST_ASSERT_EQUAL(0, encodeFrame(p, sizeof(p), out, 6));
+}
+
+void test_decoder_reads_back_to_back_frames_split_anywhere()
+{
+  Bytes wire;
+  for (uint8_t i = 1; i <= 5; i++) {
+    Bytes f = frame(Bytes { i, static_cast<uint8_t>(i * 2), static_cast<uint8_t>(i * 3) });
+    wire.insert(wire.end(), f.begin(), f.end());
+  }
+  Decoder d;
+  std::vector<Bytes> got;
+  d.setSink([&](const uint8_t* p, size_t n) { got.emplace_back(p, p + n); });
+  for (uint8_t b : wire)
+    d.push(b); // byte by byte
+  TEST_ASSERT_EQUAL(5, got.size());
+  TEST_ASSERT_EQUAL_UINT8(5, got[4][0]);
+  TEST_ASSERT_EQUAL_UINT8(15, got[4][2]);
+  TEST_ASSERT_EQUAL(0, d.buffered());
+}
+
+void test_decoder_skips_noise_between_frames()
+{
+  Bytes wire { 0xFF, 0x00, 0x99 };
+  Bytes f = frame(Bytes { 0, 5, 2 });
+  wire.insert(wire.end(), f.begin(), f.end());
+  wire.push_back(0x42);
+  wire.insert(wire.end(), f.begin(), f.end());
+  Decoder d;
+  auto got = decodeAll(wire, d);
+  TEST_ASSERT_EQUAL(2, got.size());
+  TEST_ASSERT_EQUAL(4, d.counters().droppedBytes);
+}
+
+void test_decoder_rejects_bad_crc_and_bad_end()
+{
+  Bytes f = frame(Bytes { 4, 1, 2, 3 });
+  Bytes badCrc = f;
+  badCrc[f.size() - 2] ^= 0x01;
+  Bytes badEnd = f;
+  badEnd.back() = 0x00;
+
+  Decoder d;
+  auto got = decodeAll(badCrc, d);
+  TEST_ASSERT_EQUAL(0, got.size());
+  TEST_ASSERT_EQUAL(1, d.counters().crcErrors);
+
+  Decoder d2;
+  got = decodeAll(badEnd, d2);
+  TEST_ASSERT_EQUAL(0, got.size());
+  TEST_ASSERT_TRUE(d2.counters().framingErrors >= 1);
+}
+
+void test_decoder_rejects_overlong_length_forms()
+{
+  // 16-bit length form for a 5-byte payload: invalid per the firmware.
+  Bytes wire { 3, 0, 5, 1, 2, 3, 4, 5, 0, 0, 3 };
+  Decoder d;
+  auto got = decodeAll(wire, d);
+  TEST_ASSERT_EQUAL(0, got.size());
+  TEST_ASSERT_TRUE(d.counters().framingErrors >= 1);
+  // Zero length.
+  Decoder d2;
+  got = decodeAll(Bytes { 2, 0, 0, 0, 3 }, d2);
+  TEST_ASSERT_EQUAL(0, got.size());
+}
+
+void test_decoder_skips_frames_longer_than_the_cap()
+{
+  // A 600-byte payload: valid on the wire, larger than MAX_PAYLOAD.
+  Bytes payload(600, 0x11);
+  Bytes wire { 3, static_cast<uint8_t>(600 >> 8), static_cast<uint8_t>(600 & 0xFF) };
+  wire.insert(wire.end(), payload.begin(), payload.end());
+  const uint16_t crc = crc16(payload.data(), payload.size());
+  wire.push_back(crc >> 8);
+  wire.push_back(crc & 0xFF);
+  wire.push_back(3);
+  Bytes after = frame(Bytes { 0, 6, 5 });
+  wire.insert(wire.end(), after.begin(), after.end());
+
+  Decoder d;
+  auto got = decodeAll(wire, d);
+  TEST_ASSERT_EQUAL(1, got.size());
+  TEST_ASSERT_EQUAL_UINT8(6, got[0][1]);
+}
+
+void test_decoder_finds_frame_starting_inside_broken_one()
+{
+  // A broken header (start byte, length 10) whose bytes contain a complete real frame.
+  Bytes real = frame(Bytes { 0, 5, 3 });
+  Bytes wire { 2, 10 };
+  wire.insert(wire.end(), real.begin(), real.end());
+  // Pad so the broken frame's length is reached and fails its end byte.
+  while (wire.size() < 2 + 10 + 3)
+    wire.push_back(0x77);
+  Decoder d;
+  auto got = decodeAll(wire, d);
+  TEST_ASSERT_EQUAL(1, got.size());
+  TEST_ASSERT_EQUAL_UINT8(5, got[0][1]);
+}
+
+void test_decoder_resync_releases_frame_behind_false_start()
+{
+  // A noise byte 2 then 200 promises a 200-byte frame; the real frame behind it waits until resync.
+  Bytes real = frame(Bytes { 0, 5, 3 });
+  Bytes wire { 2, 200 };
+  wire.insert(wire.end(), real.begin(), real.end());
+  Decoder d;
+  auto got = decodeAll(wire, d);
+  TEST_ASSERT_EQUAL(0, got.size());
+  d.resync(); // drops the 2
+  d.resync(); // drops the 200
+  TEST_ASSERT_EQUAL(1, got.size());
+}
+
+// ---------- Parsers ----------
+
+void test_parse_firmware_full_and_short()
+{
+  Bytes p = fwPayload(6, 5, "75_300");
+  FirmwareInfo fw;
+  TEST_ASSERT_TRUE(parseFirmwareInfo(Packet { p.data(), p.size() }, fw));
+  TEST_ASSERT_EQUAL_UINT8(6, fw.major);
+  TEST_ASSERT_EQUAL_UINT8(5, fw.minor);
+  TEST_ASSERT_EQUAL_STRING("75_300", fw.hardwareName);
+  TEST_ASSERT_TRUE(fw.hasUuid);
+  TEST_ASSERT_EQUAL_HEX8(0xAB, fw.uuid[11]);
+
+  Bytes old { 0, 3, 1 };
+  TEST_ASSERT_TRUE(parseFirmwareInfo(Packet { old.data(), old.size() }, fw));
+  TEST_ASSERT_EQUAL_UINT8(3, fw.major);
+  TEST_ASSERT_FALSE(fw.hasUuid);
+
+  Bytes cut { 0, 3 };
+  TEST_ASSERT_FALSE(parseFirmwareInfo(Packet { cut.data(), cut.size() }, fw));
+  Bytes wrong { 4, 3, 1 };
+  TEST_ASSERT_FALSE(parseFirmwareInfo(Packet { wrong.data(), wrong.size() }, fw));
+}
+
+void test_parse_setup_selective_with_telemetry_mask()
+{
+  SetupSample s;
+  Bytes p = setupPayload(s, TELEMETRY_SETUP_MASK, true);
+  SetupValues v;
+  TEST_ASSERT_TRUE(parseSetupValues(Packet { p.data(), p.size() }, v));
+  TEST_ASSERT_EQUAL_HEX32(TELEMETRY_SETUP_MASK, v.mask);
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 41.5f, v.tempFet);
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 63.2f, v.tempMotor);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 55.25f, v.currentMotor);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, -12.5f, v.currentIn);
+  TEST_ASSERT_FLOAT_WITHIN(0.002f, 0.42f, v.duty);
+  TEST_ASSERT_FLOAT_WITHIN(1.0f, 31000.0f, v.erpm);
+  TEST_ASSERT_FLOAT_WITHIN(0.002f, 13.889f, v.speed);
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 71.3f, v.voltageIn);
+  TEST_ASSERT_FLOAT_WITHIN(0.002f, 0.734f, v.batteryLevel);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 12.5f, v.wh);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 4321.0f, v.distanceAbs);
+  TEST_ASSERT_EQUAL_UINT8(2, v.numVescs);
+  TEST_ASSERT_EQUAL_UINT32(123456, v.odometer);
+  TEST_ASSERT_FALSE(v.has(setup_bit::AH));
+}
+
+void test_parse_setup_full_reply()
+{
+  SetupSample s;
+  s.fault = static_cast<uint8_t>(FaultCode::OVER_TEMP_MOTOR);
+  Bytes p = setupPayload(s, 0x3FFFFF, false);
+  SetupValues v;
+  TEST_ASSERT_TRUE(parseSetupValues(Packet { p.data(), p.size() }, v));
+  TEST_ASSERT_EQUAL_HEX32(0x3FFFFF, v.mask);
+  TEST_ASSERT_EQUAL(FaultCode::OVER_TEMP_MOTOR, v.fault);
+  TEST_ASSERT_EQUAL_UINT8(7, v.controllerId);
+  TEST_ASSERT_EQUAL_UINT32(99999, v.uptimeMs);
+}
+
+void test_parse_setup_ignores_unknown_mask_bits()
+{
+  SetupSample s;
+  // A mask with bit 30 set: the firmware sends nothing for it.
+  uint32_t mask = setup_bit::SPEED | (1u << 30);
+  Bytes p = setupPayload(s, mask, true);
+  SetupValues v;
+  TEST_ASSERT_TRUE(parseSetupValues(Packet { p.data(), p.size() }, v));
+  TEST_ASSERT_EQUAL_HEX32(setup_bit::SPEED, v.mask);
+}
+
+void test_parse_setup_refuses_short_selective_reply()
+{
+  SetupSample s;
+  Bytes p = setupPayload(s, TELEMETRY_SETUP_MASK, true);
+  SetupValues v;
+  for (size_t cut = 1; cut < p.size(); cut++) {
+    Packet packet { p.data(), p.size() - cut };
+    TEST_ASSERT_FALSE_MESSAGE(parseSetupValues(packet, v), "short reply accepted");
+  }
+}
+
+void test_parse_values_full_old_firmware()
+{
+  Bytes p = valuesPayload(45.5f, 38.2f, 12.34f, 10.5f, 0);
+  Values v;
+  TEST_ASSERT_TRUE(parseValues(Packet { p.data(), p.size() }, v));
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 45.5f, v.tempFet);
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 38.2f, v.tempMotor);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 12.34f, v.currentMotor);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 10.5f, v.currentIn);
+  TEST_ASSERT_TRUE(v.has(values_bit::CONTROLLER_ID));
+  TEST_ASSERT_FALSE(v.has(values_bit::TEMP_MOSFETS));
+}
+
+void test_parse_values_refuses_reply_without_fault_field()
+{
+  Bytes p = valuesPayload(45.5f, 38.2f, 12.34f, 10.5f, 0, 10);
+  Values v;
+  TEST_ASSERT_FALSE(parseValues(Packet { p.data(), p.size() }, v));
+}
+
+void test_parse_print_and_ping()
+{
+  Bytes print { 21, 'h', 'i', 0 };
+  char text[8];
+  TEST_ASSERT_TRUE(parsePrint(Packet { print.data(), print.size() }, text, sizeof(text)));
+  TEST_ASSERT_EQUAL_STRING("hi", text);
+
+  Bytes ping { 62, 1, 2, 9 };
+  uint8_t ids[2];
+  size_t n = 0;
+  TEST_ASSERT_TRUE(parsePingCan(Packet { ping.data(), ping.size() }, ids, 2, n));
+  TEST_ASSERT_EQUAL(2, n);
+  TEST_ASSERT_EQUAL_UINT8(2, ids[1]);
+}
+
+void test_encoders_match_firmware_scaling()
+{
+  uint8_t b[4];
+  TEST_ASSERT_EQUAL(4, encodeDuty(0.5f, b, sizeof(b)));
+  int32_t i = 0;
+  TEST_ASSERT_EQUAL_INT32(50000, buffer_get_int32(b, &i));
+  TEST_ASSERT_EQUAL(4, encodeCurrent(-10.0f, b, sizeof(b)));
+  i = 0;
+  TEST_ASSERT_EQUAL_INT32(-10000, buffer_get_int32(b, &i));
+  TEST_ASSERT_EQUAL(0, encodeCurrent(1.0f, b, 3));
+}
+
+// ---------- Client ----------
+
+void test_client_frames_request_with_can_forwarding()
+{
+  Rig rig;
+  rig.client.setCanId(123);
+  TEST_ASSERT_EQUAL(Status::OK, rig.client.request(Command::FW_VERSION, nullptr));
+  Bytes w = rig.written();
+  TEST_ASSERT_EQUAL(8, w.size());
+  TEST_ASSERT_EQUAL_UINT8(3, w[1]);
+  TEST_ASSERT_EQUAL_UINT8(34, w[2]);
+  TEST_ASSERT_EQUAL_UINT8(123, w[3]);
+  TEST_ASSERT_EQUAL_UINT8(0, w[4]);
+}
+
+void test_client_matches_out_of_order_replies()
+{
+  Rig rig;
+  int fwCalls = 0, valuesCalls = 0;
+  uint8_t fwMajor = 0;
+  float speed = 0;
+
+  uint8_t body[4];
+  size_t n = encodeSelectiveMask(TELEMETRY_SETUP_MASK, body, sizeof(body));
+  TEST_ASSERT_EQUAL(Status::OK, rig.client.request(Command::GET_VALUES_SETUP_SELECTIVE, body, n, [&](Status s, const Packet& p) {
+    TEST_ASSERT_EQUAL(Status::OK, s);
+    SetupValues v;
+    TEST_ASSERT_TRUE(parseSetupValues(p, v));
+    speed = v.speed;
+    valuesCalls++;
+  }));
+  TEST_ASSERT_EQUAL(Status::OK, rig.client.request(Command::FW_VERSION, [&](Status s, const Packet& p) {
+    TEST_ASSERT_EQUAL(Status::OK, s);
+    FirmwareInfo fw;
+    TEST_ASSERT_TRUE(parseFirmwareInfo(p, fw));
+    fwMajor = fw.major;
+    fwCalls++;
+  }));
+  TEST_ASSERT_EQUAL(2, rig.client.pendingCount());
+
+  // Reply to the second request first.
+  rig.feed(frame(fwPayload(6, 2)));
+  rig.feed(frame(setupPayload(SetupSample {}, TELEMETRY_SETUP_MASK, true)));
+  rig.client.poll();
+
+  TEST_ASSERT_EQUAL(1, fwCalls);
+  TEST_ASSERT_EQUAL(1, valuesCalls);
+  TEST_ASSERT_EQUAL_UINT8(6, fwMajor);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 13.889f, speed);
+  TEST_ASSERT_EQUAL(0, rig.client.pendingCount());
+  TEST_ASSERT_EQUAL_UINT32(2, rig.client.stats().repliesMatched);
+}
+
+void test_client_refuses_second_request_for_same_command()
+{
+  Rig rig;
+  Status refusedWith = Status::OK;
+  TEST_ASSERT_EQUAL(Status::OK, rig.client.request(Command::FW_VERSION, nullptr));
+  rig.written();
+  TEST_ASSERT_EQUAL(Status::BUSY, rig.client.request(Command::FW_VERSION, [&](Status s, const Packet&) { refusedWith = s; }));
+  TEST_ASSERT_EQUAL(Status::BUSY, refusedWith);
+  TEST_ASSERT_TRUE(rig.written().empty()); // nothing sent
+  TEST_ASSERT_EQUAL_UINT32(1, rig.client.stats().refused);
+}
+
+void test_client_refuses_when_table_full()
+{
+  Rig rig;
+  const Command commands[] = { Command::FW_VERSION, Command::GET_VALUES, Command::GET_VALUES_SETUP,
+    Command::GET_VALUES_SELECTIVE, Command::GET_VALUES_SETUP_SELECTIVE, Command::PING_CAN,
+    Command::GET_DECODED_PPM, Command::GET_DECODED_ADC };
+  for (Command c : commands)
+    TEST_ASSERT_EQUAL(Status::OK, rig.client.request(c, nullptr));
+  TEST_ASSERT_EQUAL(Status::BUSY, rig.client.request(Command::GET_IMU_DATA, nullptr));
+}
+
+void test_client_times_out_and_late_reply_goes_to_listeners()
+{
+  Rig rig;
+  Status got = Status::OK;
+  int heard = 0;
+  rig.client.listen(Command::FW_VERSION, [&](const Packet&) { heard++; });
+  rig.client.request(Command::FW_VERSION, [&](Status s, const Packet& p) {
+    got = s;
+    TEST_ASSERT_TRUE(p.empty());
+  }, 100);
+
+  g_now += 99;
+  rig.client.poll();
+  TEST_ASSERT_EQUAL(Status::OK, got); // not yet
+  g_now += 1;
+  rig.client.poll();
+  TEST_ASSERT_EQUAL(Status::TIMEOUT, got);
+  TEST_ASSERT_FALSE(rig.client.isPending(Command::FW_VERSION));
+  TEST_ASSERT_EQUAL_UINT32(1, rig.client.stats().timeouts);
+
+  rig.feed(frame(fwPayload(6, 2)));
+  rig.client.poll();
+  TEST_ASSERT_EQUAL(1, heard);
+  TEST_ASSERT_EQUAL_UINT32(0, rig.client.stats().repliesMatched);
+  TEST_ASSERT_EQUAL_UINT32(0, rig.client.stats().unsolicited);
+}
+
+void test_client_timeout_survives_clock_wrap()
+{
+  Rig rig;
+  g_now = 0xFFFFFFF0u;
+  Status got = Status::OK;
+  rig.client.request(Command::FW_VERSION, [&](Status s, const Packet&) { got = s; }, 100);
+  g_now = 0x00000010u; // 32 ms later
+  rig.client.poll();
+  TEST_ASSERT_EQUAL(Status::OK, got);
+  g_now = 0x00000060u; // 112 ms later
+  rig.client.poll();
+  TEST_ASSERT_EQUAL(Status::TIMEOUT, got);
+}
+
+void test_client_counts_unsolicited_and_delivers_print()
+{
+  Rig rig;
+  std::string text;
+  rig.client.listen(Command::PRINT, [&](const Packet& p) {
+    char buf[32];
+    if (parsePrint(p, buf, sizeof(buf)))
+      text = buf;
+  });
+  rig.feed(frame(Bytes { 21, 'H', 'e', 'y' }));
+  rig.feed(frame(Bytes { 36, 1, 2, 3 })); // CUSTOM_APP_DATA, nobody listens
+  rig.client.poll();
+  TEST_ASSERT_EQUAL_STRING("Hey", text.c_str());
+  TEST_ASSERT_EQUAL_UINT32(1, rig.client.stats().unsolicited);
+  TEST_ASSERT_EQUAL_UINT32(2, rig.client.stats().framesReceived);
+}
+
+void test_client_listen_all_hears_everything()
+{
+  Rig rig;
+  std::vector<Command> seen;
+  rig.client.listenAll([&](const Packet& p) { seen.push_back(p.command()); });
+  rig.client.request(Command::FW_VERSION, nullptr);
+  rig.feed(frame(fwPayload(5, 3)));
+  rig.feed(frame(Bytes { 21, 'x' }));
+  rig.client.poll();
+  TEST_ASSERT_EQUAL(2, seen.size());
+  TEST_ASSERT_EQUAL(Command::FW_VERSION, seen[0]);
+  TEST_ASSERT_EQUAL(Command::PRINT, seen[1]);
+}
+
+void test_client_handler_may_send_next_request()
+{
+  Rig rig;
+  int completions = 0;
+  std::function<void(Status, const Packet&)> handler;
+  handler = [&](Status s, const Packet&) {
+    if (s != Status::OK)
+      return;
+    completions++;
+    if (completions < 3)
+      TEST_ASSERT_EQUAL(Status::OK, rig.client.request(Command::FW_VERSION, handler));
+  };
+  rig.client.request(Command::FW_VERSION, handler);
+  for (int i = 0; i < 3; i++)
+    rig.feed(frame(fwPayload(6, 0)));
+  rig.client.poll();
+  TEST_ASSERT_EQUAL(3, completions);
+  TEST_ASSERT_FALSE(rig.client.isPending(Command::FW_VERSION));
+}
+
+void test_client_send_takes_no_slot()
+{
+  Rig rig;
+  uint8_t b[4];
+  size_t n = encodeCurrent(0.0f, b, sizeof(b));
+  TEST_ASSERT_EQUAL(Status::OK, rig.client.send(Command::SET_CURRENT, b, n));
+  TEST_ASSERT_EQUAL(Status::OK, rig.client.send(Command::ALIVE));
+  TEST_ASSERT_EQUAL(0, rig.client.pendingCount());
+  TEST_ASSERT_EQUAL_UINT32(2, rig.client.stats().framesSent);
+}
+
+void test_client_errors_without_stream_or_on_short_write()
+{
+  Client c;
+  Status got = Status::OK;
+  TEST_ASSERT_EQUAL(Status::NOT_STARTED, c.request(Command::FW_VERSION, [&](Status s, const Packet&) { got = s; }));
+  TEST_ASSERT_EQUAL(Status::NOT_STARTED, got);
+  c.poll(); // no crash
+
+  Rig rig;
+  rig.stream.test.setWriteLimit(2);
+  TEST_ASSERT_EQUAL(Status::WRITE_FAILED, rig.client.request(Command::FW_VERSION, nullptr));
+  TEST_ASSERT_EQUAL(0, rig.client.pendingCount());
+
+  Bytes big(MAX_PAYLOAD, 0);
+  rig.stream.test.setWriteLimit(-1);
+  TEST_ASSERT_EQUAL(Status::TOO_LARGE, rig.client.send(Command::TERMINAL_CMD, big.data(), big.size()));
+}
+
+void test_client_cancel_all_and_restart()
+{
+  Rig rig;
+  int cancelled = 0;
+  rig.client.request(Command::FW_VERSION, [&](Status s, const Packet&) { cancelled += s == Status::CANCELLED; });
+  rig.client.request(Command::GET_VALUES, [&](Status s, const Packet&) { cancelled += s == Status::CANCELLED; });
+  rig.client.begin(&rig.stream, fakeClock);
+  TEST_ASSERT_EQUAL(2, cancelled);
+  TEST_ASSERT_EQUAL(0, rig.client.pendingCount());
+}
+
+void test_client_resyncs_after_idle()
+{
+  Rig rig;
+  int heard = 0;
+  rig.client.listen(Command::FW_VERSION, [&](const Packet&) { heard++; });
+  Bytes wire { 2, 200 }; // false start promising 200 bytes
+  Bytes f = frame(fwPayload(6, 1));
+  wire.insert(wire.end(), f.begin(), f.end());
+  rig.feed(wire);
+  rig.client.poll();
+  TEST_ASSERT_EQUAL(0, heard);
+  for (int i = 0; i < 3; i++) {
+    g_now += RESYNC_IDLE_MS;
+    rig.client.poll();
+  }
+  TEST_ASSERT_EQUAL(1, heard);
+}
+
+// ---------- Telemetry ----------
+
+void test_telemetry_polls_and_tracks_link()
+{
+  Rig rig;
+  Telemetry t;
+  t.begin(rig.client);
+  TEST_ASSERT_EQUAL(Link::WAITING, t.link());
+
+  t.tick();
+  Bytes w = rig.written();
+  // FW_VERSION frame (6 bytes) then the selective poll (2 + 5 + 3).
+  TEST_ASSERT_EQUAL(6 + 10, w.size());
+  TEST_ASSERT_EQUAL_UINT8(0, w[2]);
+  TEST_ASSERT_EQUAL_UINT8(51, w[8]);
+
+  rig.feed(frame(fwPayload(6, 5)));
+  rig.feed(frame(setupPayload(SetupSample {}, TELEMETRY_SETUP_MASK, true)));
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_EQUAL(Link::OK, t.link());
+  TEST_ASSERT_TRUE(t.hasFirmware());
+  TEST_ASSERT_TRUE(t.hasValues());
+  TEST_ASSERT_EQUAL_UINT32(1, t.sequence());
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 50.0f, t.derived().speedKmh);
+  TEST_ASSERT_FLOAT_WITHIN(1.0f, 71.3f * -12.5f, t.derived().batteryPowerW);
+  TEST_ASSERT_FLOAT_WITHIN(0.2f, 73.4f, t.derived().batteryPercent);
+
+  g_now += 500;
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_EQUAL(Link::STALE, t.link());
+  g_now += 1500;
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_EQUAL(Link::LOST, t.link());
+  TEST_ASSERT_FALSE(t.hasFirmware()); // asked again after a loss
+  TEST_ASSERT_TRUE(t.hasValues()); // last values kept
+}
+
+void test_telemetry_skips_poll_while_pending()
+{
+  Rig rig;
+  Telemetry t;
+  TelemetryConfig cfg;
+  cfg.pollMs = 50;
+  cfg.requestTimeoutMs = 200;
+  t.begin(rig.client, cfg);
+  t.tick();
+  rig.written();
+  g_now += 60;
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_TRUE(rig.written().empty()); // previous poll still pending: no second one
+  g_now += 150; // the first poll times out at 200 ms
+  rig.client.poll();
+  t.tick();
+  Bytes w = rig.written();
+  TEST_ASSERT_FALSE(w.empty());
+}
+
+void test_telemetry_trip_survives_vesc_reboot()
+{
+  Rig rig;
+  Telemetry t;
+  t.begin(rig.client);
+  SetupSample s;
+  s.wh = 10.0f;
+  s.distanceAbs = 1000.0f;
+  rig.feed(frame(setupPayload(s, TELEMETRY_SETUP_MASK, true)));
+  rig.client.poll();
+  s.wh = 12.0f;
+  s.distanceAbs = 3000.0f;
+  rig.feed(frame(setupPayload(s, TELEMETRY_SETUP_MASK, true)));
+  rig.client.poll();
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 2.0f, t.derived().tripWh);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 2.0f, t.derived().tripKm);
+
+  // VESC rebooted: counters restart near zero.
+  s.wh = 0.5f;
+  s.distanceAbs = 500.0f;
+  rig.feed(frame(setupPayload(s, TELEMETRY_SETUP_MASK, true)));
+  rig.client.poll();
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 2.0f, t.derived().tripWh);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 2.0f, t.derived().tripKm);
+  s.wh = 1.5f;
+  s.distanceAbs = 1500.0f;
+  rig.feed(frame(setupPayload(s, TELEMETRY_SETUP_MASK, true)));
+  rig.client.poll();
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 3.0f, t.derived().tripWh);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 3.0f, t.derived().tripKm);
+}
+
+void test_telemetry_ignores_malformed_values()
+{
+  Rig rig;
+  Telemetry t;
+  t.begin(rig.client);
+  Bytes p = setupPayload(SetupSample {}, TELEMETRY_SETUP_MASK, true);
+  p.resize(p.size() - 3);
+  rig.feed(frame(p));
+  rig.client.poll();
+  TEST_ASSERT_FALSE(t.hasValues());
+  TEST_ASSERT_EQUAL(Link::WAITING, t.link());
+}
+
+int main(int, char**)
+{
+  UNITY_BEGIN();
+  RUN_TEST(test_reader_latches_failure_past_end);
+  RUN_TEST(test_reader_cstring_needs_terminator);
+  RUN_TEST(test_writer_refuses_overflow_and_saturates);
+  RUN_TEST(test_encode_frame_matches_firmware_layout);
+  RUN_TEST(test_encode_frame_uses_16_bit_length_above_255);
+  RUN_TEST(test_encode_frame_refuses_empty_oversized_and_small_output);
+  RUN_TEST(test_decoder_reads_back_to_back_frames_split_anywhere);
+  RUN_TEST(test_decoder_skips_noise_between_frames);
+  RUN_TEST(test_decoder_rejects_bad_crc_and_bad_end);
+  RUN_TEST(test_decoder_rejects_overlong_length_forms);
+  RUN_TEST(test_decoder_skips_frames_longer_than_the_cap);
+  RUN_TEST(test_decoder_finds_frame_starting_inside_broken_one);
+  RUN_TEST(test_decoder_resync_releases_frame_behind_false_start);
+  RUN_TEST(test_parse_firmware_full_and_short);
+  RUN_TEST(test_parse_setup_selective_with_telemetry_mask);
+  RUN_TEST(test_parse_setup_full_reply);
+  RUN_TEST(test_parse_setup_ignores_unknown_mask_bits);
+  RUN_TEST(test_parse_setup_refuses_short_selective_reply);
+  RUN_TEST(test_parse_values_full_old_firmware);
+  RUN_TEST(test_parse_values_refuses_reply_without_fault_field);
+  RUN_TEST(test_parse_print_and_ping);
+  RUN_TEST(test_encoders_match_firmware_scaling);
+  RUN_TEST(test_client_frames_request_with_can_forwarding);
+  RUN_TEST(test_client_matches_out_of_order_replies);
+  RUN_TEST(test_client_refuses_second_request_for_same_command);
+  RUN_TEST(test_client_refuses_when_table_full);
+  RUN_TEST(test_client_times_out_and_late_reply_goes_to_listeners);
+  RUN_TEST(test_client_timeout_survives_clock_wrap);
+  RUN_TEST(test_client_counts_unsolicited_and_delivers_print);
+  RUN_TEST(test_client_listen_all_hears_everything);
+  RUN_TEST(test_client_handler_may_send_next_request);
+  RUN_TEST(test_client_send_takes_no_slot);
+  RUN_TEST(test_client_errors_without_stream_or_on_short_write);
+  RUN_TEST(test_client_cancel_all_and_restart);
+  RUN_TEST(test_client_resyncs_after_idle);
+  RUN_TEST(test_telemetry_polls_and_tracks_link);
+  RUN_TEST(test_telemetry_skips_poll_while_pending);
+  RUN_TEST(test_telemetry_trip_survives_vesc_reboot);
+  RUN_TEST(test_telemetry_ignores_malformed_values);
+  return UNITY_END();
+}
