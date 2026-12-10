@@ -106,6 +106,11 @@ enum class FaultCode : uint8_t {
   PHASE_FILTER,
   ENCODER_FAULT,
   LV_OUTPUT_FAULT,
+  ENCODER_SLIP,
+  OVERSPEED,
+  UNDERSPEED,
+  ABS_OVERSPEED,
+  THROTTLE_RANGE,
 };
 
 // Short upper-case name for a fault, for the fault banner. Never null.

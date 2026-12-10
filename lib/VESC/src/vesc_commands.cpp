@@ -37,6 +37,11 @@ const char* faultName(FaultCode code) noexcept
   case FaultCode::PHASE_FILTER: return "PHASE FILTER";
   case FaultCode::ENCODER_FAULT: return "ENCODER";
   case FaultCode::LV_OUTPUT_FAULT: return "LV OUTPUT";
+  case FaultCode::ENCODER_SLIP: return "ENCODER SLIP";
+  case FaultCode::OVERSPEED: return "OVERSPEED";
+  case FaultCode::UNDERSPEED: return "UNDERSPEED";
+  case FaultCode::ABS_OVERSPEED: return "ABS OVERSPEED";
+  case FaultCode::THROTTLE_RANGE: return "THROTTLE RANGE";
   }
   return "UNKNOWN";
 }
