@@ -114,9 +114,9 @@ void test_temperature_states_and_percent()
   Scales s; // motor warn 80, max 100
   auto in = riding();
 
-  in.tempMotorC = 79.9f;
+  in.tempMotorC = 80; // full power up to the ramp start
   TEST_ASSERT_EQUAL(0, compute(in, s).tempMotorState);
-  in.tempMotorC = 80;
+  in.tempMotorC = 80.5f;
   TEST_ASSERT_EQUAL(1, compute(in, s).tempMotorState);
   in.tempMotorC = 100;
   TEST_ASSERT_EQUAL(2, compute(in, s).tempMotorState);
@@ -395,6 +395,68 @@ void test_vesc_counters()
   TEST_ASSERT_EQUAL_FLOAT(0, v.vescWhKm);
 }
 
+void test_thermal_power_follows_the_ramp()
+{
+  Scales s; // motor 80 to 100, fet 70 to 85
+  auto in = riding();
+  in.tempFetC = 40;
+
+  in.tempMotorC = 60;
+  auto v = compute(in, s);
+  TEST_ASSERT_EQUAL(100, v.tempMotorPowerPercent);
+  TEST_ASSERT_EQUAL(0, v.thermalState);
+  TEST_ASSERT_EQUAL(100, v.thermalPowerPercent);
+  TEST_ASSERT_EQUAL(0, v.thermalSource);
+
+  in.tempMotorC = 90; // halfway down the ramp
+  v = compute(in, s);
+  TEST_ASSERT_EQUAL(50, v.tempMotorPowerPercent);
+  TEST_ASSERT_EQUAL(1, v.thermalState);
+  TEST_ASSERT_EQUAL(50, v.thermalPowerPercent);
+  TEST_ASSERT_EQUAL(1, v.thermalSource);
+
+  in.tempMotorC = 99.9f; // a sliver of power is still derating, not cut off
+  v = compute(in, s);
+  TEST_ASSERT_EQUAL(1, v.tempMotorPowerPercent);
+  TEST_ASSERT_EQUAL(1, v.thermalState);
+
+  in.tempMotorC = 100;
+  v = compute(in, s);
+  TEST_ASSERT_EQUAL(0, v.thermalPowerPercent);
+  TEST_ASSERT_EQUAL(2, v.thermalState);
+}
+
+void test_thermal_takes_the_lower_of_motor_and_fet()
+{
+  Scales s;
+  auto in = riding();
+  in.tempMotorC = 85; // 75 %
+  in.tempFetC = 79; // 40 %
+  const auto v = compute(in, s);
+  TEST_ASSERT_EQUAL(75, v.tempMotorPowerPercent);
+  TEST_ASSERT_EQUAL(40, v.tempFetPowerPercent);
+  TEST_ASSERT_EQUAL(40, v.thermalPowerPercent);
+  TEST_ASSERT_EQUAL(2, v.thermalSource);
+  TEST_ASSERT_EQUAL(1, v.tempFetState);
+}
+
+void test_thermal_flags_vesc_limits_and_survives_a_flat_ramp()
+{
+  Scales s;
+  s.limitsFromVesc = true;
+  s.motorWarnC = 90;
+  s.motorMaxC = 90; // start equals end: a step, no division by zero
+  auto in = riding();
+  in.tempMotorC = 89;
+  auto v = compute(in, s);
+  TEST_ASSERT_EQUAL(1, v.tempLimitsVesc);
+  TEST_ASSERT_EQUAL(100, v.tempMotorPowerPercent);
+  in.tempMotorC = 90;
+  v = compute(in, s);
+  TEST_ASSERT_EQUAL(0, v.tempMotorPowerPercent);
+  TEST_ASSERT_EQUAL(2, v.tempMotorState);
+}
+
 int main()
 {
   UNITY_BEGIN();
@@ -406,6 +468,9 @@ int main()
   RUN_TEST(test_regen_fills_the_regen_arc_and_empties_the_power_arc);
   RUN_TEST(test_zero_scale_does_not_divide_by_zero);
   RUN_TEST(test_temperature_states_and_percent);
+  RUN_TEST(test_thermal_power_follows_the_ramp);
+  RUN_TEST(test_thermal_takes_the_lower_of_motor_and_fet);
+  RUN_TEST(test_thermal_flags_vesc_limits_and_survives_a_flat_ramp);
   RUN_TEST(test_duty_uses_magnitude_and_bands);
   RUN_TEST(test_battery_bands_and_voltage);
   RUN_TEST(test_energy_per_km_is_net_and_hidden_for_short_trips);

@@ -1,5 +1,7 @@
 #include "vesc_commands.h"
 
+#include <cmath>
+
 #include "vesc_codec.h"
 
 namespace vesc {
@@ -107,6 +109,81 @@ bool parseFirmwareInfo(const Packet& packet, FirmwareInfo& out) noexcept
     }
   }
   out = info;
+  return true;
+}
+
+ThermalRamp driveRamp(float startC, float endC, float accelDecrease) noexcept
+{
+  const float dec = accelDecrease < 0.0f ? 0.0f : (accelDecrease > 1.0f ? 1.0f : accelDecrease);
+  constexpr float AMBIENT_C = 25.0f;
+  return ThermalRamp { startC + dec * (AMBIENT_C - startC), endC + dec * (AMBIENT_C - endC) };
+}
+
+namespace {
+
+  // The temperature limits sit after the same 63 bytes in every layout since 5.03. From 6.05 they are
+  // whole degrees in one byte each; before, float16 with scale 10. Checked against the release branches
+  // of vedderb/bldc: confgenerator_serialize_mcconf.
+  enum class MconfLayout : uint8_t { UNKNOWN, BYTE_TEMPS, F16_TEMPS };
+  constexpr size_t MCCONF_TEMPS_OFFSET = 63;
+
+  struct KnownSignature {
+    uint32_t signature;
+    MconfLayout layout;
+  };
+  constexpr KnownSignature KNOWN_SIGNATURES[] = {
+    { 2525666056u, MconfLayout::F16_TEMPS }, // 5.03
+    { 776184161u, MconfLayout::F16_TEMPS }, // 6.00, 6.02
+    { 1065524471u, MconfLayout::BYTE_TEMPS }, // 6.05
+    { 788332866u, MconfLayout::BYTE_TEMPS }, // 6.06
+    { 1470992211u, MconfLayout::BYTE_TEMPS }, // 7.00
+    { 471314414u, MconfLayout::BYTE_TEMPS }, // master, December 2026
+  };
+
+  MconfLayout layoutFor(uint32_t signature, const FirmwareInfo* fw) noexcept
+  {
+    for (const auto& k : KNOWN_SIGNATURES)
+      if (k.signature == signature)
+        return k.layout;
+    if (fw == nullptr || fw->major == 0)
+      return MconfLayout::UNKNOWN;
+    const bool byteTemps = fw->major > 6 || (fw->major == 6 && fw->minor >= 5);
+    return byteTemps ? MconfLayout::BYTE_TEMPS : MconfLayout::F16_TEMPS;
+  }
+
+  bool plausibleRamp(float start, float end) noexcept
+  {
+    return std::isfinite(start) && std::isfinite(end) && start > 0.0f && start < end && end <= 200.0f;
+  }
+
+}
+
+bool parseThermalLimits(const Packet& packet, const FirmwareInfo* fw, ThermalLimits& out) noexcept
+{
+  if (packet.empty() || packet.command() != Command::GET_MCCONF)
+    return false;
+  Reader r(packet.body(), packet.bodySize());
+  ThermalLimits t {};
+  t.signature = r.u32();
+  const MconfLayout layout = layoutFor(t.signature, fw);
+  if (layout == MconfLayout::UNKNOWN || !r.skip(MCCONF_TEMPS_OFFSET - 4))
+    return false;
+  if (layout == MconfLayout::BYTE_TEMPS) {
+    t.fetStartC = r.u8();
+    t.fetEndC = r.u8();
+    t.motorStartC = r.u8();
+    t.motorEndC = r.u8();
+  } else {
+    t.fetStartC = r.f16(10.0f);
+    t.fetEndC = r.f16(10.0f);
+    t.motorStartC = r.f16(10.0f);
+    t.motorEndC = r.f16(10.0f);
+  }
+  t.accelDecrease = r.f16(10000.0f);
+  if (!r.ok() || !plausibleRamp(t.fetStartC, t.fetEndC) || !plausibleRamp(t.motorStartC, t.motorEndC)
+      || !(t.accelDecrease >= 0.0f && t.accelDecrease <= 1.0f))
+    return false;
+  out = t;
   return true;
 }
 

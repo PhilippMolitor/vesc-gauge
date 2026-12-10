@@ -62,6 +62,23 @@ static dash::Input input_from(const vesc::Telemetry& t, float smoothed_kmh)
   return in;
 }
 
+// The VESC's own ramps replace the settings' fallback once it reported them (docs/vesc.md, Thermal limits).
+static dash::Scales effective_scales(const vesc::Telemetry& t)
+{
+  dash::Scales s = s_scales;
+  if (t.hasLimits()) {
+    const auto& l = t.limits();
+    const auto motor = vesc::driveRamp(l.motorStartC, l.motorEndC, l.accelDecrease);
+    const auto fet = vesc::driveRamp(l.fetStartC, l.fetEndC, l.accelDecrease);
+    s.motorWarnC = motor.startC;
+    s.motorMaxC = motor.endC;
+    s.fetWarnC = fet.startC;
+    s.fetMaxC = fet.endC;
+    s.limitsFromVesc = true;
+  }
+  return s;
+}
+
 void ui_bindings_publish(const vesc::Telemetry& t)
 {
   // Smooth speed per VESC reply, not per publish tick, so the filter's time base stays 20 Hz.
@@ -72,7 +89,7 @@ void ui_bindings_publish(const vesc::Telemetry& t)
 
   const dash::Input in = input_from(t, s_speed.filteredValue());
   s_session.update(in, lv_tick_get());
-  const dash::Values v = dash::compute(in, s_scales, s_session.stats());
+  const dash::Values v = dash::compute(in, effective_scales(t), s_session.stats());
   const dash::Values& old = s_shown;
   const bool all = !s_published;
 

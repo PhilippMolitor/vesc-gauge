@@ -43,6 +43,36 @@ Bytes fwPayload(uint8_t major, uint8_t minor, const char* hw = "60_MK6")
   return p;
 }
 
+// GET_MCCONF reply: the signature, filler up to the temperature limits at offset 63, the limits, accel
+// decrease, then filler to a realistic length. byteTemps picks the 6.05+ layout.
+Bytes mcconfPayload(uint32_t signature, bool byteTemps, float fetStart, float fetEnd, float motorStart,
+    float motorEnd, float accelDec, size_t total = 492)
+{
+  Bytes p { static_cast<uint8_t>(Command::GET_MCCONF) };
+  for (int shift = 24; shift >= 0; shift -= 8)
+    p.push_back(static_cast<uint8_t>(signature >> shift));
+  while (p.size() < 1 + 63)
+    p.push_back(0x5A);
+  auto i16 = [&](float v, float scale) {
+    const int16_t x = static_cast<int16_t>(v * scale);
+    p.push_back(static_cast<uint8_t>(static_cast<uint16_t>(x) >> 8));
+    p.push_back(static_cast<uint8_t>(x));
+  };
+  for (float t : { fetStart, fetEnd, motorStart, motorEnd }) {
+    if (byteTemps)
+      p.push_back(static_cast<uint8_t>(t));
+    else
+      i16(t, 10.0f);
+  }
+  i16(accelDec, 10000.0f);
+  while (p.size() < 1 + total)
+    p.push_back(0xA5);
+  return p;
+}
+
+constexpr uint32_t SIG_MASTER = 471314414u;
+constexpr uint32_t SIG_602 = 776184161u;
+
 struct SetupSample {
   float tempFet = 41.5f;
   float tempMotor = 63.2f;
@@ -843,6 +873,211 @@ void test_telemetry_ignores_malformed_values()
   TEST_ASSERT_EQUAL(Link::WAITING, t.link());
 }
 
+// ---------- Thermal limits ----------
+
+void test_thermal_limits_byte_layout()
+{
+  const Bytes p = mcconfPayload(SIG_MASTER, true, 85, 100, 85, 120, 0.15f);
+  ThermalLimits l;
+  TEST_ASSERT_TRUE(parseThermalLimits(Packet { p.data(), p.size() }, nullptr, l));
+  TEST_ASSERT_EQUAL_FLOAT(85, l.fetStartC);
+  TEST_ASSERT_EQUAL_FLOAT(100, l.fetEndC);
+  TEST_ASSERT_EQUAL_FLOAT(85, l.motorStartC);
+  TEST_ASSERT_EQUAL_FLOAT(120, l.motorEndC);
+  TEST_ASSERT_FLOAT_WITHIN(0.0001f, 0.15f, l.accelDecrease);
+  TEST_ASSERT_EQUAL_UINT32(SIG_MASTER, l.signature);
+}
+
+void test_thermal_limits_f16_layout_of_old_firmware()
+{
+  const Bytes p = mcconfPayload(SIG_602, false, 80.5f, 100, 85, 120.5f, 0.0f, 481);
+  ThermalLimits l;
+  TEST_ASSERT_TRUE(parseThermalLimits(Packet { p.data(), p.size() }, nullptr, l));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 80.5f, l.fetStartC);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 120.5f, l.motorEndC);
+}
+
+void test_thermal_limits_unknown_signature_uses_firmware_version()
+{
+  const Bytes p = mcconfPayload(123456789u, true, 85, 100, 90, 110, 0.15f);
+  const Packet packet { p.data(), p.size() };
+  ThermalLimits l;
+  TEST_ASSERT_FALSE(parseThermalLimits(packet, nullptr, l)); // no version: refused, not guessed
+
+  FirmwareInfo fw;
+  fw.major = 7;
+  fw.minor = 1;
+  TEST_ASSERT_TRUE(parseThermalLimits(packet, &fw, l));
+  TEST_ASSERT_EQUAL_FLOAT(90, l.motorStartC);
+
+  fw.major = 6;
+  fw.minor = 2; // would read float16 temperatures: the bytes make no sense that way, so refused
+  TEST_ASSERT_FALSE(parseThermalLimits(packet, &fw, l));
+}
+
+void test_thermal_limits_refuses_implausible_or_short_replies()
+{
+  ThermalLimits l;
+  Bytes p = mcconfPayload(SIG_MASTER, true, 100, 85, 85, 120, 0.15f); // start above end
+  TEST_ASSERT_FALSE(parseThermalLimits(Packet { p.data(), p.size() }, nullptr, l));
+  p = mcconfPayload(SIG_MASTER, true, 0, 100, 85, 120, 0.15f); // zero start
+  TEST_ASSERT_FALSE(parseThermalLimits(Packet { p.data(), p.size() }, nullptr, l));
+  p = mcconfPayload(SIG_MASTER, true, 85, 100, 85, 120, 0.15f);
+  TEST_ASSERT_FALSE(parseThermalLimits(Packet { p.data(), 1 + 66 }, nullptr, l)); // cut before accel decrease
+  p[0] = static_cast<uint8_t>(Command::GET_MCCONF_DEFAULT);
+  TEST_ASSERT_FALSE(parseThermalLimits(Packet { p.data(), p.size() }, nullptr, l));
+  TEST_ASSERT_FALSE(parseThermalLimits(Packet {}, nullptr, l));
+}
+
+void test_drive_ramp_matches_vesc()
+{
+  // mc_interface.c: utils_map(accel_dec, 0, 1, start, 25). 85 to 120 with 0.15 gives 76 to 105.75.
+  const ThermalRamp r = driveRamp(85, 120, 0.15f);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 76.0f, r.startC);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 105.75f, r.endC);
+  const ThermalRamp same = driveRamp(85, 120, 0);
+  TEST_ASSERT_EQUAL_FLOAT(85, same.startC);
+  TEST_ASSERT_EQUAL_FLOAT(120, same.endC);
+}
+
+static size_t countCommand(const Bytes& wire, Command cmd)
+{
+  Decoder d;
+  size_t n = 0;
+  for (const Bytes& p : decodeAll(wire, d))
+    if (!p.empty() && p[0] == static_cast<uint8_t>(cmd))
+      n++;
+  return n;
+}
+
+// Brings telemetry to link OK with firmware 6.06 and returns what it wrote meanwhile.
+static Bytes linkUp(Rig& rig, Telemetry& t)
+{
+  t.tick();
+  rig.feed(frame(fwPayload(6, 6)));
+  rig.feed(frame(setupPayload(SetupSample {}, TELEMETRY_SETUP_MASK, true)));
+  rig.client.poll();
+  t.tick();
+  return rig.written();
+}
+
+void test_telemetry_reads_limits_once_per_link_up()
+{
+  Rig rig;
+  Telemetry t;
+  t.begin(rig.client);
+  Bytes w = linkUp(rig, t);
+  TEST_ASSERT_EQUAL(1, countCommand(w, Command::GET_MCCONF));
+  TEST_ASSERT_FALSE(t.hasLimits());
+
+  rig.feed(frame(mcconfPayload(SIG_MASTER, true, 85, 100, 85, 120, 0.15f)));
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_TRUE(t.hasLimits());
+  TEST_ASSERT_EQUAL_FLOAT(120, t.limits().motorEndC);
+
+  // Riding on: polls only, no second config read.
+  for (int i = 0; i < 100; i++) {
+    g_now += 50;
+    rig.feed(frame(setupPayload(SetupSample {}, TELEMETRY_SETUP_MASK, true)));
+    rig.client.poll();
+    t.tick();
+  }
+  TEST_ASSERT_EQUAL(0, countCommand(rig.written(), Command::GET_MCCONF));
+
+  // Lost, then back: read again, the VESC may have been swapped.
+  g_now += 2500;
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_EQUAL(Link::LOST, t.link());
+  TEST_ASSERT_FALSE(t.hasLimits());
+  rig.written();
+  w = linkUp(rig, t);
+  TEST_ASSERT_EQUAL(1, countCommand(w, Command::GET_MCCONF));
+}
+
+void test_telemetry_retries_limits_after_timeout_and_stops_on_unreadable_layout()
+{
+  Rig rig;
+  Telemetry t;
+  TelemetryConfig cfg;
+  cfg.limitsTimeoutMs = 300;
+  cfg.limitsRetryMs = 5000;
+  t.begin(rig.client, cfg);
+  linkUp(rig, t);
+
+  auto keepAlive = [&](uint32_t ms) {
+    Bytes all;
+    for (uint32_t done = 0; done < ms; done += 50) {
+      g_now += 50;
+      rig.feed(frame(setupPayload(SetupSample {}, TELEMETRY_SETUP_MASK, true)));
+      rig.client.poll();
+      t.tick();
+      const Bytes w = rig.written();
+      all.insert(all.end(), w.begin(), w.end());
+    }
+    return all;
+  };
+
+  // No reply: one retry after 5 s, not before.
+  TEST_ASSERT_EQUAL(0, countCommand(keepAlive(4900), Command::GET_MCCONF));
+  TEST_ASSERT_EQUAL(1, countCommand(keepAlive(200), Command::GET_MCCONF));
+
+  // A reply this firmware's layout cannot be read from: no more asking while the link holds.
+  rig.feed(frame(mcconfPayload(SIG_MASTER, true, 100, 85, 85, 120, 0.15f)));
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_FALSE(t.hasLimits());
+  TEST_ASSERT_EQUAL(0, countCommand(keepAlive(20000), Command::GET_MCCONF));
+}
+
+void test_telemetry_refreshes_limits_and_takes_unasked_config()
+{
+  Rig rig;
+  Telemetry t;
+  t.begin(rig.client); // refresh every 60 s
+  linkUp(rig, t);
+  rig.feed(frame(mcconfPayload(SIG_MASTER, true, 85, 100, 85, 120, 0.15f)));
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_EQUAL_FLOAT(120, t.limits().motorEndC);
+
+  auto ride = [&](uint32_t ms) {
+    Bytes all;
+    for (uint32_t done = 0; done < ms; done += 50) {
+      g_now += 50;
+      rig.feed(frame(setupPayload(SetupSample {}, TELEMETRY_SETUP_MASK, true)));
+      rig.client.poll();
+      t.tick();
+      const Bytes w = rig.written();
+      all.insert(all.end(), w.begin(), w.end());
+    }
+    return all;
+  };
+
+  TEST_ASSERT_EQUAL(0, countCommand(ride(59900), Command::GET_MCCONF));
+  TEST_ASSERT_EQUAL(1, countCommand(ride(200), Command::GET_MCCONF));
+  // New limits set in VESC Tool meanwhile: used once the refresh answers.
+  rig.feed(frame(mcconfPayload(SIG_MASTER, true, 85, 100, 90, 130, 0.15f)));
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_EQUAL_FLOAT(130, t.limits().motorEndC);
+
+  // An unreadable refresh keeps the last good limits.
+  ride(60000);
+  rig.feed(frame(mcconfPayload(SIG_MASTER, true, 100, 85, 85, 120, 0.15f)));
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_TRUE(t.hasLimits());
+  TEST_ASSERT_EQUAL_FLOAT(130, t.limits().motorEndC);
+
+  // Config the VESC sends unasked (after a motor detection) is taken too.
+  rig.feed(frame(mcconfPayload(SIG_MASTER, true, 85, 100, 95, 140, 0.15f)));
+  rig.client.poll();
+  t.tick();
+  TEST_ASSERT_EQUAL_FLOAT(140, t.limits().motorEndC);
+}
+
 int main(int, char**)
 {
   UNITY_BEGIN();
@@ -884,6 +1119,14 @@ int main(int, char**)
   RUN_TEST(test_telemetry_polls_and_tracks_link);
   RUN_TEST(test_telemetry_skips_poll_while_pending);
   RUN_TEST(test_telemetry_polls_slowly_without_a_vesc);
+  RUN_TEST(test_thermal_limits_byte_layout);
+  RUN_TEST(test_thermal_limits_f16_layout_of_old_firmware);
+  RUN_TEST(test_thermal_limits_unknown_signature_uses_firmware_version);
+  RUN_TEST(test_thermal_limits_refuses_implausible_or_short_replies);
+  RUN_TEST(test_drive_ramp_matches_vesc);
+  RUN_TEST(test_telemetry_reads_limits_once_per_link_up);
+  RUN_TEST(test_telemetry_retries_limits_after_timeout_and_stops_on_unreadable_layout);
+  RUN_TEST(test_telemetry_refreshes_limits_and_takes_unasked_config);
   RUN_TEST(test_telemetry_trip_survives_vesc_reboot);
   RUN_TEST(test_telemetry_ignores_malformed_values);
   return UNITY_END();

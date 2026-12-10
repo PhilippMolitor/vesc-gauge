@@ -14,11 +14,17 @@ struct Scales {
   float speedKmh { 80 }; // speed at a full speed ring
   float powerW { 6000 }; // battery power at a full power arc
   float regenW { 2000 }; // battery power at a full regen arc
+  // Temperature ramps: drive power falls linearly from 100 % at warn to 0 % at max. From the VESC's own
+  // limits when it reported them (limitsFromVesc), else the settings' fallback values.
   float motorWarnC { 80 };
   float motorMaxC { 100 };
   float fetWarnC { 70 };
   float fetMaxC { 85 };
+  bool limitsFromVesc { false };
 };
+
+// Thermal state of the motor, the FET, or both (thermal_state subject).
+enum class Thermal : int { NORMAL = 0, DERATING = 1, CUT_OFF = 2 };
 
 // Above this the vehicle counts as moving and settings lock.
 constexpr float MOVING_KMH = 3.0f;
@@ -97,7 +103,8 @@ class Session {
 // Returns the length written.
 size_t formatDuration(int seconds, char* out, size_t size) noexcept;
 
-// One field per subject. States: 0 normal (or low), 1 warm (mid), 2 hot (high); power state -1 is regen.
+// One field per subject. States: 0 normal (or low), 1 mid, 2 high; power state -1 is regen; temperature
+// states are Thermal values.
 struct Values {
   float speedKmh { 0 };
   float speedMs { 0 };
@@ -115,8 +122,14 @@ struct Values {
   int tempFet { 0 };
   int tempMotorPercent { 0 };
   int tempFetPercent { 0 };
-  int tempMotorState { 0 };
+  int tempMotorState { 0 }; // Thermal: 0 normal, 1 derating, 2 cut off
   int tempFetState { 0 };
+  int tempMotorPowerPercent { 100 }; // drive power the motor temperature still allows
+  int tempFetPowerPercent { 100 };
+  int thermalState { 0 }; // the worse of motor and FET
+  int thermalPowerPercent { 100 }; // the lower of motor and FET
+  int thermalSource { 0 }; // what limits power: 0 nothing, 1 motor, 2 FET
+  int tempLimitsVesc { 0 }; // 1 when the ramps are the VESC's own
   float batVoltage { 0 };
   int socPercent { 0 };
   int socState { 0 };

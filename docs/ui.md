@@ -79,8 +79,13 @@ Live values, written by the UI publish task at 30 Hz, only when changed:
 | `esc_power_state` | int | -1 regenerating, 0 low, 1 mid (from 40 %), 2 high (from 75 %) |
 | `esc_duty_percent`, `esc_duty_state` | int | Duty cycle magnitude; 0 normal, 1 high (from 85 %), 2 at the limit (from 95 %) |
 | `temp_motor`, `temp_fet` | int | °C |
-| `temp_motor_percent`, `temp_fet_percent` | int | Temperature as percent of its max, 0 to 100 |
-| `temp_motor_state`, `temp_fet_state` | int | 0 normal, 1 warm (from warn), 2 hot (from max) |
+| `temp_motor_percent`, `temp_fet_percent` | int | Temperature as percent of the temperature where drive power reaches 0, 0 to 100 |
+| `temp_motor_state`, `temp_fet_state` | int | 0 normal, 1 derating (the VESC cuts drive power), 2 cut off (no drive power) |
+| `temp_motor_power_percent`, `temp_fet_power_percent` | int | Drive power that temperature still allows, 0 to 100 |
+| `thermal_state` | int | The worse of motor and FET, same numbering |
+| `thermal_power_percent` | int | Drive power temperature still allows, the lower of motor and FET |
+| `thermal_source` | int | What limits power: 0 nothing, 1 motor, 2 FET |
+| `temp_limits_vesc` | int | 1 when the ramps are the VESC's own (docs/vesc.md, Thermal limits), 0 for the settings' fallback |
 | `bat_voltage` | float | V |
 | `bat_soc_percent`, `bat_soc_state` | int | Battery percent from the VESC; 0 low (below 20), 1 mid (below 50), 2 high |
 | `trip_km`, `trip_wh`, `trip_wh_regen` | float | Since boot |
