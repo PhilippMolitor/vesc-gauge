@@ -9,6 +9,9 @@ Vehicle::Lights::Lights(Vehicle& vehicle)
     , m_stateTaillight(false)
     , m_stateBrakeLight(false)
     , m_stateTurnSignal(Vehicle::Lights::TurnSignal::OFF)
+    , m_turnSignalStartMs(0)
+    , m_turnSignalBlinkInterval(500)
+    , m_turnSignalBlinkState(false)
 {
 }
 
@@ -53,8 +56,32 @@ Vehicle::Lights::TurnSignal Vehicle::Lights::getTurnSignal()
 void Vehicle::Lights::setTurnSignal(Vehicle::Lights::TurnSignal signal)
 {
   m_stateTurnSignal = signal;
-  m_vehicle.m_pcf8575->write(PCF8575_PIN_LIGHT_TURNSIGNAL_LEFT, signal == Vehicle::Lights::TurnSignal::LEFT ? 1 : 0);
-  m_vehicle.m_pcf8575->write(PCF8575_PIN_LIGHT_TURNSIGNAL_RIGHT, signal == Vehicle::Lights::TurnSignal::RIGHT ? 1 : 0);
+  if (signal == TurnSignal::OFF) {
+    m_turnSignalBlinkState = false;
+    m_vehicle.m_pcf8575->write(PCF8575_PIN_LIGHT_TURNSIGNAL_LEFT, 0);
+    m_vehicle.m_pcf8575->write(PCF8575_PIN_LIGHT_TURNSIGNAL_RIGHT, 0);
+  } else {
+    m_turnSignalStartMs = millis();
+    m_turnSignalBlinkState = true;
+  }
+}
+
+void Vehicle::Lights::update()
+{
+  if (m_stateTurnSignal == TurnSignal::OFF)
+    return;
+
+  unsigned long elapsed = millis() - m_turnSignalStartMs;
+  bool blinkOn = (elapsed / m_turnSignalBlinkInterval) % 2 == 0;
+
+  if (blinkOn == m_turnSignalBlinkState)
+    return;
+
+  m_turnSignalBlinkState = blinkOn;
+  m_vehicle.m_pcf8575->write(PCF8575_PIN_LIGHT_TURNSIGNAL_LEFT,
+      (m_stateTurnSignal == TurnSignal::LEFT && blinkOn) ? 1 : 0);
+  m_vehicle.m_pcf8575->write(PCF8575_PIN_LIGHT_TURNSIGNAL_RIGHT,
+      (m_stateTurnSignal == TurnSignal::RIGHT && blinkOn) ? 1 : 0);
 }
 
 Vehicle::Controls::Controls(Vehicle& vehicle)
@@ -95,13 +122,8 @@ void Vehicle::Controls::read()
     m_updates |= static_cast<uint8_t>(Update::TURNSIGNAL_RIGHT);
 }
 
-void Vehicle::Controls::update()
+void Vehicle::Controls::dispatch()
 {
-  if (m_needsRead) {
-    read();
-    m_needsRead = false;
-  }
-
   if (m_profileChangeCallback && (m_updates & static_cast<uint8_t>(Update::PROFILE_CHANGE_DOWN))) {
     m_profileChangeCallback(false);
     m_updates &= ~static_cast<uint8_t>(Update::PROFILE_CHANGE_DOWN);
@@ -131,6 +153,14 @@ void Vehicle::Controls::update()
     m_turnSignalCallback(Vehicle::Lights::TurnSignal::RIGHT);
     m_updates &= ~static_cast<uint8_t>(Update::TURNSIGNAL_RIGHT);
   }
+}
+
+void Vehicle::Controls::update()
+{
+  if (m_needsRead) {
+    read();
+  }
+  dispatch();
 }
 
 void Vehicle::Controls::onProfileChange(Vehicle::Controls::ProfileChangeCallback callback)

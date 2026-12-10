@@ -24,6 +24,9 @@ private:
     bool m_stateTaillight;
     bool m_stateBrakeLight;
     TurnSignal m_stateTurnSignal;
+    unsigned long m_turnSignalStartMs;
+    unsigned long m_turnSignalBlinkInterval;
+    bool m_turnSignalBlinkState;
 
 public:
     Lights(Vehicle& vehicle);
@@ -36,6 +39,7 @@ public:
     void setBrakeLight(bool state);
     TurnSignal getTurnSignal();
     void setTurnSignal(TurnSignal signal);
+    void update();
   };
 
   class Controls {
@@ -67,6 +71,7 @@ public:
 
     void begin();
     void read();
+    void dispatch();
     void update();
 
     void onProfileChange(ProfileChangeCallback callback);

@@ -72,13 +72,13 @@ void ui_cb_wled_brightness_set(lv_event_t* e)
 void task_vesc_poll()
 {
   // TODO: poll actual VESC data
-  static uint32_t startTime = millis();
-  uint32_t currentTime = millis();
-  float elapsedTime = (currentTime - startTime) / 1000.0;
-  if (elapsedTime >= 4.0)
-    startTime = currentTime; // reset after 4 seconds
 
-  float value = 25.0 + 25.0 * sin((PI / 2.0) * elapsedTime);
+  static uint32_t time_start = millis();
+  uint32_t time_end = millis();
+  float time_elapsed = (time_end - time_start) / 1000.0;
+  if (time_elapsed >= 4.0)
+    time_start = time_end; // reset after 4 seconds
+  float value = 25.0 + 25.0 * sin((PI / 2.0) * time_elapsed);
   speed.update(value);
 }
 
@@ -141,21 +141,16 @@ void task_vehicle()
 
       vehicle.lights.setTurnSignal(signal);
 
-      int subjectVal = (signal == Vehicle::Lights::TurnSignal::LEFT) ? -1
-          : (signal == Vehicle::Lights::TurnSignal::RIGHT)           ? 1
-                                                                     : 0;
-      lvgl_locked([&] { lv_subject_set_int(&periph_turnsignal, subjectVal); });
-
-      // reset turn signal after 3 seconds
-      turnSignalDelayEvent = runtime.onDelay(3000, []() {
-        vehicle.lights.setTurnSignal(Vehicle::Lights::TurnSignal::OFF);
-        lvgl_locked([&] { lv_subject_set_int(&periph_turnsignal, 0); });
-      });
+      int subject_output = (signal == Vehicle::Lights::TurnSignal::LEFT) ? -1
+          : (signal == Vehicle::Lights::TurnSignal::RIGHT)               ? 1
+                                                                         : 0;
+      lvgl_locked([&] { lv_subject_set_int(&periph_turnsignal, subject_output); });
     });
     initialized = true;
   }
 
   vehicle.controls.update();
+  vehicle.lights.update();
 }
 
 void task_debug_perfmon()
@@ -212,7 +207,7 @@ void setup()
 
   // tasks
   runtime.onRepeat(Hz(10), task_vesc_poll);
-  runtime.onRepeat(Hz(10), task_vesc_uidata);
+  runtime.onRepeat(Hz(30), task_vesc_uidata);
   runtime.onRepeat(Hz(8), task_wled);
   runtime.onRepeat(Hz(60), task_vehicle);
 
