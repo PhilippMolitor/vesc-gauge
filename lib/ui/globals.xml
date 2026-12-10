@@ -48,7 +48,7 @@
 		<int name="periph_headlight" value="0" min_value="0" max_value="1" />
 		<int name="periph_taillight" value="0" min_value="0" max_value="1" />
 		<int name="periph_breaklight" value="0" min_value="0" max_value="1" />
-		<int name="periph_turnsignal" value="0" min_value="-1" max_value="1" />
+		<int name="periph_turnsignal" value="0" min_value="-1" max_value="2" help="-1 left, 0 off, 1 right, 2 hazard" />
 
 		<int name="periph_lights_enabled" value="0" min_value="0" max_value="1" />
 		<int name="periph_breaklight_enabled" value="0" min_value="0" max_value="1" />

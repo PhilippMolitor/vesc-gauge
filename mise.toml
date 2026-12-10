@@ -7,7 +7,7 @@ emsdk = "4.0.6"  # the LVGL Pro CLI builds its screenshot and web preview runtim
 ninja = "1.13.2"  # cmake generator for the same runtime build
 node = "24"  # the LVGL Pro CLI needs Node 24 or newer
 "npm:@lvgl/lvglpro" = "2.2.0-rc4"  # generates lib/ui C code from XML, renders screenshots
-"pipx:platformio" = "6.1.19"  # builds, tests and flashes the firmware
+"pipx:platformio" = { version = "6.1.19", uvx_args = "--with pyyaml" }  # builds, tests and flashes; the pioarduino platform script needs pyyaml in its env
 python = "3.13"  # for pipx:platformio
 uv = "latest"  # pipx backend; installs PlatformIO without a global pip
 

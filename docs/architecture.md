@@ -9,7 +9,7 @@ How the pieces fit. Entry point: `AGENTS.md`. Folders: `docs/code/layout.md`.
 1. USB serial for logs, `Serial1` for the VESC, I2C, ADC resolution.
 2. The board IO expander, buzzer off.
 3. Wi-Fi and ESP-NOW (`wled_esp_now_init`). This must come before the display: initialising the radio after the RGB panel crashes the chip (docs/pitfalls.md).
-4. The vehicle IO expander and its interrupt (`vehicle.begin`).
+4. The vehicle IO expander, every light off (`vehicle_io.begin`).
 5. The display, touch and LVGL (`display_init`), the generated UI (`ui_init`), the boot screen.
 6. Settings from NVS, then the VESC client, the automations and the UI bindings that read them.
 7. The LVGL task, then the repeating tasks below.
@@ -27,7 +27,7 @@ Two FreeRTOS tasks matter:
 
 Rule 3 follows from this: anything outside the `lvgl` task that touches LVGL takes `lvgl_mutex` through `lvgl_locked`, and touches subjects, not objects.
 UI events (a slider moved, a switch flipped) run on the `lvgl` task inside the lock. Their handlers only record intent (a queue, a flag, a settings change) and return; the work happens on the loop.
-The PCF8575 interrupt only sets a flag. ESP-NOW's send callback only sets a flag.
+ESP-NOW's send callback only sets a flag.
 
 ## Repeating tasks
 
@@ -40,7 +40,7 @@ Registered on the ReactESP loop in `setup()`:
 | UI publish | 30 Hz | Turns the latest telemetry into display values and writes the subjects that changed |
 | Automations | 4 Hz | Evaluates the WLED rules against the latest telemetry and queues a WLED command on a change (docs/wled.md) |
 | WLED | 8 Hz | Sends at most one queued WLED command |
-| Vehicle | 60 Hz | Reads the switches after an interrupt, dispatches light changes, blinks the turn signals |
+| Vehicle | 60 Hz | Polls the switches, runs the light logic, writes the lamps when they change, blinks the turn signals |
 | Settings | 1 Hz | Saves settings to NVS once they have been unchanged for 2 s |
 | Perf log | 0.1 Hz | Heap and PSRAM in the debug log |
 
