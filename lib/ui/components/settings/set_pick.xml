@@ -1,0 +1,56 @@
+<component>
+	<!-- A stepper whose lowest and highest values have names (AUTO, KEEP, OFF). The number shows between them. -->
+	<api>
+		<prop name="caption" type="string" default="PICK" />
+		<prop name="subject" type="subject" />
+		<prop name="min_value" type="int" default="0" />
+		<prop name="max_value" type="int" default="10" />
+		<prop name="min_text" type="string" default="OFF" />
+		<prop name="max_text" type="string" default="MAX" />
+	</api>
+
+	<view extends="lv_obj" width="320" height="100" scrollable="false">
+		<style name="set_bare" />
+		<lv_label text="$caption" align="top_mid" y="4">
+			<style name="set_caption" />
+		</lv_label>
+		<lv_button width="96" height="60" align="bottom_left" y="-8">
+			<style name="set_btn" />
+			<style name="set_btn_pressed" selector="main|pressed" />
+			<lv_label text="-" align="center" />
+			<subject_increment_event subject="$subject" trigger="clicked" step="-1" min_value="$min_value" max_value="$max_value" />
+			<subject_increment_event subject="$subject" trigger="long_pressed_repeat" step="-1" min_value="$min_value" max_value="$max_value" />
+		</lv_button>
+		<!-- two flags on one object would overwrite each other: the box hides at max, the number at min -->
+		<lv_obj width="128" height="32" align="bottom_mid" y="-22" scrollable="false" clickable="false">
+			<style name="set_bare" />
+			<bind_flag_if_eq subject="$subject" flag="hidden" ref_value="$max_value" />
+			<lv_label bind_text="$subject" bind_text-fmt="%d" width="100%" align="center" style_text_align="center">
+				<style name="set_value" />
+				<bind_flag_if_eq subject="$subject" flag="hidden" ref_value="$min_value" />
+			</lv_label>
+		</lv_obj>
+		<lv_label text="$min_text" width="128" align="bottom_mid" y="-24" style_text_align="center">
+			<style name="set_value" />
+			<bind_flag_if_not_eq subject="$subject" flag="hidden" ref_value="$min_value" />
+		</lv_label>
+		<lv_label text="$max_text" width="128" align="bottom_mid" y="-24" style_text_align="center">
+			<style name="set_value" />
+			<bind_flag_if_not_eq subject="$subject" flag="hidden" ref_value="$max_value" />
+		</lv_label>
+		<lv_button width="96" height="60" align="bottom_right" y="-8">
+			<style name="set_btn" />
+			<style name="set_btn_pressed" selector="main|pressed" />
+			<lv_label text="+" align="center" />
+			<subject_increment_event subject="$subject" trigger="clicked" step="1" min_value="$min_value" max_value="$max_value" />
+			<subject_increment_event subject="$subject" trigger="long_pressed_repeat" step="1" min_value="$min_value" max_value="$max_value" />
+		</lv_button>
+		<lv_obj width="100%" height="2" align="bottom_mid">
+			<style name="set_rule" />
+		</lv_obj>
+	</view>
+
+	<previews>
+		<preview width="340" height="110" style_bg_color="0x000" />
+	</previews>
+</component>

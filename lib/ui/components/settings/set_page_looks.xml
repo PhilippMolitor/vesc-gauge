@@ -1,0 +1,45 @@
+<component>
+	<!-- Settings page 3 (LOOKS): what WLED shows in each automation state, one state at a time.
+	     The arrows step ui_set_look through the states; the page never scrolls. Shown while ui_set_page is 3. -->
+	<view extends="lv_obj" width="480" height="480" scrollable="false">
+		<style name="set_bare" />
+		<bind_flag_if_not_eq subject="ui_set_page" flag="hidden" ref_value="3" />
+		<lv_obj width="320" height="content" align="top_mid" y="96" flex_flow="column" style_pad_row="4" scrollable="false">
+			<style name="set_bare" />
+			<lv_obj width="100%" height="64" scrollable="false">
+				<style name="set_bare" />
+				<lv_button width="72" height="60" align="left_mid">
+					<style name="set_btn" />
+					<style name="set_btn_pressed" selector="main|pressed" />
+					<lv_label text="&lt;" align="center" />
+					<subject_increment_event subject="ui_set_look" trigger="clicked" step="-1" min_value="0" max_value="6" rollover="true" />
+				</lv_button>
+				<lv_label text="IDLE" align="center"><style name="set_title" /><bind_flag_if_not_eq subject="ui_set_look" flag="hidden" ref_value="0" /></lv_label>
+				<lv_label text="RIDING" align="center"><style name="set_title" /><bind_flag_if_not_eq subject="ui_set_look" flag="hidden" ref_value="1" /></lv_label>
+				<lv_label text="FAST" align="center"><style name="set_title" /><bind_flag_if_not_eq subject="ui_set_look" flag="hidden" ref_value="2" /></lv_label>
+				<lv_label text="REGEN" align="center"><style name="set_title" /><bind_flag_if_not_eq subject="ui_set_look" flag="hidden" ref_value="3" /></lv_label>
+				<lv_label text="HOT" align="center"><style name="set_title" /><bind_flag_if_not_eq subject="ui_set_look" flag="hidden" ref_value="4" /></lv_label>
+				<lv_label text="NO LINK" align="center"><style name="set_title" /><bind_flag_if_not_eq subject="ui_set_look" flag="hidden" ref_value="5" /></lv_label>
+				<lv_label text="FAULT" align="center"><style name="set_title" /><bind_flag_if_not_eq subject="ui_set_look" flag="hidden" ref_value="6" /></lv_label>
+				<lv_button width="72" height="60" align="right_mid">
+					<style name="set_btn" />
+					<style name="set_btn_pressed" selector="main|pressed" />
+					<lv_label text="&gt;" align="center" />
+					<subject_increment_event subject="ui_set_look" trigger="clicked" step="1" min_value="0" max_value="6" rollover="true" />
+				</lv_button>
+			</lv_obj>
+			<set_look index="0" test_value="1" enabled="set_auto_idle_en" preset="set_auto_idle_preset" brightness="set_auto_idle_bri" />
+			<set_look index="1" test_value="2" enabled="set_auto_riding_en" preset="set_auto_riding_preset" brightness="set_auto_riding_bri" />
+			<set_look index="2" test_value="3" enabled="set_auto_fast_en" preset="set_auto_fast_preset" brightness="set_auto_fast_bri" />
+			<set_look index="3" test_value="4" enabled="set_auto_regen_en" preset="set_auto_regen_preset" brightness="set_auto_regen_bri" />
+			<set_look index="4" test_value="5" enabled="set_auto_hot_en" preset="set_auto_hot_preset" brightness="set_auto_hot_bri" />
+			<set_look index="5" test_value="6" enabled="set_auto_lost_en" preset="set_auto_lost_preset" brightness="set_auto_lost_bri" />
+			<set_look index="6" test_value="7" enabled="set_auto_fault_en" preset="set_auto_fault_preset" brightness="set_auto_fault_bri" />
+		</lv_obj>
+		<set_page_head caption="LOOKS" />
+	</view>
+
+	<previews>
+		<preview width="480" height="480" style_bg_color="0x000" />
+	</previews>
+</component>

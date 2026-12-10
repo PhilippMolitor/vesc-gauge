@@ -1,9 +1,9 @@
 /**
- * @file set_choice_gen.h
+ * @file set_pick_gen.h
  */
 
-#ifndef LVGL_PRO_SET_CHOICE_GEN_H
-#define LVGL_PRO_SET_CHOICE_GEN_H
+#ifndef LVGL_PRO_SET_PICK_GEN_H
+#define LVGL_PRO_SET_PICK_GEN_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -35,7 +35,7 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-lv_obj_t * set_choice_create(lv_obj_t * parent, const char * caption, const char * options, lv_subject_t * subject, int32_t choice_width);
+lv_obj_t * set_pick_create(lv_obj_t * parent, const char * caption, lv_subject_t * subject, int32_t min_value, int32_t max_value, const char * min_text, const char * max_text);
 
 /**********************
  *      MACROS
@@ -45,4 +45,4 @@ lv_obj_t * set_choice_create(lv_obj_t * parent, const char * caption, const char
 } /*extern "C"*/
 #endif
 
-#endif /*LVGL_PRO_SET_CHOICE_GEN_H*/
+#endif /*LVGL_PRO_SET_PICK_GEN_H*/

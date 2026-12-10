@@ -1,0 +1,49 @@
+<component>
+	<!-- Settings page 2 (AUTO): a vertical list under a fixed header. Shown while ui_set_page is 2. -->
+	<view extends="lv_obj" width="480" height="480" scrollable="false">
+		<style name="set_bare" />
+		<bind_flag_if_not_eq subject="ui_set_page" flag="hidden" ref_value="2" />
+		<!-- rows are narrower than the list, so it scrolls only vertically and a sideways swipe stays a gesture -->
+		<lv_obj
+			name="list"
+			width="480"
+			height="480"
+			flex_flow="column"
+			style_flex_cross_place="center"
+			style_flex_track_place="center"
+			style_pad_row="6"
+			style_pad_top="100"
+			style_pad_bottom="120"
+			scrollbar_mode="off"
+		>
+			<style name="set_bare" />
+			<set_toggle caption="ENABLED" subject="set_auto_enabled" />
+			<lv_obj width="320" height="56" scrollable="false">
+				<style name="set_bare" />
+				<lv_label text="ACTIVE" align="left_mid" x="8">
+					<style name="set_caption" />
+				</lv_label>
+				<lv_label text="IDLE" align="right_mid" style_pad_right="16"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="0" /></lv_label>
+				<lv_label text="RIDING" align="right_mid" style_pad_right="16"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="1" /></lv_label>
+				<lv_label text="FAST" align="right_mid" style_pad_right="16"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="2" /></lv_label>
+				<lv_label text="REGEN" align="right_mid" style_pad_right="16"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="3" /></lv_label>
+				<lv_label text="HOT" align="right_mid" style_pad_right="16" style_text_color="#bg_accent"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="4" /></lv_label>
+				<lv_label text="NO LINK" align="right_mid" style_pad_right="16" style_text_color="#bg_accent"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="5" /></lv_label>
+				<lv_label text="FAULT" align="right_mid" style_pad_right="16" style_text_color="#bg_accent"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="6" /></lv_label>
+				<lv_label text="-" align="right_mid" style_pad_right="16"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="7" /></lv_label>
+				<lv_obj width="100%" height="2" align="bottom_mid">
+					<style name="set_rule" />
+				</lv_obj>
+			</lv_obj>
+			<set_stepper caption="FAST FROM KM/H" subject="set_auto_fast_kmh" step="5" step_down="-5" min_value="10" max_value="150" />
+			<set_stepper caption="REGEN FROM W" subject="set_auto_regen_w" step="50" step_down="-50" min_value="50" max_value="5000" />
+			<set_stepper caption="IDLE AFTER S" subject="set_auto_idle_s" step="1" step_down="-1" min_value="1" max_value="120" />
+			<set_toggle caption="SPEED BRIGHT" subject="set_auto_speed_bri" />
+		</lv_obj>
+		<set_page_head caption="AUTO" />
+	</view>
+
+	<previews>
+		<preview width="480" height="480" style_bg_color="0x000" />
+	</previews>
+</component>

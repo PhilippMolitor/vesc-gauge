@@ -78,6 +78,8 @@
 		<int name="ui_page" value="0" min_value="0" max_value="3" help="Shown dashboard page" />
 		<int name="ui_stats_page" value="0" min_value="0" max_value="1" help="Shown stats page: 0 live, 1 session. Not stored" />
 		<!-- settings screen (docs/settings.md, Screen): written by the screen, stored by the firmware -->
+		<int name="ui_set_page" value="0" min_value="0" max_value="5" help="Settings page shown: 0 menu, 1 WLED, 2 automations, 3 looks, 4 scales, 5 VESC. Not stored" />
+		<int name="ui_set_look" value="0" min_value="0" max_value="6" help="Automation look shown on the looks page, in wled_state order. Not stored" />
 		<int name="set_speed_scale" value="80" min_value="10" max_value="200" help="Speed scale in km/h" />
 		<int name="set_power_scale" value="6000" min_value="500" max_value="30000" help="Power arc full scale in W" />
 		<int name="set_regen_scale" value="2000" min_value="100" max_value="10000" help="Regen arc full scale in W" />
@@ -244,10 +246,13 @@
 		<style name="set_title" text_color="#fg_main" text_font="crixus_italic_xxl" />
 		<style name="set_btn" bg_color="#bg_content" bg_opa="255" border_width="0" radius="0" shadow_width="0" text_color="#fg_main" text_font="crixus_italic_lg" />
 		<style name="set_btn_pressed" bg_color="#bg_accent" />
-		<style name="set_dropdown" bg_color="#bg_content" bg_opa="255" border_width="0" radius="0" text_color="#fg_main" text_font="crixus_italic_md" pad_ver="8" pad_hor="10" />
-		<style name="set_no_symbol" text_opa="0" />
-		<!-- an open list stays inside the round panel; longer lists scroll -->
-		<style name="set_dropdown_list" max_height="220" />
+		<!-- an opaque header over a scrolling settings list -->
+		<style name="set_head" bg_color="#bg_main" bg_opa="255" border_width="0" radius="0" pad_all="0" />
+		<!-- a whole row that toggles: dark while pressed -->
+		<style name="set_row_pressed" bg_color="#bg_content" bg_opa="255" />
+		<!-- the chosen button of a segmented row -->
+		<style name="set_seg_on" bg_color="#bg_accent" />
+		<style name="set_hint" text_color="#fg_muted" text_font="crixus_italic_md" />
 		<style name="set_switch" bg_color="#bg_content" bg_opa="255" radius="0" />
 		<style name="set_switch_on" bg_color="#bg_accent" bg_opa="255" radius="0" />
 		<style name="set_knob" bg_color="#fg_main" radius="0" pad_all="-4" />

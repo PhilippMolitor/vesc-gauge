@@ -1,9 +1,9 @@
 /**
- * @file set_header_gen.h
+ * @file set_page_head_gen.h
  */
 
-#ifndef LVGL_PRO_SET_HEADER_GEN_H
-#define LVGL_PRO_SET_HEADER_GEN_H
+#ifndef LVGL_PRO_SET_PAGE_HEAD_GEN_H
+#define LVGL_PRO_SET_PAGE_HEAD_GEN_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -35,7 +35,7 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-lv_obj_t * set_header_create(lv_obj_t * parent, const char * caption);
+lv_obj_t * set_page_head_create(lv_obj_t * parent, const char * caption);
 
 /**********************
  *      MACROS
@@ -45,4 +45,4 @@ lv_obj_t * set_header_create(lv_obj_t * parent, const char * caption);
 } /*extern "C"*/
 #endif
 
-#endif /*LVGL_PRO_SET_HEADER_GEN_H*/
+#endif /*LVGL_PRO_SET_PAGE_HEAD_GEN_H*/

@@ -1,0 +1,28 @@
+<component>
+	<!-- Settings page 5 (VESC): a vertical list under a fixed header. Shown while ui_set_page is 5. -->
+	<view extends="lv_obj" width="480" height="480" scrollable="false">
+		<style name="set_bare" />
+		<bind_flag_if_not_eq subject="ui_set_page" flag="hidden" ref_value="5" />
+		<!-- rows are narrower than the list, so it scrolls only vertically and a sideways swipe stays a gesture -->
+		<lv_obj
+			name="list"
+			width="480"
+			height="480"
+			flex_flow="column"
+			style_flex_cross_place="center"
+			style_flex_track_place="center"
+			style_pad_row="6"
+			style_pad_top="100"
+			style_pad_bottom="120"
+			scrollbar_mode="off"
+		>
+			<style name="set_bare" />
+			<set_stepper caption="CAN ID (0 = UART)" subject="set_vesc_can_id" min_value="0" max_value="253" />
+		</lv_obj>
+		<set_page_head caption="VESC" />
+	</view>
+
+	<previews>
+		<preview width="480" height="480" style_bg_color="0x000" />
+	</previews>
+</component>

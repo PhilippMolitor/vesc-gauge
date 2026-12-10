@@ -35,7 +35,7 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-lv_obj_t * set_look_create(lv_obj_t * parent, const char * caption, lv_subject_t * enabled, lv_subject_t * preset, lv_subject_t * brightness, int32_t test_value);
+lv_obj_t * set_look_create(lv_obj_t * parent, int32_t index, lv_subject_t * enabled, lv_subject_t * preset, lv_subject_t * brightness, int32_t test_value);
 
 /**********************
  *      MACROS

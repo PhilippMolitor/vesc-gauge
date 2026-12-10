@@ -1,109 +1,35 @@
 <screen permanent="true">
-	<view style_bg_color="#bg_main" style_bg_opa="255" width="480" height="480">
-		<!-- one vertical list; padding lets the first and last rows reach the middle of the round panel -->
-		<lv_obj
-			name="list"
-			width="480"
-			height="480"
-			align="center"
-			flex_flow="column"
-			style_flex_cross_place="center"
-			style_flex_track_place="center"
-			style_pad_row="4"
-			style_pad_top="96"
-			style_pad_bottom="140"
-			scrollbar_mode="off"
-		>
+	<!-- Settings (docs/settings.md, Screen): a menu of big tiles, each opening one short page.
+	     A swipe left anywhere leaves settings; a swipe right on a page goes back to the menu (src/ui_bindings/navigation.h). -->
+	<view style_bg_color="#bg_main" style_bg_opa="255" width="480" height="480" scrollable="false">
+		<lv_obj name="set_menu" width="480" height="480" scrollable="false">
 			<style name="set_bare" />
-
-			<lv_label text="SETTINGS">
+			<bind_flag_if_not_eq subject="ui_set_page" flag="hidden" ref_value="0" />
+			<lv_label text="SETTINGS" align="top_mid" y="40">
 				<style name="set_title" />
 			</lv_label>
-
-			<!-- WLED link -->
-			<set_header caption="WLED" />
-			<set_toggle caption="ENABLED" subject="set_wled_enabled" />
-			<set_choice caption="CHANNEL" options="AUTO&#10;1&#10;2&#10;3&#10;4&#10;5&#10;6&#10;7&#10;8&#10;9&#10;10&#10;11&#10;12&#10;13&#10;14" subject="set_wled_channel" />
-			<lv_obj width="340" height="56" scrollable="false">
+			<lv_obj width="330" height="content" align="center" y="8" flex_flow="row_wrap" style_pad_row="10" style_pad_column="10" scrollable="false">
 				<style name="set_bare" />
-				<lv_label text="GAUGE MAC" align="left_mid">
-					<style name="set_caption" />
-				</lv_label>
-				<lv_label bind_text="wled_mac" align="right_mid" style_text_color="#fg_main" style_text_font="crixus_italic_md" />
-				<lv_obj width="100%" height="2" align="bottom_mid">
-					<style name="set_rule" />
-				</lv_obj>
+				<set_tile caption="WLED" page="1" />
+				<set_tile caption="AUTO" page="2" />
+				<set_tile caption="LOOKS" page="3" />
+				<set_tile caption="SCALES" page="4" />
+				<set_tile caption="VESC" page="5" />
+				<lv_button width="160" height="96">
+					<style name="set_btn" />
+					<style name="set_btn_pressed" selector="main|pressed" />
+					<lv_label text="EXIT" align="center" style_text_color="#fg_dimmed" />
+					<screen_load_event screen="dashboards" trigger="clicked" anim_type="move_left" duration="250" />
+				</lv_button>
 			</lv_obj>
-			<set_toggle caption="POWER" subject="wled_power" />
-			<lv_obj width="340" height="64" scrollable="false">
-				<style name="set_bare" />
-				<lv_label text="BRIGHTNESS" align="top_left" y="4">
-					<style name="set_caption" />
-				</lv_label>
-				<lv_label bind_text="wled_bri" align="top_right" y="0">
-					<style name="set_value" />
-				</lv_label>
-				<lv_slider scroll_on_focus="false" width="320" height="10" align="bottom_mid" y="-12" min_value="1" max_value="10" bind_value="wled_bri">
-					<style name="set_switch" selector="main" />
-					<style name="set_switch_on" selector="indicator" />
-					<style name="set_knob" selector="knob" />
-				</lv_slider>
-			</lv_obj>
-
-			<!-- automations -->
-			<set_header caption="AUTOMATIONS" />
-			<set_toggle caption="ENABLED" subject="set_auto_enabled" />
-			<lv_obj width="340" height="56" scrollable="false">
-				<style name="set_bare" />
-				<lv_label text="ACTIVE" align="left_mid">
-					<style name="set_caption" />
-				</lv_label>
-				<lv_label text="IDLE" align="right_mid" style_pad_right="8"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="0" /></lv_label>
-				<lv_label text="RIDING" align="right_mid" style_pad_right="8"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="1" /></lv_label>
-				<lv_label text="FAST" align="right_mid" style_pad_right="8"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="2" /></lv_label>
-				<lv_label text="REGEN" align="right_mid" style_pad_right="8"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="3" /></lv_label>
-				<lv_label text="HOT" align="right_mid" style_pad_right="8" style_text_color="#bg_accent"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="4" /></lv_label>
-				<lv_label text="NO LINK" align="right_mid" style_pad_right="8" style_text_color="#bg_accent"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="5" /></lv_label>
-				<lv_label text="FAULT" align="right_mid" style_pad_right="8" style_text_color="#bg_accent"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="6" /></lv_label>
-				<lv_label text="-" align="right_mid" style_pad_right="8"><style name="set_value" /><bind_flag_if_not_eq subject="wled_state" flag="hidden" ref_value="7" /></lv_label>
-				<lv_obj width="100%" height="2" align="bottom_mid">
-					<style name="set_rule" />
-				</lv_obj>
-			</lv_obj>
-			<set_stepper caption="FAST KM/H" subject="set_auto_fast_kmh" step="5" step_down="-5" min_value="10" max_value="150" />
-			<set_stepper caption="REGEN W" subject="set_auto_regen_w" step="50" step_down="-50" min_value="50" max_value="5000" />
-			<set_stepper caption="IDLE S" subject="set_auto_idle_s" step="1" step_down="-1" min_value="1" max_value="120" />
-			<set_toggle caption="SPEED BRIGHTNESS" subject="set_auto_speed_bri" />
-
-			<set_look caption="IDLE" enabled="set_auto_idle_en" preset="set_auto_idle_preset" brightness="set_auto_idle_bri" test_value="1" />
-			<set_look caption="RIDING" enabled="set_auto_riding_en" preset="set_auto_riding_preset" brightness="set_auto_riding_bri" test_value="2" />
-			<set_look caption="FAST" enabled="set_auto_fast_en" preset="set_auto_fast_preset" brightness="set_auto_fast_bri" test_value="3" />
-			<set_look caption="REGEN" enabled="set_auto_regen_en" preset="set_auto_regen_preset" brightness="set_auto_regen_bri" test_value="4" />
-			<set_look caption="HOT" enabled="set_auto_hot_en" preset="set_auto_hot_preset" brightness="set_auto_hot_bri" test_value="5" />
-			<set_look caption="NO LINK" enabled="set_auto_lost_en" preset="set_auto_lost_preset" brightness="set_auto_lost_bri" test_value="6" />
-			<set_look caption="FAULT" enabled="set_auto_fault_en" preset="set_auto_fault_preset" brightness="set_auto_fault_bri" test_value="7" />
-
-			<!-- gauge -->
-			<set_header caption="GAUGE SCALES" />
-			<set_choice caption="SPEED UNIT" options="M/S&#10;KM/H&#10;MPH" subject="ui_speed_unit" />
-			<set_stepper caption="SPEED MAX" subject="set_speed_scale" step="10" step_down="-10" min_value="10" max_value="200" />
-			<set_stepper caption="POWER W" subject="set_power_scale" step="500" step_down="-500" min_value="500" max_value="30000" />
-			<set_stepper caption="REGEN W" subject="set_regen_scale" step="100" step_down="-100" min_value="100" max_value="10000" />
-			<set_stepper caption="MOTOR WARN" subject="set_motor_warn" step="5" step_down="-5" min_value="40" max_value="150" />
-			<set_stepper caption="MOTOR MAX" subject="set_motor_max" step="5" step_down="-5" min_value="40" max_value="150" />
-			<set_stepper caption="FET WARN" subject="set_fet_warn" step="5" step_down="-5" min_value="40" max_value="110" />
-			<set_stepper caption="FET MAX" subject="set_fet_max" step="5" step_down="-5" min_value="40" max_value="110" />
-
-			<!-- vesc -->
-			<set_header caption="VESC" />
-			<set_stepper caption="CAN ID" subject="set_vesc_can_id" step="1" step_down="-1" min_value="0" max_value="253" />
-
-			<lv_button width="200" height="52" style_margin_top="24">
-				<style name="set_btn" />
-				<style name="set_btn_pressed" selector="main|pressed" />
-				<lv_label text="BACK" align="center" />
-				<screen_load_event screen="dashboards" trigger="clicked" anim_type="fade_in" duration="300" />
-			</lv_button>
+			<lv_label text="&lt; SWIPE TO EXIT" align="bottom_mid" y="-40">
+				<style name="set_hint" />
+			</lv_label>
 		</lv_obj>
+		<set_page_wled />
+		<set_page_auto />
+		<set_page_looks />
+		<set_page_scales />
+		<set_page_vesc />
 	</view>
 </screen>

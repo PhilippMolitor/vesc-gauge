@@ -142,9 +142,10 @@ extern lv_style_t set_value;
 extern lv_style_t set_title;
 extern lv_style_t set_btn;
 extern lv_style_t set_btn_pressed;
-extern lv_style_t set_dropdown;
-extern lv_style_t set_no_symbol;
-extern lv_style_t set_dropdown_list;
+extern lv_style_t set_head;
+extern lv_style_t set_row_pressed;
+extern lv_style_t set_seg_on;
+extern lv_style_t set_hint;
 extern lv_style_t set_switch;
 extern lv_style_t set_switch_on;
 extern lv_style_t set_knob;
@@ -240,6 +241,8 @@ extern lv_subject_t periph_breaklight_enabled;
 extern lv_subject_t ui_speed_unit;
 extern lv_subject_t ui_page;
 extern lv_subject_t ui_stats_page;
+extern lv_subject_t ui_set_page;
+extern lv_subject_t ui_set_look;
 extern lv_subject_t set_speed_scale;
 extern lv_subject_t set_power_scale;
 extern lv_subject_t set_regen_scale;
@@ -318,10 +321,16 @@ void ui_init_gen(const char * asset_path);
 #include "components/gauge_atoms/speed_unit_label_gen.h"
 #include "components/gauge_atoms/stat_cell_gen.h"
 #include "components/gauge_atoms/stat_readout_gen.h"
-#include "components/settings/set_choice_gen.h"
-#include "components/settings/set_header_gen.h"
 #include "components/settings/set_look_gen.h"
+#include "components/settings/set_page_auto_gen.h"
+#include "components/settings/set_page_head_gen.h"
+#include "components/settings/set_page_looks_gen.h"
+#include "components/settings/set_page_scales_gen.h"
+#include "components/settings/set_page_vesc_gen.h"
+#include "components/settings/set_page_wled_gen.h"
+#include "components/settings/set_pick_gen.h"
 #include "components/settings/set_stepper_gen.h"
+#include "components/settings/set_tile_gen.h"
 #include "components/settings/set_toggle_gen.h"
 #include "components/stats/stats_live_gen.h"
 #include "components/stats/stats_session_gen.h"

@@ -1,26 +1,29 @@
 <component>
+	<!-- An on/off row: a tap anywhere on the row flips it. -->
 	<api>
 		<prop name="caption" type="string" default="OPTION" />
 		<prop name="subject" type="subject" />
 	</api>
 
-	<view extends="lv_obj" width="340" height="56" scrollable="false">
+	<view extends="lv_obj" width="320" height="64" scrollable="false">
 		<style name="set_bare" />
-		<lv_label text="$caption" align="left_mid">
+		<style name="set_row_pressed" selector="main|pressed" />
+		<lv_label text="$caption" align="left_mid" x="8">
 			<style name="set_caption" />
 		</lv_label>
-		<lv_switch scroll_on_focus="false" width="64" height="32" align="right_mid" bind_checked="$subject">
+		<lv_switch clickable="false" width="76" height="40" align="right_mid" x="-8" bind_checked="$subject">
 			<style name="set_switch" selector="main" />
 			<style name="set_switch" selector="indicator" />
 			<style name="set_switch_on" selector="indicator|checked" />
 			<style name="set_knob" selector="knob" />
 		</lv_switch>
+		<subject_toggle_event subject="$subject" trigger="clicked" />
 		<lv_obj width="100%" height="2" align="bottom_mid">
 			<style name="set_rule" />
 		</lv_obj>
 	</view>
 
 	<previews>
-		<preview width="360" height="64" style_bg_color="0x000" />
+		<preview width="340" height="72" style_bg_color="0x000" />
 	</previews>
 </component>

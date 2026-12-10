@@ -10,10 +10,16 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/speed_unit_label_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_cell_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_readout_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_choice_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_header_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_look_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_page_auto_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_page_head_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_page_looks_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_page_scales_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_page_vesc_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_page_wled_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_pick_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_stepper_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_tile_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_toggle_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/stats/stats_live_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/stats/stats_session_gen.c

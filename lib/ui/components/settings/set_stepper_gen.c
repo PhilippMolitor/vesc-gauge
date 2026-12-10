@@ -41,22 +41,22 @@ lv_obj_t * set_stepper_create(lv_obj_t * parent, const char * caption, lv_subjec
     if (ui_check_target(UI_TARGET_ALL)) {
         lv_obj_t * lv_obj_0 = lv_obj_create(parent);
         lv_obj_set_name_static(lv_obj_0, "set_stepper_#");
-        lv_obj_set_width(lv_obj_0, 340);
-        lv_obj_set_height(lv_obj_0, 56);
+        lv_obj_set_width(lv_obj_0, 320);
+        lv_obj_set_height(lv_obj_0, 100);
         lv_obj_set_flag(lv_obj_0, LV_OBJ_FLAG_SCROLLABLE, false);
 
         lv_obj_add_style(lv_obj_0, &set_bare, 0);
         lv_obj_t * lv_label_0 = lv_label_create(lv_obj_0);
         lv_label_set_text(lv_label_0, caption);
-        lv_obj_set_align(lv_label_0, LV_ALIGN_LEFT_MID);
+        lv_obj_set_align(lv_label_0, LV_ALIGN_TOP_MID);
+        lv_obj_set_y(lv_label_0, 4);
         lv_obj_add_style(lv_label_0, &set_caption, 0);
 
         lv_obj_t * lv_button_0 = lv_button_create(lv_obj_0);
-        lv_obj_set_flag(lv_button_0, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
-        lv_obj_set_width(lv_button_0, 44);
-        lv_obj_set_height(lv_button_0, 40);
-        lv_obj_set_align(lv_button_0, LV_ALIGN_RIGHT_MID);
-        lv_obj_set_x(lv_button_0, -150);
+        lv_obj_set_width(lv_button_0, 96);
+        lv_obj_set_height(lv_button_0, 60);
+        lv_obj_set_align(lv_button_0, LV_ALIGN_BOTTOM_LEFT);
+        lv_obj_set_y(lv_button_0, -8);
         lv_obj_add_style(lv_button_0, &set_btn, 0);
         lv_obj_add_style(lv_button_0, &set_btn_pressed, LV_PART_MAIN | LV_STATE_PRESSED);
         lv_obj_t * lv_label_1 = lv_label_create(lv_button_0);
@@ -66,29 +66,35 @@ lv_obj_t * set_stepper_create(lv_obj_t * parent, const char * caption, lv_subjec
         lv_subject_increment_dsc_t * subject_increment_event_0 = lv_obj_add_subject_increment_event(lv_button_0, subject, LV_EVENT_CLICKED, step_down);
         lv_obj_set_subject_increment_event_min_value(lv_button_0, subject_increment_event_0, min_value);
         lv_obj_set_subject_increment_event_max_value(lv_button_0, subject_increment_event_0, max_value);
+        lv_subject_increment_dsc_t * subject_increment_event_1 = lv_obj_add_subject_increment_event(lv_button_0, subject, LV_EVENT_LONG_PRESSED_REPEAT, step_down);
+        lv_obj_set_subject_increment_event_min_value(lv_button_0, subject_increment_event_1, min_value);
+        lv_obj_set_subject_increment_event_max_value(lv_button_0, subject_increment_event_1, max_value);
 
         lv_obj_t * lv_label_2 = lv_label_create(lv_obj_0);
         lv_label_bind_text(lv_label_2, subject, fmt);
-        lv_obj_set_width(lv_label_2, 104);
-        lv_obj_set_align(lv_label_2, LV_ALIGN_RIGHT_MID);
-        lv_obj_set_x(lv_label_2, -46);
+        lv_obj_set_width(lv_label_2, 128);
+        lv_obj_set_align(lv_label_2, LV_ALIGN_BOTTOM_MID);
+        lv_obj_set_y(lv_label_2, -24);
         lv_obj_set_style_text_align(lv_label_2, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_add_style(lv_label_2, &set_value, 0);
 
         lv_obj_t * lv_button_1 = lv_button_create(lv_obj_0);
-        lv_obj_set_flag(lv_button_1, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
-        lv_obj_set_width(lv_button_1, 44);
-        lv_obj_set_height(lv_button_1, 40);
-        lv_obj_set_align(lv_button_1, LV_ALIGN_RIGHT_MID);
+        lv_obj_set_width(lv_button_1, 96);
+        lv_obj_set_height(lv_button_1, 60);
+        lv_obj_set_align(lv_button_1, LV_ALIGN_BOTTOM_RIGHT);
+        lv_obj_set_y(lv_button_1, -8);
         lv_obj_add_style(lv_button_1, &set_btn, 0);
         lv_obj_add_style(lv_button_1, &set_btn_pressed, LV_PART_MAIN | LV_STATE_PRESSED);
         lv_obj_t * lv_label_3 = lv_label_create(lv_button_1);
         lv_label_set_text(lv_label_3, "+");
         lv_obj_set_align(lv_label_3, LV_ALIGN_CENTER);
 
-        lv_subject_increment_dsc_t * subject_increment_event_1 = lv_obj_add_subject_increment_event(lv_button_1, subject, LV_EVENT_CLICKED, step);
-        lv_obj_set_subject_increment_event_min_value(lv_button_1, subject_increment_event_1, min_value);
-        lv_obj_set_subject_increment_event_max_value(lv_button_1, subject_increment_event_1, max_value);
+        lv_subject_increment_dsc_t * subject_increment_event_2 = lv_obj_add_subject_increment_event(lv_button_1, subject, LV_EVENT_CLICKED, step);
+        lv_obj_set_subject_increment_event_min_value(lv_button_1, subject_increment_event_2, min_value);
+        lv_obj_set_subject_increment_event_max_value(lv_button_1, subject_increment_event_2, max_value);
+        lv_subject_increment_dsc_t * subject_increment_event_3 = lv_obj_add_subject_increment_event(lv_button_1, subject, LV_EVENT_LONG_PRESSED_REPEAT, step);
+        lv_obj_set_subject_increment_event_min_value(lv_button_1, subject_increment_event_3, min_value);
+        lv_obj_set_subject_increment_event_max_value(lv_button_1, subject_increment_event_3, max_value);
 
         lv_obj_t * lv_obj_1 = lv_obj_create(lv_obj_0);
         lv_obj_set_width(lv_obj_1, lv_pct(100));

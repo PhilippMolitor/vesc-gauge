@@ -1,0 +1,28 @@
+<component>
+	<!-- The fixed, opaque top of a settings page: tapping it goes back to the menu. -->
+	<api>
+		<prop name="caption" type="string" default="PAGE" />
+	</api>
+
+	<view extends="lv_obj" width="480" height="92" align="top_mid" scrollable="false">
+		<style name="set_head" />
+		<lv_button width="260" height="60" align="bottom_mid" y="-6" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center" style_pad_column="12">
+			<style name="set_bare" />
+			<style name="set_row_pressed" selector="main|pressed" />
+			<lv_label text="&lt;" style_text_color="#bg_accent">
+				<style name="set_title" />
+			</lv_label>
+			<lv_label text="$caption">
+				<style name="set_title" />
+			</lv_label>
+			<subject_set_int_event subject="ui_set_page" trigger="clicked" value="0" />
+		</lv_button>
+		<lv_obj width="260" height="2" align="bottom_mid">
+			<style name="set_bar" />
+		</lv_obj>
+	</view>
+
+	<previews>
+		<preview width="480" height="100" style_bg_color="0x000" />
+	</previews>
+</component>

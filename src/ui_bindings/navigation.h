@@ -2,7 +2,8 @@
 
 // Screen navigation (docs/ui.md, Navigation). Left and right swipes page through the gauge designs
 // and through the stats pages (the pagers scroll themselves); a swipe up opens the technical stats,
-// a swipe down opens settings while the vehicle stands still; on stats, a swipe down goes back. Shared by the firmware (ui_bindings.cpp)
+// a swipe down opens settings while the vehicle stands still; on stats, a swipe down goes back. On settings, a swipe
+// left leaves and a swipe right goes from a page back to the settings menu. Shared by the firmware (ui_bindings.cpp)
 // and the browser simulator (sim/): LVGL and the generated UI only. Runs on the LVGL task.
 
 #include <dashboard.h>
@@ -38,6 +39,10 @@ inline void ui_nav_on_gesture(lv_event_t* e)
   const lv_dir_t dir = lv_indev_get_gesture_dir(indev);
   lv_obj_t* screen = lv_event_get_current_target_obj(e);
 
+  // A swipe is never also a tap: without this, lifting the finger clicks whatever the swipe started on,
+  // which on settings flips a toggle or opens a tile while the screen slides away.
+  lv_indev_wait_release(indev);
+
   // A screen that is sliding out still gets gestures; one more swipe then would chain a second load
   // onto the running animation. Ignore gestures until the last load has finished.
   static uint32_t last_load = 0;
@@ -58,12 +63,38 @@ inline void ui_nav_on_gesture(lv_event_t* e)
   } else if (screen == stats && dir == LV_DIR_BOTTOM) {
     target = dashboards;
     anim = LV_SCREEN_LOAD_ANIM_MOVE_BOTTOM;
+  } else if (screen == settings_screen) {
+    if (dir == LV_DIR_LEFT) {
+      target = dashboards;
+      anim = LV_SCREEN_LOAD_ANIM_MOVE_LEFT;
+    } else if (dir == LV_DIR_RIGHT && lv_subject_get_int(&ui_set_page) != 0) {
+      lv_subject_set_int(&ui_set_page, 0);
+    }
   }
   if (!target)
     return;
   last_load = lv_tick_get();
   loaded_once = true;
   lv_screen_load_anim(target, anim, UI_NAV_ANIM_MS, 0, false);
+}
+
+// Settings always open on the menu: back to it once the screen has slid out, not while it still shows.
+inline void ui_nav_on_settings_unloaded(lv_event_t*)
+{
+  if (lv_subject_get_int(&ui_set_page) != 0)
+    lv_subject_set_int(&ui_set_page, 0);
+}
+
+// A settings page opens at its top. Each page's scrolling list is named "list".
+inline void ui_nav_on_settings_page(lv_observer_t*, lv_subject_t*)
+{
+  if (!settings_screen)
+    return;
+  const uint32_t n = lv_obj_get_child_count(settings_screen);
+  for (uint32_t i = 0; i < n; i++) {
+    if (lv_obj_t* list = lv_obj_find_by_name(lv_obj_get_child(settings_screen, i), "list"))
+      lv_obj_scroll_to_y(list, 0, LV_ANIM_OFF);
+  }
 }
 
 // Hooks page tracking and the swipe gestures. Call once after ui_init, with the LVGL lock held.
@@ -81,6 +112,18 @@ inline bool ui_nav_begin()
     lv_obj_add_event_cb(stats, ui_nav_on_gesture, LV_EVENT_GESTURE, nullptr);
     if (lv_obj_t* stats_pager = lv_obj_find_by_name(stats, "stats_pager"))
       lv_obj_add_event_cb(stats_pager, ui_nav_on_pager_scroll_end, LV_EVENT_SCROLL_END, &ui_stats_page);
+  }
+  if (settings_screen) {
+    lv_obj_add_event_cb(settings_screen, ui_nav_on_gesture, LV_EVENT_GESTURE, nullptr);
+    lv_obj_add_event_cb(settings_screen, ui_nav_on_settings_unloaded, LV_EVENT_SCREEN_UNLOADED, nullptr);
+    lv_subject_add_observer(&ui_set_page, ui_nav_on_settings_page, nullptr);
+    // The XML cannot set a scroll direction. A list that may scroll sideways takes a sideways drag for an
+    // elastic scroll, even with nothing to scroll to, and the swipe never becomes a gesture.
+    const uint32_t n = lv_obj_get_child_count(settings_screen);
+    for (uint32_t i = 0; i < n; i++) {
+      if (lv_obj_t* list = lv_obj_find_by_name(lv_obj_get_child(settings_screen, i), "list"))
+        lv_obj_set_scroll_dir(list, LV_DIR_VER);
+    }
   }
   return true;
 }
