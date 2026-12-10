@@ -19,3 +19,5 @@ Rule: read source with the editor's file reader, not `cat`. To see raw command o
 What happened (in the first library): replies were handed to whichever callback was registered for their command, with no notion of a pending request, so a reply that came after a timeout looked like a fresh answer and a second request for the same command could not be told apart.
 
 Rule: one request in flight per reply command, a timeout per request, and listeners for everything else (docs/vesc.md, Matching rules).
+- The PCF8575 used to default to `0x20`, the address of the board's TCA9554. Its probe "found" the TCA9554, then wrote PCF8575 words into the TCA9554's registers, which drive the display and touch reset lines, and failed every read. The search now skips `0x20` (docs/hardware.md, Vehicle IO expander).
+- The PCF8575 library keeps the last error until `lastError()` reads it, so a failed write shows up on the next read. Clear it with `lastError()` before the transfer you check.

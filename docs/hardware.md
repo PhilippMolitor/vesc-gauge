@@ -24,9 +24,10 @@ Driver: `src/drivers/tca9554pwr/`.
 
 ## Vehicle IO expander (PCF8575)
 
-A PCF8575 at I2C address `0x20` connects the vehicle: lights out, handlebar switches in.
+An optional PCF8575 connects the vehicle: lights out, handlebar switches in.
+It may sit on any I2C address from `0x21` to `0x27`: the firmware finds it there. `0x20` is taken by the board's own TCA9554, so the PCF8575 must not be strapped to it (A0 to A2 all low). `PCF8575_ADDRESS` in `src/settings.h` pins one address instead; `0` means search.
 It is polled at 60 Hz by the vehicle task (one 2-byte I2C read, about 60 µs); its interrupt line is not used, so it can stay unconnected. Polling gives a steady rate for debouncing and blinking, and keeps GPIO 0 (a boot strap pin) free.
-If the expander does not answer, the lights stay off and the firmware probes it again every 2 s.
+Without the expander the lights stay off and the rest of the firmware runs as usual (docs/architecture.md, Optional parts).
 
 The pin map and polarities are one table, `vehicle::PinMap` in `lib/VehicleLogic/src/vehicle_logic.h`:
 

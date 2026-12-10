@@ -28,7 +28,7 @@ static const char* LOG_TAG = "main";
 
 // handles
 static EventLoop runtime;
-static Vehicle vehicle_io(PCF8575_ADDRESS, Wire);
+static Vehicle vehicle_io(Wire, PCF8575_ADDRESS);
 SemaphoreHandle_t lvgl_mutex;
 
 // tasks
@@ -134,7 +134,7 @@ void setup()
   // otherwise the microcontroller will crash.
   wled_esp_now_init();
 
-  vehicle_io.begin();
+  vehicle_io.begin(millis());
 
   display_init();
   ui_init(NULL);

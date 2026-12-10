@@ -28,6 +28,7 @@ constexpr uint32_t TELEMETRY_SETUP_MASK = setup_bit::TEMP_FET | setup_bit::TEMP_
 
 struct TelemetryConfig {
   uint32_t pollMs { 50 }; // 20 Hz
+  uint32_t absentPollMs { 500 }; // while no VESC answers (WAITING, LOST): a missing VESC is a normal build
   uint32_t requestTimeoutMs { DEFAULT_TIMEOUT_MS };
   uint32_t firmwareRetryMs { 1000 };
   uint32_t staleMs { 500 };
