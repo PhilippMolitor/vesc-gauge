@@ -1,0 +1,24 @@
+<component>
+	<api>
+		<prop name="caption" type="string" default="TEMP" />
+		<prop name="value_subject" type="subject" />
+		<prop name="state_subject" type="subject" />
+		<prop name="fmt" type="string" default="%d°" />
+	</api>
+
+	<view extends="lv_obj" width="content" height="content" flex_flow="column" style_pad_row="0" scrollable="false">
+		<style name="bare" />
+		<lv_label text="$caption">
+			<style name="txt_label" />
+		</lv_label>
+		<lv_label bind_text="$value_subject" bind_text-fmt="$fmt" style_pad_right="8">
+			<style name="txt_value" />
+			<bind_style name="txt_warm" subject="$state_subject" ref_value="1" />
+			<bind_style name="txt_hot" subject="$state_subject" ref_value="2" />
+		</lv_label>
+	</view>
+
+	<previews>
+		<preview width="160" height="80" style_bg_color="0x000" />
+	</previews>
+</component>

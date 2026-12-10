@@ -12,11 +12,12 @@
 
 #include "drivers/display/display.h"
 #include "drivers/tca9554pwr/tca9554.h"
-#include "utils/fifo.h"
 #include "utils/macros.h"
-#include "utils/wmavg.h"
-#include "telemetry/telemetry.h"
 #include "settings_store/store.h"
+#include "telemetry/telemetry.h"
+#include "ui_bindings/lvgl_lock.h"
+#include "ui_bindings/settings_bindings.h"
+#include "ui_bindings/ui_bindings.h"
 #include "vehicle/vehicle.h"
 #include "wled_esp_now/wled_esp_now.h"
 #include "wled_esp_now/wled_service.h"
@@ -28,18 +29,7 @@ static const char* LOG_TAG = "main";
 // handles
 static EventLoop runtime;
 static Vehicle vehicle_io(PCF8575_ADDRESS, Wire);
-static SemaphoreHandle_t lvgl_mutex;
-
-template <typename F>
-static inline void lvgl_locked(F&& fn)
-{
-  xSemaphoreTake(lvgl_mutex, portMAX_DELAY);
-  fn();
-  xSemaphoreGive(lvgl_mutex);
-}
-
-// ui state
-static WeightedMovingAverage<1000, 100> speed;
+SemaphoreHandle_t lvgl_mutex;
 
 // tasks
 
@@ -48,53 +38,9 @@ void task_vesc_io()
   telemetry_tick();
 }
 
-void task_vesc_uidata()
+void task_ui_publish()
 {
-  // Default scales until the settings module provides them (docs/settings.md).
-  static constexpr float POWER_SCALE_W = 6000.0f;
-
-  static float cache_speed = -1.0f;
-  static int cache_power_watt = INT32_MIN;
-  static int cache_soc = -1;
-  static uint32_t cache_sequence = UINT32_MAX;
-
-  const auto& t = telemetry_get();
-  if (t.sequence() == cache_sequence)
-    return;
-  cache_sequence = t.sequence();
-
-  const auto& d = t.derived();
-  speed.update(d.speedAbsKmh);
-
-  auto rounded = roundf(speed.filteredValue());
-  int power_watt = static_cast<int>(roundf(d.batteryPowerW));
-  int soc = static_cast<int>(roundf(d.batteryPercent));
-
-  if (rounded == cache_speed && power_watt == cache_power_watt && soc == cache_soc)
-    return;
-
-  lvgl_locked([&] {
-    if (rounded != cache_speed) {
-      lv_subject_set_float(&speed_kmh, rounded);
-      lv_subject_set_float(&speed_ms, roundf(rounded / 3.6f));
-      lv_subject_set_float(&speed_mph, roundf(rounded * 0.621371f));
-    }
-    if (power_watt != cache_power_watt) {
-      float pct = fabsf(d.batteryPowerW) / POWER_SCALE_W * 100.0f;
-      lv_subject_set_int(&esc_power_watt, power_watt);
-      lv_subject_set_int(&esc_power_percent, static_cast<int>(constrain(pct, 0.0f, 100.0f)));
-      lv_subject_set_int(&esc_power_state, power_watt < 0 ? -1 : (pct < 40.0f ? 0 : (pct < 75.0f ? 1 : 2)));
-    }
-    if (soc != cache_soc) {
-      lv_subject_set_int(&bat_soc_percent, soc);
-      lv_subject_set_int(&bat_soc_state, soc < 20 ? 0 : (soc < 50 ? 1 : 2));
-      lv_subject_set_float(&bat_voltage, t.values().voltageIn);
-    }
-  });
-
-  cache_speed = rounded;
-  cache_power_watt = power_watt;
-  cache_soc = soc;
+  ui_bindings_publish(telemetry_get());
 }
 
 void task_automations()
@@ -109,6 +55,7 @@ void task_wled()
 
 void task_settings()
 {
+  settings_bindings_poll();
   settings_tick();
 }
 
@@ -194,13 +141,23 @@ void setup()
   lv_screen_load(boot_red_create());
 
   lvgl_mutex = xSemaphoreCreateMutex();
+  ui_bindings_begin();
 
   // settings, and the modules that read them
   settings_begin();
   settings_on_change([](const settings::Settings& s) {
     telemetry_set_can_id(s.vesc_can_id);
     wled_service_apply(s);
+    dash::Scales scales;
+    scales.powerW = s.power_scale_w;
+    scales.regenW = s.regen_scale_w;
+    scales.motorWarnC = s.motor_warn_c;
+    scales.motorMaxC = s.motor_max_c;
+    scales.fetWarnC = s.fet_warn_c;
+    scales.fetMaxC = s.fet_max_c;
+    ui_bindings_set_scales(scales);
   });
+  settings_bindings_begin();
 
   xTaskCreatePinnedToCoreWithCaps(
       [](void*) {
@@ -214,10 +171,10 @@ void setup()
 
   // tasks
   runtime.onTick(task_vesc_io);
-  runtime.onRepeat(Hz(30), task_vesc_uidata);
+  runtime.onRepeat(Hz(30), task_ui_publish);
   runtime.onRepeat(Hz(4), task_automations);
   runtime.onRepeat(Hz(8), task_wled);
-  runtime.onRepeat(Hz(1), task_settings);
+  runtime.onRepeat(Hz(10), task_settings);
   runtime.onRepeat(Hz(60), task_vehicle);
 
   // debugging

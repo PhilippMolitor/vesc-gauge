@@ -14,8 +14,10 @@
 		<float name="speed_kmh" value="0" />
 		<float name="speed_mph" value="0" />
 
-		<int name="esc_power_watt" value="0" />
+		<int name="esc_power_watt" value="0" help="Battery power in W, negative while regenerating" />
+		<float name="esc_power_kw" value="0" help="Battery power in kW, one decimal, negative while regenerating" />
 		<int name="esc_power_percent" value="0" min_value="0" max_value="100" />
+		<int name="esc_regen_percent" value="0" min_value="0" max_value="100" />
 		<int
 			name="esc_power_state"
 			value="0"
@@ -23,6 +25,24 @@
 			max_value="2"
 			help="-1 = recuperating, 0=low output, 1=mid output, 2=high output"
 		/>
+		<int name="esc_duty_percent" value="0" min_value="0" max_value="100" />
+		<int name="esc_duty_state" value="0" min_value="0" max_value="2" help="0=normal 1=high 2=near the limit" />
+		<int name="esc_fault" value="0" help="VESC fault code, 0 for none" />
+
+		<int name="temp_motor" value="0" help="Motor temperature in °C" />
+		<int name="temp_fet" value="0" help="Controller (FET) temperature in °C" />
+		<int name="temp_motor_percent" value="0" min_value="0" max_value="100" help="Motor temperature as percent of its max" />
+		<int name="temp_fet_percent" value="0" min_value="0" max_value="100" help="FET temperature as percent of its max" />
+		<int name="temp_motor_state" value="0" min_value="0" max_value="2" help="0=normal 1=warm 2=hot" />
+		<int name="temp_fet_state" value="0" min_value="0" max_value="2" help="0=normal 1=warm 2=hot" />
+
+		<float name="trip_km" value="0" />
+		<float name="trip_wh" value="0" />
+		<float name="trip_wh_regen" value="0" />
+		<float name="trip_wh_km" value="0" />
+
+		<int name="link_state" value="0" min_value="0" max_value="3" help="0=waiting 1=ok 2=stale 3=lost" />
+		<int name="veh_moving" value="0" min_value="0" max_value="1" />
 
 		<!-- Peripheral states -->
 		<int name="periph_headlight" value="0" min_value="0" max_value="1" />
@@ -34,22 +54,87 @@
 		<int name="periph_breaklight_enabled" value="0" min_value="0" max_value="1" />
 
 		<!-- ui settings -->
-		<int name="ui_speed_unit" value="0" help="0=m/s 1=km/h 2=mph" />
+		<int name="ui_speed_unit" value="1" help="0=m/s 1=km/h 2=mph" />
+		<int name="ui_page" value="0" min_value="0" max_value="4" help="Shown dashboard page" />
+		<!-- settings screen (docs/settings.md, Screen): written by the screen, stored by the firmware -->
+		<int name="set_speed_scale" value="80" min_value="10" max_value="200" help="Speed scale in km/h" />
+		<int name="set_power_scale" value="6000" min_value="500" max_value="30000" help="Power arc full scale in W" />
+		<int name="set_regen_scale" value="2000" min_value="100" max_value="10000" help="Regen arc full scale in W" />
+		<int name="set_motor_warn" value="80" min_value="40" max_value="150" />
+		<int name="set_motor_max" value="100" min_value="40" max_value="150" />
+		<int name="set_fet_warn" value="70" min_value="40" max_value="110" />
+		<int name="set_fet_max" value="85" min_value="40" max_value="110" />
+		<int name="set_vesc_can_id" value="0" min_value="0" max_value="253" help="0: the VESC on UART" />
+
+		<int name="set_wled_enabled" value="1" min_value="0" max_value="1" />
+		<int name="set_wled_channel" value="0" min_value="0" max_value="14" help="0: scan 1 to 14" />
+		<int name="set_auto_enabled" value="1" min_value="0" max_value="1" />
+		<int name="set_auto_fast_kmh" value="40" min_value="10" max_value="150" />
+		<int name="set_auto_regen_w" value="300" min_value="50" max_value="5000" />
+		<int name="set_auto_idle_s" value="5" min_value="1" max_value="120" />
+		<int name="set_auto_speed_bri" value="0" min_value="0" max_value="1" />
+		<!-- per automation state: enabled, preset (0 keep, 1 to 16), brightness (0 off, 1 to 10, 11 keep) -->
+		<int name="set_auto_idle_en" value="1" min_value="0" max_value="1" />
+		<int name="set_auto_idle_preset" value="1" min_value="0" max_value="16" />
+		<int name="set_auto_idle_bri" value="3" min_value="0" max_value="11" />
+		<int name="set_auto_riding_en" value="1" min_value="0" max_value="1" />
+		<int name="set_auto_riding_preset" value="2" min_value="0" max_value="16" />
+		<int name="set_auto_riding_bri" value="6" min_value="0" max_value="11" />
+		<int name="set_auto_fast_en" value="1" min_value="0" max_value="1" />
+		<int name="set_auto_fast_preset" value="3" min_value="0" max_value="16" />
+		<int name="set_auto_fast_bri" value="10" min_value="0" max_value="11" />
+		<int name="set_auto_regen_en" value="1" min_value="0" max_value="1" />
+		<int name="set_auto_regen_preset" value="4" min_value="0" max_value="16" />
+		<int name="set_auto_regen_bri" value="8" min_value="0" max_value="11" />
+		<int name="set_auto_hot_en" value="1" min_value="0" max_value="1" />
+		<int name="set_auto_hot_preset" value="5" min_value="0" max_value="16" />
+		<int name="set_auto_hot_bri" value="10" min_value="0" max_value="11" />
+		<int name="set_auto_lost_en" value="1" min_value="0" max_value="1" />
+		<int name="set_auto_lost_preset" value="0" min_value="0" max_value="16" />
+		<int name="set_auto_lost_bri" value="2" min_value="0" max_value="11" />
+		<int name="set_auto_fault_en" value="1" min_value="0" max_value="1" />
+		<int name="set_auto_fault_preset" value="6" min_value="0" max_value="16" />
+		<int name="set_auto_fault_bri" value="10" min_value="0" max_value="11" />
+
+		<!-- WLED live state and manual control (docs/wled.md, Manual control) -->
+		<string name="wled_mac" value="--:--:--:--:--:--" />
+		<int name="wled_state" value="7" min_value="0" max_value="7" help="0 idle 1 riding 2 fast 3 regen 4 hot 5 link lost 6 fault 7 none" />
+		<int name="wled_power" value="1" min_value="0" max_value="1" help="Manual power switch" />
+		<int name="wled_bri" value="5" min_value="1" max_value="10" help="Manual brightness level" />
+		<int name="wled_test" value="0" min_value="0" max_value="7" help="Test button: state + 1, the firmware sends that look and resets it to 0" />
 	</subjects>
 
 	<consts>
 		<!-- dark color scheme (default) -->
 		<color name="fg_main" value="0xfff" />
 		<color name="fg_dimmed" value="0xc9c9c9" />
+		<color name="fg_muted" value="0x6a6a6a" />
 		<color name="bg_main" value="0x000" />
 		<color name="bg_content" value="0x222" />
 
 		<color name="bg_accent" value="0xb70202" />
+
+		<!-- gauge colours -->
+		<color name="power_low" value="0x009a00" />
+		<color name="power_mid" value="0xd39111" />
+		<color name="power_high" value="0xd02626" />
+		<color name="regen" value="0x19c3d6" />
+		<color name="warn" value="0xd39111" />
+		<color name="hot" value="0xd02626" />
 	</consts>
 
-	<styles>
-		<!-- Add <style> tags here -->
-	</styles>
+	<fonts>
+		<!-- display font -->
+		<tiny_ttf name="manrope_md" size="24" src_path="fonts/manrope-regular.ttf" />
+		<tiny_ttf name="manrope_bold_md" size="24" src_path="fonts/manrope-bold.ttf" />
+
+		<!-- big accent font -->
+		<tiny_ttf name="crixus_italic_md" size="16" src_path="fonts/crixus-expanded-italic.ttf" />
+		<tiny_ttf name="crixus_italic_lg" size="24" src_path="fonts/crixus-expanded-italic.ttf" />
+		<tiny_ttf name="crixus_italic_xxl" size="32" src_path="fonts/crixus-expanded-italic.ttf" />
+		<tiny_ttf name="crixus_italic_3xl" size="56" src_path="fonts/crixus-expanded-italic.ttf" />
+		<tiny_ttf name="crixus_italic_4xl" size="184" src_path="fonts/crixus-expanded-italic.ttf" />
+	</fonts>
 
 	<images>
 		<data name="yaiba_logo" src_path="images/yaiba-logo.png" file_format="png" color_format="rgb565" />
@@ -61,15 +146,51 @@
 		/>
 	</images>
 
-	<fonts>
-		<!-- display font -->
-		<tiny_ttf name="manrope_md" size="24" src_path="fonts/manrope-regular.ttf" />
-		<tiny_ttf name="manrope_bold_md" size="24" src_path="fonts/manrope-bold.ttf" />
+	<styles>
+		<!-- plain container: no background, border, padding or scrolling look -->
+		<style name="bare" bg_opa="0" border_width="0" pad_all="0" radius="0" />
+		<!-- a dashboard page: black ground under the pager -->
+		<style name="page" bg_color="#bg_main" bg_opa="255" />
 
-		<!-- big accent font -->
-		<tiny_ttf name="crixus_italic_md" size="16" src_path="fonts/crixus-expanded-italic.ttf" />
-		<tiny_ttf name="crixus_italic_lg" size="24" src_path="fonts/crixus-expanded-italic.ttf" />
-		<tiny_ttf name="crixus_italic_xxl" size="32" src_path="fonts/crixus-expanded-italic.ttf" />
-		<tiny_ttf name="crixus_italic_4xl" size="184" src_path="fonts/crixus-expanded-italic.ttf" />
-	</fonts>
+		<!-- text -->
+		<style name="txt_value" text_color="#fg_main" text_font="crixus_italic_lg" />
+		<style name="txt_label" text_color="#fg_dimmed" text_font="crixus_italic_md" />
+		<style name="txt_muted" text_color="#fg_muted" text_font="crixus_italic_md" />
+		<style name="txt_warm" text_color="#warn" />
+		<style name="txt_hot" text_color="#hot" />
+
+		<!-- the brand accent bar on the left of a block -->
+		<style name="accent_bar" bg_color="#bg_accent" bg_opa="255" border_width="0" radius="0" />
+
+		<!-- arcs: square ends, no knob -->
+		<style name="gauge_arc_main" radius="0" arc_opa="0" arc_rounded="false" pad_all="0" />
+		<style name="gauge_arc_track" arc_color="#bg_content" arc_opa="255" arc_rounded="false" />
+		<style name="gauge_arc_indicator" arc_rounded="false" />
+		<style name="gauge_arc_knob" bg_opa="0" pad_all="0" />
+		<style name="arc_power_low" arc_color="#power_low" />
+		<style name="arc_power_mid" arc_color="#power_mid" />
+		<style name="arc_power_high" arc_color="#power_high" />
+		<style name="arc_regen" arc_color="#regen" />
+
+		<!-- bars: square, dark track -->
+		<style name="gauge_bar_main" bg_color="#bg_content" bg_opa="255" radius="0" border_width="0" pad_all="0" />
+		<style name="gauge_bar_indicator" bg_color="#fg_main" bg_opa="255" radius="0" />
+		<style name="bar_warm" bg_color="#warn" />
+		<style name="bar_hot" bg_color="#hot" />
+		<style name="bar_ok" bg_color="#power_low" />
+		<!-- settings screen -->
+		<style name="set_bare" bg_opa="0" border_width="0" pad_all="0" radius="0" shadow_width="0" outline_width="0" />
+		<style name="set_bar" bg_color="#bg_accent" bg_opa="255" border_width="0" radius="0" />
+		<style name="set_rule" bg_color="#bg_content" bg_opa="255" border_width="0" radius="0" />
+		<style name="set_caption" text_color="#fg_dimmed" text_font="crixus_italic_md" />
+		<style name="set_value" text_color="#fg_main" text_font="crixus_italic_lg" />
+		<style name="set_title" text_color="#fg_main" text_font="crixus_italic_xxl" />
+		<style name="set_btn" bg_color="#bg_content" bg_opa="255" border_width="0" radius="0" shadow_width="0" text_color="#fg_main" text_font="crixus_italic_lg" />
+		<style name="set_btn_pressed" bg_color="#bg_accent" />
+		<style name="set_dropdown" bg_color="#bg_content" bg_opa="255" border_width="0" radius="0" text_color="#fg_main" text_font="crixus_italic_md" pad_ver="8" pad_hor="10" />
+		<style name="set_no_symbol" text_opa="0" />
+		<style name="set_switch" bg_color="#bg_content" bg_opa="255" radius="0" />
+		<style name="set_switch_on" bg_color="#bg_accent" bg_opa="255" radius="0" />
+		<style name="set_knob" bg_color="#fg_main" radius="0" pad_all="-4" />
+	</styles>
 </globals>

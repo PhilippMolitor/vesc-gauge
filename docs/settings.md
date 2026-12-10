@@ -27,9 +27,11 @@ One `Settings` struct with defaults in its initialisers. Every field has a range
 
 ## Screen
 
-The settings screen is a vertical list of groups on the round display, reached from the last dashboard page and only while `veh_moving` is 0.
-Each control binds to a settings subject (`set_speed_unit`, `set_wled_channel`, `set_auto_<state>_preset`, ...). The firmware observes those subjects, clamps the value, writes it back if clamping changed it, and marks the settings dirty.
-The WLED group also shows the gauge's own ESP-NOW MAC address to enter in WLED, and a test button per state that sends that state's look once.
+The settings screen (`screens/settings_screen.xml`) is one vertical list, centred on the round display, reached from the last dashboard page and only while `veh_moving` is 0. Groups: WLED, automations (with one block per state), gauge, VESC, and a back button.
+Numbers use minus and plus steppers (`subject_increment_event` with the field's range), choices use dropdowns, on and off use switches: nothing needs a keyboard.
+Each control binds to a settings subject: `ui_speed_unit`, `set_speed_scale`, `set_wled_channel`, `set_auto_<state>_en`, `set_auto_<state>_preset`, `set_auto_<state>_bri`, ... (all in `lib/ui/globals.xml`).
+`settings_bindings_poll` (`src/ui_bindings/`, 10 Hz) compares every settings subject with the value it last wrote; on a difference it stores the change through `settings_update`, which clamps it, and writes the clamped values back. It also stores `ui_page` as the last page, and `settings_bindings_begin` restores that page at boot.
+The WLED group also shows the gauge's own ESP-NOW MAC address (`wled_mac`) to enter in WLED, the active automation state (`wled_state`), the manual power switch and brightness slider, and a test button per state that sends that state's look once (`wled_test`).
 
 ## Storage
 

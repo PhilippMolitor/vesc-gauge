@@ -1,0 +1,40 @@
+<component>
+	<api>
+		<prop name="caption" type="string" default="STATE" />
+		<prop name="enabled" type="subject" />
+		<prop name="preset" type="subject" />
+		<prop name="brightness" type="subject" />
+		<prop name="test_value" type="int" default="1" />
+	</api>
+
+	<view extends="lv_obj" width="340" height="content" flex_flow="column" style_pad_row="0" scrollable="false">
+		<style name="set_bare" />
+		<lv_obj width="100%" height="48" scrollable="false">
+			<style name="set_bare" />
+			<lv_obj width="4" height="24" align="left_mid">
+				<style name="set_bar" />
+			</lv_obj>
+			<lv_label text="$caption" align="left_mid" x="14">
+				<style name="set_value" />
+			</lv_label>
+			<lv_button width="76" height="36" align="right_mid" x="-76">
+				<style name="set_btn" />
+				<style name="set_btn_pressed" selector="main|pressed" />
+				<lv_label text="TEST" align="center" style_text_font="crixus_italic_md" />
+				<subject_set_int_event subject="wled_test" trigger="clicked" value="$test_value" />
+			</lv_button>
+			<lv_switch width="64" height="32" align="right_mid" bind_checked="$enabled">
+				<style name="set_switch" selector="main" />
+				<style name="set_switch" selector="indicator" />
+				<style name="set_switch_on" selector="indicator|checked" />
+				<style name="set_knob" selector="knob" />
+			</lv_switch>
+		</lv_obj>
+		<set_choice caption="PRESET" options="KEEP&#10;1&#10;2&#10;3&#10;4&#10;5&#10;6&#10;7&#10;8&#10;9&#10;10&#10;11&#10;12&#10;13&#10;14&#10;15&#10;16" subject="$preset" />
+		<set_choice caption="BRIGHTNESS" options="OFF&#10;1&#10;2&#10;3&#10;4&#10;5&#10;6&#10;7&#10;8&#10;9&#10;10&#10;KEEP" subject="$brightness" />
+	</view>
+
+	<previews>
+		<preview width="360" height="170" style_bg_color="0x000" />
+	</previews>
+</component>

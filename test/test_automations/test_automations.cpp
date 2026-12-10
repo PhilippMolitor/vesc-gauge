@@ -141,12 +141,12 @@ static void test_regen_needs_300ms_and_leaves_at_half()
   r.tick(); // 250 ms
   assert_state(State::RIDING, r.engine.state());
   assert_cmds({ PRESET_4, BRIGHTNESS_8 }, r.tick()); // 500 ms
-  assert_state(State::REGEN, r.engine.state());
+  assert_state(State::REGENERATING, r.engine.state());
 
   r.run_ms(1000);
   r.in.battery_power_w = -200; // still below half the threshold
   r.tick();
-  assert_state(State::REGEN, r.engine.state());
+  assert_state(State::REGENERATING, r.engine.state());
   r.in.battery_power_w = -100;
   r.tick();
   assert_state(State::RIDING, r.engine.state());
@@ -175,18 +175,18 @@ static void test_hot_from_either_sensor_with_hysteresis()
   r.tick();
   r.in.temp_fet_c = 70;
   assert_cmds({ PRESET_5, BRIGHTNESS_10 }, r.tick());
-  assert_state(State::HOT, r.engine.state());
+  assert_state(State::OVERHEATED, r.engine.state());
   r.run_ms(2000);
   r.in.temp_fet_c = 66; // not 5 below yet
   r.tick();
-  assert_state(State::HOT, r.engine.state());
+  assert_state(State::OVERHEATED, r.engine.state());
   r.in.temp_fet_c = 64;
   r.tick();
   assert_state(State::RIDING, r.engine.state());
 
   r.in.temp_motor_c = 80;
   r.tick();
-  assert_state(State::HOT, r.engine.state());
+  assert_state(State::OVERHEATED, r.engine.state());
 }
 
 static void test_link_lost_keeps_preset_and_dims()
@@ -303,7 +303,7 @@ static void test_test_look_sends_full_look_and_pauses()
   r.in.speed_kmh = 10;
   r.tick();
   wled_wizmote_cmd out[MAX_COMMANDS];
-  size_t n = r.engine.test_look(State::HOT, out, MAX_COMMANDS);
+  size_t n = r.engine.test_look(State::OVERHEATED, out, MAX_COMMANDS);
   assert_cmds({ POWER_ON, PRESET_5, BRIGHTNESS_10 }, std::vector<uint8_t>(out, out + n));
   TEST_ASSERT_TRUE(r.engine.paused());
   TEST_ASSERT_EQUAL(0, r.engine.test_look(State::NONE, out, MAX_COMMANDS));

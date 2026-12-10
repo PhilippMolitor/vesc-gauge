@@ -32,9 +32,9 @@ The full design language, colours and type scale are in `docs/ui.md`, The look.
 | Screen | Shows | State |
 | --- | --- | --- |
 | Boot | Brand bar, logo, `INITIALIZING...`, fades to the dashboards after 8 s | Ready (`boot_red` is the one shown; `boot` is the black variant) |
-| Dashboards | Swipe left and right between dashboard pages; the last page shown comes back after a reboot | Planned (docs/ui.md, Dashboards) |
-| Pocket bike dashboard | Speed as the hero number, power out and regen as one arc around the left, battery around the right, motor and controller temperature, a fault banner | Planned |
-| Other dashboards | Trip (distance, energy used and regenerated, Wh/km), temperatures, a minimal speed-only page | Planned |
+| Dashboards | Swipe left and right between dashboard pages | Ready; bringing the last page back after a reboot waits for settings (docs/ui.md, Dashboards) |
+| Pocket bike dashboard | Speed as the hero number, power out and regen as one arc around the left, battery around the right, power in kW, motor and controller temperature, voltage, a fault banner | Ready, checked in screenshots, not yet on the display |
+| Other dashboards | Trip (distance, energy used and regenerated, Wh/km), thermal (bars against limits, duty), a minimal speed-only page | Ready, checked in screenshots, not yet on the display |
 | Settings | Units, gauge scales, temperature limits, VESC link, WLED link and automations | Planned (docs/settings.md) |
 
 A dashboard never moves while the rider uses it: link lost, fault and warnings are overlays or colour changes, not new rows.

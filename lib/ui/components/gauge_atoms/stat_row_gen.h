@@ -1,9 +1,9 @@
 /**
- * @file main_gen.h
+ * @file stat_row_gen.h
  */
 
-#ifndef MAIN_H
-#define MAIN_H
+#ifndef LVGL_PRO_STAT_ROW_GEN_H
+#define LVGL_PRO_STAT_ROW_GEN_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -15,13 +15,11 @@ extern "C" {
 
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE
     #include "lvgl.h"
-    #include "lvgl_private.h"
 #else
     #include "lvgl/lvgl.h"
-    #include "lvgl/lvgl_private.h"
 #endif
 
-#ifdef LV_USE_XML
+#if defined(LV_USE_XML) && LV_USE_XML
     #include "lv_xml/lv_xml.h"
 #endif
 
@@ -37,9 +35,7 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-
-
-lv_obj_t * main_create(void);
+lv_obj_t * stat_row_create(lv_obj_t * parent, const char * caption, lv_subject_t * value_subject, const char * fmt);
 
 /**********************
  *      MACROS
@@ -49,4 +45,4 @@ lv_obj_t * main_create(void);
 } /*extern "C"*/
 #endif
 
-#endif /*MAIN_H*/
+#endif /*LVGL_PRO_STAT_ROW_GEN_H*/

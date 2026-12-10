@@ -61,4 +61,5 @@ Defaults: `idle` preset 1 at level 3, `riding` preset 2 at level 6, `fast` prese
 
 ### Manual control
 
-The settings screen's WLED page has a power switch and a brightness slider. Using them pauses the automations until the vehicle changes state, so a manual choice is not overwritten at the next tick.
+The settings screen's WLED group has a power switch and a brightness slider. Using them, or a state's test button, pauses the automations until the vehicle changes state, so a manual choice is not overwritten at the next tick. The next state then sends its whole look, since WLED may show anything after manual use.
+Turning WLED off in settings drops queued commands and sends nothing; turning automations off stops them, and turning them on again sends the current look in full.

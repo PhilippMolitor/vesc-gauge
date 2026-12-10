@@ -15,8 +15,8 @@ enum class State : uint8_t {
   IDLE = 0,
   RIDING,
   FAST,
-  REGEN,
-  HOT,
+  REGENERATING,
+  OVERHEATED,
   LINK_LOST,
   FAULT,
   NONE, // nothing chosen yet (boot) or every state turned off

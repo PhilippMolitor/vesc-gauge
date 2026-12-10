@@ -1,0 +1,20 @@
+<component>
+	<view width="480" height="480" scrollable="false">
+		<style name="bare" />
+		<style name="page" />
+		<lv_label text="TRIP" align="top_mid" y="70">
+			<style name="txt_muted" />
+		</lv_label>
+		<lv_obj width="content" height="content" align="center" y="10" flex_flow="column" style_pad_row="8" scrollable="false">
+			<style name="bare" />
+			<stat_row caption="DIST KM" value_subject="trip_km" fmt="%.1f" />
+			<stat_row caption="USED WH" value_subject="trip_wh" fmt="%.0f" />
+			<stat_row caption="REGEN WH" value_subject="trip_wh_regen" fmt="%.0f" />
+			<stat_row caption="WH / KM" value_subject="trip_wh_km" fmt="%.1f" />
+		</lv_obj>
+	</view>
+
+	<previews>
+		<preview width="480" height="480" style_radius="240" style_bg_color="0x000" />
+	</previews>
+</component>

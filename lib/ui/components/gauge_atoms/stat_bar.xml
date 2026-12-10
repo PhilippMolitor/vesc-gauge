@@ -1,0 +1,31 @@
+<component>
+	<api>
+		<prop name="caption" type="string" default="LABEL" />
+		<prop name="value_subject" type="subject" />
+		<prop name="percent_subject" type="subject" />
+		<prop name="state_subject" type="subject" />
+		<prop name="fmt" type="string" default="%d°C" />
+	</api>
+
+	<view extends="lv_obj" width="340" height="66" scrollable="false">
+		<style name="bare" />
+		<lv_label text="$caption" align="top_left">
+			<style name="txt_label" />
+		</lv_label>
+		<lv_label bind_text="$value_subject" bind_text-fmt="$fmt" align="top_right" style_pad_right="8">
+			<style name="txt_value" />
+			<bind_style name="txt_warm" subject="$state_subject" ref_value="1" />
+			<bind_style name="txt_hot" subject="$state_subject" ref_value="2" />
+		</lv_label>
+		<lv_bar width="100%" height="14" align="bottom_mid" min_value="0" max_value="100" bind_value="$percent_subject">
+			<style name="gauge_bar_main" selector="main" />
+			<style name="gauge_bar_indicator" selector="indicator" />
+			<bind_style name="bar_warm" subject="$state_subject" ref_value="1" selector="indicator" />
+			<bind_style name="bar_hot" subject="$state_subject" ref_value="2" selector="indicator" />
+		</lv_bar>
+	</view>
+
+	<previews>
+		<preview width="360" height="80" style_bg_color="0x000" />
+	</previews>
+</component>

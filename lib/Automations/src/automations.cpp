@@ -13,9 +13,9 @@ const char* state_name(State state)
     return "riding";
   case State::FAST:
     return "fast";
-  case State::REGEN:
+  case State::REGENERATING:
     return "regen";
-  case State::HOT:
+  case State::OVERHEATED:
     return "hot";
   case State::LINK_LOST:
     return "link_lost";
@@ -109,10 +109,10 @@ State Engine::candidate(uint32_t now) const
     return State::FAULT;
   if (m_link_lost && enabled(State::LINK_LOST))
     return State::LINK_LOST;
-  if (m_hot && enabled(State::HOT))
-    return State::HOT;
-  if (m_regen && enabled(State::REGEN))
-    return State::REGEN;
+  if (m_hot && enabled(State::OVERHEATED))
+    return State::OVERHEATED;
+  if (m_regen && enabled(State::REGENERATING))
+    return State::REGENERATING;
   if (m_fast && enabled(State::FAST))
     return State::FAST;
   if (m_riding && enabled(State::RIDING))
