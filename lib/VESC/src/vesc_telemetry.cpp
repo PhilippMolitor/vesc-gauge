@@ -1,0 +1,151 @@
+#include "vesc_telemetry.h"
+
+#include <cmath>
+
+#include "vesc_codec.h"
+
+namespace vesc {
+
+const char* linkName(Link link) noexcept
+{
+  switch (link) {
+  case Link::WAITING: return "waiting";
+  case Link::OK: return "ok";
+  case Link::STALE: return "stale";
+  case Link::LOST: return "lost";
+  }
+  return "unknown";
+}
+
+Derived derive(const SetupValues& v) noexcept
+{
+  Derived d {};
+  d.speedMs = v.speed;
+  d.speedKmh = v.speed * 3.6f;
+  d.speedAbsKmh = std::fabs(d.speedKmh);
+  d.batteryPowerW = v.voltageIn * v.currentIn;
+  float pct = v.batteryLevel * 100.0f;
+  d.batteryPercent = pct < 0.0f ? 0.0f : (pct > 100.0f ? 100.0f : pct);
+  d.tempMotor = v.tempMotor;
+  d.tempFet = v.tempFet;
+  d.fault = v.fault;
+  return d;
+}
+
+void Telemetry::begin(Client& client, const TelemetryConfig& config) noexcept
+{
+  m_client = &client;
+  m_config = config;
+  m_startMs = client.now();
+  m_link = Link::WAITING;
+  m_hasValues = false;
+  m_hasFirmware = false;
+  m_haveBaseline = false;
+  m_polledOnce = false;
+  m_askedFirmware = false;
+
+  client.listen(Command::GET_VALUES_SETUP_SELECTIVE, [this](const Packet& p) { onSetupValues(p); });
+  client.listen(Command::GET_VALUES_SETUP, [this](const Packet& p) { onSetupValues(p); });
+  client.listen(Command::FW_VERSION, [this](const Packet& p) { onFirmware(p); });
+}
+
+uint32_t Telemetry::ageMs() const noexcept
+{
+  if (!m_client)
+    return 0;
+  const uint32_t since = m_hasValues ? m_lastValuesMs : m_startMs;
+  return static_cast<uint32_t>(m_client->now() - since);
+}
+
+void Telemetry::onSetupValues(const Packet& packet) noexcept
+{
+  SetupValues v;
+  if (!parseSetupValues(packet, v))
+    return;
+
+  const uint32_t t = m_client ? m_client->now() : 0;
+  m_values = v;
+  m_hasValues = true;
+  m_lastValuesMs = t;
+  m_sequence++;
+
+  const Derived previous = m_derived;
+  m_derived = derive(v);
+
+  // Trip counters: deltas since the first reply. A VESC reboot resets its counters; rebase so the
+  // trip keeps what it had instead of going negative.
+  if (!m_haveBaseline) {
+    m_baseWh = v.wh;
+    m_baseWhCharged = v.whCharged;
+    m_baseDistance = v.distanceAbs;
+    m_haveBaseline = true;
+  }
+  if (v.wh < m_baseWh)
+    m_baseWh = v.wh - previous.tripWh;
+  if (v.whCharged < m_baseWhCharged)
+    m_baseWhCharged = v.whCharged - previous.tripWhRegen;
+  if (v.distanceAbs < m_baseDistance)
+    m_baseDistance = v.distanceAbs - previous.tripKm * 1000.0f;
+  m_derived.tripWh = v.wh - m_baseWh;
+  m_derived.tripWhRegen = v.whCharged - m_baseWhCharged;
+  m_derived.tripKm = (v.distanceAbs - m_baseDistance) / 1000.0f;
+
+  updateLink();
+}
+
+void Telemetry::onFirmware(const Packet& packet) noexcept
+{
+  FirmwareInfo fw;
+  if (parseFirmwareInfo(packet, fw)) {
+    m_firmware = fw;
+    m_hasFirmware = true;
+  }
+}
+
+void Telemetry::updateLink() noexcept
+{
+  if (!m_hasValues) {
+    m_link = Link::WAITING;
+    return;
+  }
+  const uint32_t age = ageMs();
+  const Link before = m_link;
+  if (age >= m_config.lostMs)
+    m_link = Link::LOST;
+  else if (age >= m_config.staleMs)
+    m_link = Link::STALE;
+  else
+    m_link = Link::OK;
+
+  // Ask for the firmware again after a loss: the VESC may have been swapped or reflashed.
+  if (m_link == Link::LOST && before != Link::LOST)
+    m_hasFirmware = false;
+}
+
+void Telemetry::tick() noexcept
+{
+  if (!m_client)
+    return;
+  const uint32_t t = m_client->now();
+
+  if (!m_hasFirmware && !m_client->isPending(Command::FW_VERSION)
+      && (!m_askedFirmware || static_cast<uint32_t>(t - m_lastFirmwareAskMs) >= m_config.firmwareRetryMs)) {
+    m_askedFirmware = true;
+    m_lastFirmwareAskMs = t;
+    m_client->request(Command::FW_VERSION, nullptr, m_config.requestTimeoutMs);
+  }
+
+  // Skip a turn while the last poll is pending: nothing piles up behind a slow link.
+  if ((!m_polledOnce || static_cast<uint32_t>(t - m_lastPollMs) >= m_config.pollMs)
+      && !m_client->isPending(Command::GET_VALUES_SETUP_SELECTIVE)) {
+    uint8_t body[4];
+    const size_t n = encodeSelectiveMask(m_config.setupMask, body, sizeof(body));
+    m_polledOnce = true;
+    m_lastPollMs = t;
+    m_client->request(Command::GET_VALUES_SETUP_SELECTIVE, body, n, nullptr, m_config.requestTimeoutMs);
+  }
+
+  updateLink();
+}
+
+}

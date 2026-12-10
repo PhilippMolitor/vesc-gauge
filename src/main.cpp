@@ -15,6 +15,7 @@
 #include "utils/fifo.h"
 #include "utils/macros.h"
 #include "utils/wmavg.h"
+#include "telemetry/telemetry.h"
 #include "vehicle.h"
 #include "wled_esp_now/wled_esp_now.h"
 
@@ -69,32 +70,58 @@ void ui_cb_wled_brightness_set(lv_event_t* e)
 
 // tasks
 
-void task_vesc_poll()
+void task_vesc_io()
 {
-  // TODO: poll actual VESC data
-
-  static uint32_t time_start = millis();
-  uint32_t time_end = millis();
-  float time_elapsed = (time_end - time_start) / 1000.0;
-  if (time_elapsed >= 4.0)
-    time_start = time_end; // reset after 4 seconds
-  float value = 25.0 + 25.0 * sin((PI / 2.0) * time_elapsed);
-  speed.update(value);
+  telemetry_tick();
 }
 
 void task_vesc_uidata()
 {
+  // Default scales until the settings module provides them (docs/settings.md).
+  static constexpr float POWER_SCALE_W = 6000.0f;
+
   static float cache_speed = -1.0f;
+  static int cache_power_watt = INT32_MIN;
+  static int cache_soc = -1;
+  static uint32_t cache_sequence = UINT32_MAX;
+
+  const auto& t = telemetry_get();
+  if (t.sequence() == cache_sequence)
+    return;
+  cache_sequence = t.sequence();
+
+  const auto& d = t.derived();
+  speed.update(d.speedAbsKmh);
 
   auto rounded = roundf(speed.filteredValue());
-  if (rounded != cache_speed) {
-    cache_speed = rounded;
-    lvgl_locked([&] {
+  int power_watt = static_cast<int>(roundf(d.batteryPowerW));
+  int soc = static_cast<int>(roundf(d.batteryPercent));
+
+  if (rounded == cache_speed && power_watt == cache_power_watt && soc == cache_soc)
+    return;
+
+  lvgl_locked([&] {
+    if (rounded != cache_speed) {
       lv_subject_set_float(&speed_kmh, rounded);
       lv_subject_set_float(&speed_ms, roundf(rounded / 3.6f));
       lv_subject_set_float(&speed_mph, roundf(rounded * 0.621371f));
-    });
-  }
+    }
+    if (power_watt != cache_power_watt) {
+      float pct = fabsf(d.batteryPowerW) / POWER_SCALE_W * 100.0f;
+      lv_subject_set_int(&esc_power_watt, power_watt);
+      lv_subject_set_int(&esc_power_percent, static_cast<int>(constrain(pct, 0.0f, 100.0f)));
+      lv_subject_set_int(&esc_power_state, power_watt < 0 ? -1 : (pct < 40.0f ? 0 : (pct < 75.0f ? 1 : 2)));
+    }
+    if (soc != cache_soc) {
+      lv_subject_set_int(&bat_soc_percent, soc);
+      lv_subject_set_int(&bat_soc_state, soc < 20 ? 0 : (soc < 50 ? 1 : 2));
+      lv_subject_set_float(&bat_voltage, t.values().voltageIn);
+    }
+  });
+
+  cache_speed = rounded;
+  cache_power_watt = power_watt;
+  cache_soc = soc;
 }
 
 void task_wled()
@@ -161,6 +188,11 @@ void task_debug_perfmon()
   ESP_LOGD(LOG_TAG, "psram: %.1fkB free of %.1fkB",
       ESP.getFreePsram() / 1024.0,
       ESP.getPsramSize() / 1024.0);
+
+  const auto stats = telemetry_stats();
+  ESP_LOGD(LOG_TAG, "vesc: link %s, tx %u rx %u matched %u timeouts %u crc %u framing %u refused %u unsolicited %u",
+      vesc::linkName(telemetry_get().link()), stats.framesSent, stats.framesReceived, stats.repliesMatched,
+      stats.timeouts, stats.crcErrors, stats.framingErrors, stats.refused, stats.unsolicited);
 }
 
 void setup()
@@ -171,6 +203,7 @@ void setup()
   // VESC UART
   Serial1.setPins(PIN_SERIAL_RX, PIN_SERIAL_TX);
   Serial1.begin(115200);
+  telemetry_begin(Serial1);
 
   // I2C bus
   Wire.begin(SDA, SCL);
@@ -206,7 +239,7 @@ void setup()
       MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
 
   // tasks
-  runtime.onRepeat(Hz(10), task_vesc_poll);
+  runtime.onTick(task_vesc_io);
   runtime.onRepeat(Hz(30), task_vesc_uidata);
   runtime.onRepeat(Hz(8), task_wled);
   runtime.onRepeat(Hz(60), task_vehicle);

@@ -6,6 +6,7 @@ Where code lives. Entry point: `AGENTS.md`.
 | --- | --- | --- |
 | `src/main.cpp` | `setup`, the task table, glue between modules | no |
 | `src/settings.h` | Board-level constants: IO expander address and pins | yes |
+| `src/telemetry/` | The one VESC client and telemetry on `Serial1`, `telemetry_get()` for every reader (docs/vesc.md, In the firmware) | no |
 | `src/vehicle.*` | Lights and handlebar switches on the PCF8575 (docs/hardware.md) | logic yes, `Vehicle` glue no |
 | `src/wled_esp_now/` | Wi-Fi and ESP-NOW setup, WiZmote packets (docs/wled.md) | no |
 | `src/automations/` | WLED automation engine (docs/wled.md, Automations) | yes |

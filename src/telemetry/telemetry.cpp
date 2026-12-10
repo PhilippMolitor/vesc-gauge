@@ -1,0 +1,65 @@
+#include "telemetry.h"
+
+#include <Arduino.h>
+#include <esp_log.h>
+
+static const char* LOG_TAG = "telemetry";
+
+static vesc::Client client;
+static vesc::Telemetry telemetry;
+
+static uint32_t clock_ms()
+{
+  return millis();
+}
+
+void telemetry_begin(Stream& stream)
+{
+  client.begin(&stream, clock_ms);
+
+  client.listen(vesc::Command::PRINT, [](const vesc::Packet& p) {
+    char text[128];
+    if (vesc::parsePrint(p, text, sizeof(text)))
+      ESP_LOGI(LOG_TAG, "vesc: %s", text);
+  });
+  client.listen(vesc::Command::LISP_PRINT, [](const vesc::Packet& p) {
+    char text[128];
+    if (vesc::parsePrint(p, text, sizeof(text)))
+      ESP_LOGI(LOG_TAG, "vesc lisp: %s", text);
+  });
+  client.listen(vesc::Command::FW_VERSION, [](const vesc::Packet& p) {
+    vesc::FirmwareInfo fw;
+    if (vesc::parseFirmwareInfo(p, fw))
+      ESP_LOGI(LOG_TAG, "vesc firmware %u.%02u on %s", fw.major, fw.minor, fw.hardwareName);
+  });
+
+  telemetry.begin(client);
+}
+
+void telemetry_tick()
+{
+  static vesc::Link last = vesc::Link::WAITING;
+
+  client.poll();
+  telemetry.tick();
+
+  if (telemetry.link() != last) {
+    ESP_LOGI(LOG_TAG, "link %s -> %s", vesc::linkName(last), vesc::linkName(telemetry.link()));
+    last = telemetry.link();
+  }
+}
+
+const vesc::Telemetry& telemetry_get()
+{
+  return telemetry;
+}
+
+vesc::Stats telemetry_stats()
+{
+  return client.stats();
+}
+
+void telemetry_set_can_id(uint8_t can_id)
+{
+  client.setCanId(can_id);
+}
