@@ -133,6 +133,7 @@ extern lv_style_t set_btn;
 extern lv_style_t set_btn_pressed;
 extern lv_style_t set_dropdown;
 extern lv_style_t set_no_symbol;
+extern lv_style_t set_dropdown_list;
 extern lv_style_t set_switch;
 extern lv_style_t set_switch_on;
 extern lv_style_t set_knob;

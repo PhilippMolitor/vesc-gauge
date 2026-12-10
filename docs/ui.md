@@ -53,7 +53,7 @@ The page exposes `window.sim` for agents and scripts:
 | `sim.scale({ power_w, regen_w, motor_warn, motor_max, fet_warn, fet_max })` | Sets gauge scales, as settings would |
 | `sim.subject(name, value)` / `sim.subject(name)` | Sets or reads any int or float subject in `globals.xml`, e.g. `ui_page`, `ui_speed_unit` |
 | `sim.live(false)` | Stops `dash::compute` so subjects set by hand stay |
-| `sim.screen(name)` | `dashboards`, `boot_red`, `boot` |
+| `sim.screen(name)` | `dashboards`, `settings_screen`, `boot_red`, `boot` |
 | `sim.page(n)` | Shows page n without animation |
 
 URL parameters do the same at load: `?preset=hot&page=2&screen=boot_red&mask=0`.

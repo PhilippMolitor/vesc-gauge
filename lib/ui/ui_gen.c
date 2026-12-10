@@ -109,6 +109,7 @@ lv_style_t set_btn;
 lv_style_t set_btn_pressed;
 lv_style_t set_dropdown;
 lv_style_t set_no_symbol;
+lv_style_t set_dropdown_list;
 lv_style_t set_switch;
 lv_style_t set_switch_on;
 lv_style_t set_knob;
@@ -318,6 +319,7 @@ void ui_init_gen(const char * asset_path)
         lv_style_init(&set_btn_pressed);
         lv_style_init(&set_dropdown);
         lv_style_init(&set_no_symbol);
+        lv_style_init(&set_dropdown_list);
         lv_style_init(&set_switch);
         lv_style_init(&set_switch_on);
         lv_style_init(&set_knob);
@@ -402,6 +404,7 @@ void ui_init_gen(const char * asset_path)
         lv_style_set_pad_ver(&set_dropdown, 8);
         lv_style_set_pad_hor(&set_dropdown, 10);
         lv_style_set_text_opa(&set_no_symbol, 0);
+        lv_style_set_max_height(&set_dropdown_list, 220);
         lv_style_set_bg_color(&set_switch, BG_CONTENT);
         lv_style_set_bg_opa(&set_switch, 255);
         lv_style_set_radius(&set_switch, 0);

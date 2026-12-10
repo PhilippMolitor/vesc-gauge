@@ -134,13 +134,15 @@ EMSCRIPTEN_KEEPALIVE void sim_inputs_live(int on)
   s_dirty = true;
 }
 
-// Loads "dashboards", "boot_red" or "boot". Returns 0 for an unknown name.
+// Loads "dashboards", "settings_screen", "boot_red" or "boot". Returns 0 for an unknown name.
 EMSCRIPTEN_KEEPALIVE int sim_load_screen(const char* name)
 {
   if (!name)
     return 0;
   if (!std::strcmp(name, "dashboards"))
     lv_screen_load(dashboards);
+  else if (!std::strcmp(name, "settings_screen"))
+    lv_screen_load(settings_screen);
   else if (!std::strcmp(name, "boot_red"))
     lv_screen_load(boot_red_create());
   else if (!std::strcmp(name, "boot"))

@@ -189,6 +189,8 @@
 		<style name="set_btn_pressed" bg_color="#bg_accent" />
 		<style name="set_dropdown" bg_color="#bg_content" bg_opa="255" border_width="0" radius="0" text_color="#fg_main" text_font="crixus_italic_md" pad_ver="8" pad_hor="10" />
 		<style name="set_no_symbol" text_opa="0" />
+		<!-- an open list stays inside the round panel; longer lists scroll -->
+		<style name="set_dropdown_list" max_height="220" />
 		<style name="set_switch" bg_color="#bg_content" bg_opa="255" radius="0" />
 		<style name="set_switch_on" bg_color="#bg_accent" bg_opa="255" radius="0" />
 		<style name="set_knob" bg_color="#fg_main" radius="0" pad_all="-4" />

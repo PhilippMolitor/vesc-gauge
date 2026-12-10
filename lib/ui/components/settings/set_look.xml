@@ -17,13 +17,13 @@
 			<lv_label text="$caption" align="left_mid" x="14">
 				<style name="set_value" />
 			</lv_label>
-			<lv_button width="76" height="36" align="right_mid" x="-76">
+			<lv_button scroll_on_focus="false" width="76" height="36" align="right_mid" x="-76">
 				<style name="set_btn" />
 				<style name="set_btn_pressed" selector="main|pressed" />
 				<lv_label text="TEST" align="center" style_text_font="crixus_italic_md" />
 				<subject_set_int_event subject="wled_test" trigger="clicked" value="$test_value" />
 			</lv_button>
-			<lv_switch width="64" height="32" align="right_mid" bind_checked="$enabled">
+			<lv_switch scroll_on_focus="false" width="64" height="32" align="right_mid" bind_checked="$enabled">
 				<style name="set_switch" selector="main" />
 				<style name="set_switch" selector="indicator" />
 				<style name="set_switch_on" selector="indicator|checked" />

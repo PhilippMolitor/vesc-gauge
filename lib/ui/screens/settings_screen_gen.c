@@ -117,6 +117,7 @@ lv_obj_t * settings_screen_create(void)
         lv_obj_add_style(lv_label_4, &set_value, 0);
 
         lv_obj_t * lv_slider_0 = lv_slider_create(lv_obj_3);
+        lv_obj_set_flag(lv_slider_0, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_slider_0, 320);
         lv_obj_set_height(lv_slider_0, 10);
         lv_obj_set_align(lv_slider_0, LV_ALIGN_BOTTOM_MID);
@@ -145,30 +146,35 @@ lv_obj_t * settings_screen_create(void)
         lv_obj_t * lv_label_6 = lv_label_create(lv_obj_4);
         lv_label_set_text(lv_label_6, "IDLE");
         lv_obj_set_align(lv_label_6, LV_ALIGN_RIGHT_MID);
+        lv_obj_set_style_pad_right(lv_label_6, 8, 0);
         lv_obj_add_style(lv_label_6, &set_value, 0);
         lv_obj_bind_flag_if_not_eq(lv_label_6, &wled_state, LV_OBJ_FLAG_HIDDEN, 0);
 
         lv_obj_t * lv_label_7 = lv_label_create(lv_obj_4);
         lv_label_set_text(lv_label_7, "RIDING");
         lv_obj_set_align(lv_label_7, LV_ALIGN_RIGHT_MID);
+        lv_obj_set_style_pad_right(lv_label_7, 8, 0);
         lv_obj_add_style(lv_label_7, &set_value, 0);
         lv_obj_bind_flag_if_not_eq(lv_label_7, &wled_state, LV_OBJ_FLAG_HIDDEN, 1);
 
         lv_obj_t * lv_label_8 = lv_label_create(lv_obj_4);
         lv_label_set_text(lv_label_8, "FAST");
         lv_obj_set_align(lv_label_8, LV_ALIGN_RIGHT_MID);
+        lv_obj_set_style_pad_right(lv_label_8, 8, 0);
         lv_obj_add_style(lv_label_8, &set_value, 0);
         lv_obj_bind_flag_if_not_eq(lv_label_8, &wled_state, LV_OBJ_FLAG_HIDDEN, 2);
 
         lv_obj_t * lv_label_9 = lv_label_create(lv_obj_4);
         lv_label_set_text(lv_label_9, "REGEN");
         lv_obj_set_align(lv_label_9, LV_ALIGN_RIGHT_MID);
+        lv_obj_set_style_pad_right(lv_label_9, 8, 0);
         lv_obj_add_style(lv_label_9, &set_value, 0);
         lv_obj_bind_flag_if_not_eq(lv_label_9, &wled_state, LV_OBJ_FLAG_HIDDEN, 3);
 
         lv_obj_t * lv_label_10 = lv_label_create(lv_obj_4);
         lv_label_set_text(lv_label_10, "HOT");
         lv_obj_set_align(lv_label_10, LV_ALIGN_RIGHT_MID);
+        lv_obj_set_style_pad_right(lv_label_10, 8, 0);
         lv_obj_set_style_text_color(lv_label_10, BG_ACCENT, 0);
         lv_obj_add_style(lv_label_10, &set_value, 0);
         lv_obj_bind_flag_if_not_eq(lv_label_10, &wled_state, LV_OBJ_FLAG_HIDDEN, 4);
@@ -176,6 +182,7 @@ lv_obj_t * settings_screen_create(void)
         lv_obj_t * lv_label_11 = lv_label_create(lv_obj_4);
         lv_label_set_text(lv_label_11, "NO LINK");
         lv_obj_set_align(lv_label_11, LV_ALIGN_RIGHT_MID);
+        lv_obj_set_style_pad_right(lv_label_11, 8, 0);
         lv_obj_set_style_text_color(lv_label_11, BG_ACCENT, 0);
         lv_obj_add_style(lv_label_11, &set_value, 0);
         lv_obj_bind_flag_if_not_eq(lv_label_11, &wled_state, LV_OBJ_FLAG_HIDDEN, 5);
@@ -183,6 +190,7 @@ lv_obj_t * settings_screen_create(void)
         lv_obj_t * lv_label_12 = lv_label_create(lv_obj_4);
         lv_label_set_text(lv_label_12, "FAULT");
         lv_obj_set_align(lv_label_12, LV_ALIGN_RIGHT_MID);
+        lv_obj_set_style_pad_right(lv_label_12, 8, 0);
         lv_obj_set_style_text_color(lv_label_12, BG_ACCENT, 0);
         lv_obj_add_style(lv_label_12, &set_value, 0);
         lv_obj_bind_flag_if_not_eq(lv_label_12, &wled_state, LV_OBJ_FLAG_HIDDEN, 6);
@@ -190,6 +198,7 @@ lv_obj_t * settings_screen_create(void)
         lv_obj_t * lv_label_13 = lv_label_create(lv_obj_4);
         lv_label_set_text(lv_label_13, "-");
         lv_obj_set_align(lv_label_13, LV_ALIGN_RIGHT_MID);
+        lv_obj_set_style_pad_right(lv_label_13, 8, 0);
         lv_obj_add_style(lv_label_13, &set_value, 0);
         lv_obj_bind_flag_if_not_eq(lv_label_13, &wled_state, LV_OBJ_FLAG_HIDDEN, 7);
 
@@ -203,7 +212,7 @@ lv_obj_t * settings_screen_create(void)
 
         set_stepper_create(list, "REGEN W", &set_auto_regen_w, "%d", 50, -50, 50, 5000);
 
-        set_stepper_create(list, "IDLE AFTER S", &set_auto_idle_s, "%d", 1, -1, 1, 120);
+        set_stepper_create(list, "IDLE S", &set_auto_idle_s, "%d", 1, -1, 1, 120);
 
         set_toggle_create(list, "SPEED BRIGHTNESS", &set_auto_speed_bri);
 
@@ -221,23 +230,23 @@ lv_obj_t * settings_screen_create(void)
 
         set_look_create(list, "FAULT", &set_auto_fault_en, &set_auto_fault_preset, &set_auto_fault_bri, 7);
 
-        set_header_create(list, "GAUGE");
+        set_header_create(list, "GAUGE SCALES");
 
         set_choice_create(list, "SPEED UNIT", "M/S\nKM/H\nMPH", &ui_speed_unit, 130);
 
-        set_stepper_create(list, "SPEED SCALE", &set_speed_scale, "%d", 10, -10, 10, 200);
+        set_stepper_create(list, "SPEED MAX", &set_speed_scale, "%d", 10, -10, 10, 200);
 
-        set_stepper_create(list, "POWER SCALE W", &set_power_scale, "%d", 500, -500, 500, 30000);
+        set_stepper_create(list, "POWER W", &set_power_scale, "%d", 500, -500, 500, 30000);
 
-        set_stepper_create(list, "REGEN SCALE W", &set_regen_scale, "%d", 100, -100, 100, 10000);
+        set_stepper_create(list, "REGEN W", &set_regen_scale, "%d", 100, -100, 100, 10000);
 
-        set_stepper_create(list, "MOTOR WARN C", &set_motor_warn, "%d", 5, -5, 40, 150);
+        set_stepper_create(list, "MOTOR WARN", &set_motor_warn, "%d", 5, -5, 40, 150);
 
-        set_stepper_create(list, "MOTOR MAX C", &set_motor_max, "%d", 5, -5, 40, 150);
+        set_stepper_create(list, "MOTOR MAX", &set_motor_max, "%d", 5, -5, 40, 150);
 
-        set_stepper_create(list, "FET WARN C", &set_fet_warn, "%d", 5, -5, 40, 110);
+        set_stepper_create(list, "FET WARN", &set_fet_warn, "%d", 5, -5, 40, 110);
 
-        set_stepper_create(list, "FET MAX C", &set_fet_max, "%d", 5, -5, 40, 110);
+        set_stepper_create(list, "FET MAX", &set_fet_max, "%d", 5, -5, 40, 110);
 
         set_header_create(list, "VESC");
 

@@ -52,6 +52,7 @@ lv_obj_t * set_choice_create(lv_obj_t * parent, const char * caption, const char
         lv_obj_add_style(lv_label_0, &set_caption, 0);
 
         lv_obj_t * lv_dropdown_0 = lv_dropdown_create(lv_obj_0);
+        lv_obj_set_flag(lv_dropdown_0, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_dropdown_0, choice_width);
         lv_obj_set_align(lv_dropdown_0, LV_ALIGN_RIGHT_MID);
         lv_dropdown_set_options(lv_dropdown_0, options);
@@ -60,6 +61,7 @@ lv_obj_t * set_choice_create(lv_obj_t * parent, const char * caption, const char
         lv_obj_add_style(lv_dropdown_0, &set_no_symbol, LV_PART_INDICATOR);
         lv_obj_t * lv_dropdown_list_0 = lv_dropdown_get_list(lv_dropdown_0);
         lv_obj_add_style(lv_dropdown_list_0, &set_dropdown, LV_PART_MAIN);
+        lv_obj_add_style(lv_dropdown_list_0, &set_dropdown_list, LV_PART_MAIN);
         lv_obj_add_style(lv_dropdown_list_0, &set_btn_pressed, LV_PART_SELECTED | LV_STATE_CHECKED);
 
         lv_obj_t * lv_obj_1 = lv_obj_create(lv_obj_0);

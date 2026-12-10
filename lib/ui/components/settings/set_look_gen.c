@@ -66,6 +66,7 @@ lv_obj_t * set_look_create(lv_obj_t * parent, const char * caption, lv_subject_t
         lv_obj_add_style(lv_label_0, &set_value, 0);
 
         lv_obj_t * lv_button_0 = lv_button_create(lv_obj_1);
+        lv_obj_set_flag(lv_button_0, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_button_0, 76);
         lv_obj_set_height(lv_button_0, 36);
         lv_obj_set_align(lv_button_0, LV_ALIGN_RIGHT_MID);
@@ -80,6 +81,7 @@ lv_obj_t * set_look_create(lv_obj_t * parent, const char * caption, lv_subject_t
         lv_obj_add_subject_set_int_event(lv_button_0, &wled_test, LV_EVENT_CLICKED, test_value);
 
         lv_obj_t * lv_switch_0 = lv_switch_create(lv_obj_1);
+        lv_obj_set_flag(lv_switch_0, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_switch_0, 64);
         lv_obj_set_height(lv_switch_0, 32);
         lv_obj_set_align(lv_switch_0, LV_ALIGN_RIGHT_MID);

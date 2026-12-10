@@ -52,6 +52,7 @@ lv_obj_t * set_toggle_create(lv_obj_t * parent, const char * caption, lv_subject
         lv_obj_add_style(lv_label_0, &set_caption, 0);
 
         lv_obj_t * lv_switch_0 = lv_switch_create(lv_obj_0);
+        lv_obj_set_flag(lv_switch_0, LV_OBJ_FLAG_SCROLL_ON_FOCUS, false);
         lv_obj_set_width(lv_switch_0, 64);
         lv_obj_set_height(lv_switch_0, 32);
         lv_obj_set_align(lv_switch_0, LV_ALIGN_RIGHT_MID);
