@@ -1,10 +1,16 @@
-set(LV_EDITOR_PROJECT_SOURCES)
 list(
   APPEND
   LV_EDITOR_PROJECT_SOURCES
-  ${CMAKE_CURRENT_LIST_DIR}/components/gauge-atoms/speed_label_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/gauge-atoms/speed_unit_label_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/gauges/gauge_driftline_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_minimal_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_pocket_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_temps_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_trip_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/speed_label_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/speed_unit_label_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_bar_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_readout_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_row_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
@@ -15,6 +21,6 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/yaiba_logo_data.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/boot_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/boot_red_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/screens/main_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/dashboards_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/ui_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/ui.c)

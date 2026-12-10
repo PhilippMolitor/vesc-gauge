@@ -1,10 +1,20 @@
 {
-  "font:manrope_md": "2ec9476452112e0c-770d6d9e3b1e4937",
-  "font:manrope_bold_md": "e3d81c9c96d57acd-6874ad43e491683a",
-  "font:crixus_italic_md": "b58102aab220f0a2-c30ef2d58993a671",
-  "font:crixus_italic_lg": "b58102aab220f0a2-54bdb332b0cffe02",
-  "font:crixus_italic_xxl": "b58102aab220f0a2-7af3953fc42dd70a",
-  "font:crixus_italic_4xl": "b58102aab220f0a2-20fc0fae34c051b6",
-  "image:yaiba_logo": "b64ba07c2d8f7e50-cc780b8ec00627e8",
-  "image:yaiba_logo_black": "68bca15c1fdf392a-288e66e0e30cb8db"
+  "font:manrope_md": "2ec9476452112e0c-dfe8cb7af299df9a",
+  "font:manrope_md:output": "f02b4f670a00c38f",
+  "font:manrope_bold_md": "e3d81c9c96d57acd-2d528a93a32ed469",
+  "font:manrope_bold_md:output": "67472ce1d4301ff4",
+  "font:crixus_italic_md": "b58102aab220f0a2-5d4fafd75507c499",
+  "font:crixus_italic_md:output": "f399636ffc3e5087",
+  "font:crixus_italic_lg": "b58102aab220f0a2-3fb50fd22b83cd5a",
+  "font:crixus_italic_lg:output": "f399636ffc3e5087",
+  "font:crixus_italic_xxl": "b58102aab220f0a2-6abf4097394d9691",
+  "font:crixus_italic_xxl:output": "f399636ffc3e5087",
+  "font:crixus_italic_3xl": "b58102aab220f0a2-0365cfd27fc71f4d",
+  "font:crixus_italic_3xl:output": "f399636ffc3e5087",
+  "font:crixus_italic_4xl": "b58102aab220f0a2-0ed370d8c691d023",
+  "font:crixus_italic_4xl:output": "f399636ffc3e5087",
+  "image:yaiba_logo": "b64ba07c2d8f7e50-aaeb38241a1eb67f",
+  "image:yaiba_logo:output": "cd611343513d3b1b",
+  "image:yaiba_logo_black": "68bca15c1fdf392a-48469a1d8c4070c8",
+  "image:yaiba_logo_black:output": "d9ba42d07a848812"
 }

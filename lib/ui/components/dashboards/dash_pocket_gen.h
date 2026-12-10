@@ -1,9 +1,9 @@
 /**
- * @file speed_label_gen.h
+ * @file dash_pocket_gen.h
  */
 
-#ifndef SPEED_LABEL_H
-#define SPEED_LABEL_H
+#ifndef LVGL_PRO_DASH_POCKET_GEN_H
+#define LVGL_PRO_DASH_POCKET_GEN_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -15,13 +15,11 @@ extern "C" {
 
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE
     #include "lvgl.h"
-    #include "lvgl_private.h"
 #else
     #include "lvgl/lvgl.h"
-    #include "lvgl/lvgl_private.h"
 #endif
 
-#ifdef LV_USE_XML
+#if defined(LV_USE_XML) && LV_USE_XML
     #include "lv_xml/lv_xml.h"
 #endif
 
@@ -37,7 +35,7 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-lv_obj_t * speed_label_create(lv_obj_t * parent);
+lv_obj_t * dash_pocket_create(lv_obj_t * parent);
 
 /**********************
  *      MACROS
@@ -47,4 +45,4 @@ lv_obj_t * speed_label_create(lv_obj_t * parent);
 } /*extern "C"*/
 #endif
 
-#endif /*SPEED_LABEL_H*/
+#endif /*LVGL_PRO_DASH_POCKET_GEN_H*/

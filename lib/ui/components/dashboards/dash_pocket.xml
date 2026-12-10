@@ -1,0 +1,138 @@
+<component>
+	<consts>
+		<int name="arc_size" value="474" />
+		<int name="arc_width" value="14" />
+	</consts>
+
+	<view width="480" height="480" scrollable="false">
+		<style name="bare" />
+		<style name="page" />
+
+		<!-- left arc track: power out grows upwards, regen grows downwards on the same track -->
+		<lv_arc
+			width="#arc_size"
+			height="#arc_size"
+			align="center"
+			bg_start_angle="100"
+			bg_end_angle="260"
+			min_value="0"
+			max_value="100"
+			clickable="false"
+			bind_value="esc_power_percent"
+			style_arc_width="#arc_width"
+			style_arc_width-indicator="#arc_width"
+		>
+			<style name="gauge_arc_main" selector="main" />
+			<style name="gauge_arc_track" selector="main" />
+			<style name="gauge_arc_indicator" selector="indicator" />
+			<style name="arc_power_low" selector="indicator" />
+			<style name="gauge_arc_knob" selector="knob" />
+			<bind_style name="arc_power_mid" subject="esc_power_state" ref_value="1" selector="indicator" />
+			<bind_style name="arc_power_high" subject="esc_power_state" ref_value="2" selector="indicator" />
+		</lv_arc>
+		<lv_arc
+			width="#arc_size"
+			height="#arc_size"
+			align="center"
+			bg_start_angle="100"
+			bg_end_angle="260"
+			mode="reverse"
+			min_value="0"
+			max_value="100"
+			clickable="false"
+			bind_value="esc_regen_percent"
+			style_arc_width="#arc_width"
+			style_arc_width-indicator="#arc_width"
+		>
+			<style name="gauge_arc_main" selector="main" />
+			<style name="gauge_arc_indicator" selector="indicator" />
+			<style name="arc_regen" selector="indicator" />
+			<style name="gauge_arc_knob" selector="knob" />
+		</lv_arc>
+
+		<!-- right arc: battery -->
+		<lv_arc
+			width="#arc_size"
+			height="#arc_size"
+			align="center"
+			bg_start_angle="280"
+			bg_end_angle="80"
+			mode="reverse"
+			min_value="0"
+			max_value="100"
+			clickable="false"
+			bind_value="bat_soc_percent"
+			style_arc_width="#arc_width"
+			style_arc_width-indicator="#arc_width"
+		>
+			<style name="gauge_arc_main" selector="main" />
+			<style name="gauge_arc_track" selector="main" />
+			<style name="gauge_arc_indicator" selector="indicator" />
+			<style name="arc_power_low" selector="indicator" />
+			<style name="gauge_arc_knob" selector="knob" />
+			<bind_style name="arc_power_mid" subject="bat_soc_state" ref_value="1" selector="indicator" />
+			<bind_style name="arc_power_high" subject="bat_soc_state" ref_value="0" selector="indicator" />
+		</lv_arc>
+
+		<!-- arc captions -->
+		<lv_label text="PWR" align="left_mid" x="34" y="-118" style_transform_rotation="-450">
+			<style name="txt_muted" />
+		</lv_label>
+		<lv_label text="BAT" align="right_mid" x="-34" y="-118" style_transform_rotation="450">
+			<style name="txt_muted" />
+		</lv_label>
+
+		<!-- top: power readout with accent bar -->
+		<lv_obj width="content" height="content" align="top_mid" y="62" flex_flow="row" style_pad_column="10" scrollable="false">
+			<style name="bare" />
+			<lv_obj width="6" height="44">
+				<style name="accent_bar" />
+			</lv_obj>
+			<lv_obj width="content" height="content" flex_flow="column" style_pad_row="0" scrollable="false">
+				<style name="bare" />
+				<lv_label text="OUTPUT KW">
+					<style name="txt_label" />
+					<bind_flag_if_eq subject="esc_power_state" flag="hidden" ref_value="-1" />
+				</lv_label>
+				<lv_label text="REGEN KW" style_text_color="#regen">
+					<style name="txt_label" />
+					<bind_flag_if_not_eq subject="esc_power_state" flag="hidden" ref_value="-1" />
+				</lv_label>
+				<lv_label bind_text="esc_power_kw" bind_text-fmt="%+.1f">
+					<style name="txt_value" />
+				</lv_label>
+			</lv_obj>
+		</lv_obj>
+
+		<!-- hero: speed -->
+		<speed_label style_text_font="crixus_italic_4xl" align="center" y="-6" style_pad_right="20">
+			<style name="txt_value" />
+			<style name="txt_value" selector="main" />
+		</speed_label>
+		<speed_unit_label style_text_font="crixus_italic_lg" align="center" y="96">
+			<style name="txt_label" />
+		</speed_unit_label>
+
+		<!-- lower corners: temperatures -->
+		<stat_readout caption="MOTOR" value_subject="temp_motor" state_subject="temp_motor_state" align="bottom_left" x="92" y="-92" />
+		<stat_readout caption="ESC" value_subject="temp_fet" state_subject="temp_fet_state" align="bottom_right" x="-92" y="-92" />
+
+		<!-- bottom: battery voltage -->
+		<lv_label bind_text="bat_voltage" bind_text-fmt="%.1f V" align="bottom_mid" y="-58">
+			<style name="txt_label" />
+		</lv_label>
+
+		<!-- fault banner, shown only with a fault code -->
+		<lv_obj width="100%" height="48" align="bottom_mid" y="-110" scrollable="false">
+			<style name="accent_bar" />
+			<bind_flag_if_eq subject="esc_fault" flag="hidden" ref_value="0" />
+			<lv_label bind_text="esc_fault" bind_text-fmt="FAULT %02d" align="center">
+				<style name="txt_value" />
+			</lv_label>
+		</lv_obj>
+	</view>
+
+	<previews>
+		<preview width="480" height="480" style_radius="240" style_bg_color="0x000" />
+	</previews>
+</component>

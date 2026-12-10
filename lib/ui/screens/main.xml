@@ -1,5 +1,0 @@
-<screen>
-	<view style_bg_color="#bg_main">
-		<gauge_driftline />
-	</view>
-</screen>
