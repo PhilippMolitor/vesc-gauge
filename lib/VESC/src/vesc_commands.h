@@ -152,6 +152,32 @@ size_t encodeHandbrake(float amps, uint8_t* out, size_t capacity) noexcept; // S
 
 // Reply parsers.
 bool parseFirmwareInfo(const Packet& packet, FirmwareInfo& out) noexcept;
+// Thermal limits from GET_MCCONF (docs/vesc.md, Thermal limits). The VESC cuts motor current linearly
+// between start and end; past end it stops with an over-temperature fault. Drive (positive) current
+// starts earlier: accelDecrease pulls both temperatures towards 25 °C, keeping braking for longer.
+struct ThermalLimits {
+  float fetStartC { 0 };
+  float fetEndC { 0 };
+  float motorStartC { 0 };
+  float motorEndC { 0 };
+  float accelDecrease { 0 }; // 0 to 1
+  uint32_t signature { 0 }; // MCCONF_SIGNATURE the reply carried
+};
+
+// One temperature ramp: full current below startC, none from endC.
+struct ThermalRamp {
+  float startC { 0 };
+  float endC { 0 };
+};
+
+// The ramp the VESC applies to drive current: utils_map(l_temp_accel_dec, 0, 1, start, 25) in mc_interface.c.
+ThermalRamp driveRamp(float startC, float endC, float accelDecrease) noexcept;
+
+// GET_MCCONF. The serialized config changes with every firmware; only its first fields matter here.
+// The layout comes from the signature when it is a known one, else from the firmware version (fw may be
+// null). The values must be plausible (0 < start < end <= 200 °C), or the reply is refused.
+bool parseThermalLimits(const Packet& packet, const FirmwareInfo* fw, ThermalLimits& out) noexcept;
+
 // GET_VALUES (all fields up to the payload's end) or GET_VALUES_SELECTIVE (fields of its mask).
 bool parseValues(const Packet& packet, Values& out) noexcept;
 // GET_VALUES_SETUP or GET_VALUES_SETUP_SELECTIVE.

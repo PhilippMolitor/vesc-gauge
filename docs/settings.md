@@ -13,8 +13,8 @@ One `Settings` struct with defaults in its initialisers. Every field has a range
 | Gauge | Speed scale | 10 to 200 km/h | 80 |
 | Gauge | Power scale (full left arc) | 500 to 30000 W | 6000 |
 | Gauge | Regen scale | 100 to 10000 W | 2000 |
-| Gauge | Motor temperature warn, max | 40 to 150 °C | 80, 100 |
-| Gauge | FET temperature warn, max | 40 to 110 °C | 70, 85 |
+| Gauge | Motor temperature warn, max: fallback drive ramp, used only while the VESC's own limits are unknown (docs/vesc.md, Thermal limits) | 40 to 150 °C | 80, 100 |
+| Gauge | FET temperature warn, max: fallback, as above | 40 to 110 °C | 70, 85 |
 | VESC | CAN id to read | 0 (the VESC on UART) to 253 | 0 |
 | WLED | Enabled | on, off | on |
 | WLED | Channel | 0 (scan 1 to 14) or 1 to 14 | 0 |

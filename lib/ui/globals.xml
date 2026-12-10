@@ -32,10 +32,16 @@
 
 		<int name="temp_motor" value="0" help="Motor temperature in °C" />
 		<int name="temp_fet" value="0" help="Controller (FET) temperature in °C" />
-		<int name="temp_motor_percent" value="0" min_value="0" max_value="100" help="Motor temperature as percent of its max" />
-		<int name="temp_fet_percent" value="0" min_value="0" max_value="100" help="FET temperature as percent of its max" />
-		<int name="temp_motor_state" value="0" min_value="0" max_value="2" help="0=normal 1=warm 2=hot" />
-		<int name="temp_fet_state" value="0" min_value="0" max_value="2" help="0=normal 1=warm 2=hot" />
+		<int name="temp_motor_percent" value="0" min_value="0" max_value="100" help="Motor temperature as percent of the temperature where drive power reaches 0" />
+		<int name="temp_fet_percent" value="0" min_value="0" max_value="100" help="FET temperature as percent of the temperature where drive power reaches 0" />
+		<int name="temp_motor_state" value="0" min_value="0" max_value="2" help="0=normal 1=derating (the VESC cuts drive power) 2=cut off (no drive power)" />
+		<int name="temp_fet_state" value="0" min_value="0" max_value="2" help="0=normal 1=derating (the VESC cuts drive power) 2=cut off (no drive power)" />
+		<int name="temp_motor_power_percent" value="100" min_value="0" max_value="100" help="Drive power the motor temperature still allows" />
+		<int name="temp_fet_power_percent" value="100" min_value="0" max_value="100" help="Drive power the FET temperature still allows" />
+		<int name="thermal_state" value="0" min_value="0" max_value="2" help="Worse of motor and FET: 0=normal 1=derating 2=cut off" />
+		<int name="thermal_power_percent" value="100" min_value="0" max_value="100" help="Drive power temperature still allows, the lower of motor and FET" />
+		<int name="thermal_source" value="0" min_value="0" max_value="2" help="What limits power: 0=nothing 1=motor 2=FET" />
+		<int name="temp_limits_vesc" value="0" min_value="0" max_value="1" help="1 when the temperature ramps are the VESC's own, 0 for the settings' fallback" />
 
 		<float name="trip_km" value="0" />
 		<float name="trip_wh" value="0" />

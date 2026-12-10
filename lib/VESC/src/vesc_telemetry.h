@@ -31,6 +31,8 @@ struct TelemetryConfig {
   uint32_t absentPollMs { 500 }; // while no VESC answers (WAITING, LOST): a missing VESC is a normal build
   uint32_t requestTimeoutMs { DEFAULT_TIMEOUT_MS };
   uint32_t firmwareRetryMs { 1000 };
+  uint32_t limitsTimeoutMs { 300 }; // GET_MCCONF is about 500 bytes: 45 ms on the wire at 115200 baud
+  uint32_t limitsRetryMs { 5000 }; // after a timeout
   uint32_t staleMs { 500 };
   uint32_t lostMs { 2000 };
   uint32_t setupMask { TELEMETRY_SETUP_MASK };
@@ -69,6 +71,10 @@ class Telemetry {
   const Derived& derived() const noexcept { return m_derived; }
   bool hasFirmware() const noexcept { return m_hasFirmware; }
   const FirmwareInfo& firmware() const noexcept { return m_firmware; }
+  // The VESC's thermal limits, read once per link-up from its motor config (docs/vesc.md, Thermal limits).
+  // False until read, again after a loss, and for firmware whose config layout is unknown.
+  bool hasLimits() const noexcept { return m_hasLimits; }
+  const ThermalLimits& limits() const noexcept { return m_limits; }
   // Increments on every new values reply: compare to know whether anything changed.
   uint32_t sequence() const noexcept { return m_sequence; }
   // Milliseconds since the last values reply, or since begin() when none came.
@@ -77,6 +83,7 @@ class Telemetry {
   private:
   void onSetupValues(const Packet& packet) noexcept;
   void onFirmware(const Packet& packet) noexcept;
+  void askLimits(uint32_t now) noexcept;
   void updateLink() noexcept;
 
   Client* m_client { nullptr };
@@ -94,6 +101,11 @@ class Telemetry {
   uint32_t m_lastFirmwareAskMs { 0 };
   bool m_polledOnce { false };
   bool m_askedFirmware { false };
+  ThermalLimits m_limits {};
+  bool m_hasLimits { false };
+  bool m_askedLimits { false };
+  bool m_limitsRefused { false }; // a reply came that this firmware's layout cannot be read from
+  uint32_t m_lastLimitsAskMs { 0 };
   // Trip baselines: the VESC's counters at the first reply.
   bool m_haveBaseline { false };
   float m_baseWh { 0 };

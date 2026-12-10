@@ -29,13 +29,25 @@ namespace {
     return clampInt(roundInt(value / scale * 100.0f), 0, 100);
   }
 
-  int tempState(float c, float warn, float max) noexcept
+  // Drive power left on a linear ramp, as the VESC computes it (mc_interface.c, update_override_limits).
+  int rampPowerPercent(float c, float warn, float max) noexcept
   {
+    if (!(max > warn))
+      return c >= max ? 0 : 100;
+    if (c <= warn)
+      return 100;
     if (c >= max)
-      return 2;
-    if (c >= warn)
-      return 1;
-    return 0;
+      return 0;
+    // Round up, so a sliver of power still reads as derating, not cut off. The small offset keeps float
+    // noise (40.000002) from rounding a whole percent up.
+    return clampInt(static_cast<int>(std::ceil((max - c) / (max - warn) * 100.0f - 0.001f)), 1, 99);
+  }
+
+  int thermalOf(int powerPercent) noexcept
+  {
+    if (powerPercent >= 100)
+      return static_cast<int>(Thermal::NORMAL);
+    return static_cast<int>(powerPercent > 0 ? Thermal::DERATING : Thermal::CUT_OFF);
   }
 
   float round1(float v) noexcept { return std::round(finite(v) * 10.0f) / 10.0f; }
@@ -75,8 +87,15 @@ Values compute(const Input& in, const Scales& s, const SessionStats& ses) noexce
   v.tempFet = roundInt(fet);
   v.tempMotorPercent = percentOf(motor, s.motorMaxC);
   v.tempFetPercent = percentOf(fet, s.fetMaxC);
-  v.tempMotorState = tempState(motor, s.motorWarnC, s.motorMaxC);
-  v.tempFetState = tempState(fet, s.fetWarnC, s.fetMaxC);
+  v.tempMotorPowerPercent = rampPowerPercent(motor, s.motorWarnC, s.motorMaxC);
+  v.tempFetPowerPercent = rampPowerPercent(fet, s.fetWarnC, s.fetMaxC);
+  v.tempMotorState = thermalOf(v.tempMotorPowerPercent);
+  v.tempFetState = thermalOf(v.tempFetPowerPercent);
+  const bool fetLimits = v.tempFetPowerPercent < v.tempMotorPowerPercent;
+  v.thermalPowerPercent = fetLimits ? v.tempFetPowerPercent : v.tempMotorPowerPercent;
+  v.thermalState = thermalOf(v.thermalPowerPercent);
+  v.thermalSource = v.thermalPowerPercent >= 100 ? 0 : (fetLimits ? 2 : 1);
+  v.tempLimitsVesc = s.limitsFromVesc ? 1 : 0;
 
   v.batVoltage = round1(in.voltage);
   v.socPercent = clampInt(roundInt(in.batteryPercent), 0, 100);

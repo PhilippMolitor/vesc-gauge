@@ -43,6 +43,9 @@ void Telemetry::begin(Client& client, const TelemetryConfig& config) noexcept
   m_haveBaseline = false;
   m_polledOnce = false;
   m_askedFirmware = false;
+  m_hasLimits = false;
+  m_askedLimits = false;
+  m_limitsRefused = false;
 
   client.listen(Command::GET_VALUES_SETUP_SELECTIVE, [this](const Packet& p) { onSetupValues(p); });
   client.listen(Command::GET_VALUES_SETUP, [this](const Packet& p) { onSetupValues(p); });
@@ -117,9 +120,33 @@ void Telemetry::updateLink() noexcept
   else
     m_link = Link::OK;
 
-  // Ask for the firmware again after a loss: the VESC may have been swapped or reflashed.
-  if (m_link == Link::LOST && before != Link::LOST)
+  // Ask for the firmware and the limits again after a loss: the VESC may have been swapped or reflashed.
+  if (m_link == Link::LOST && before != Link::LOST) {
     m_hasFirmware = false;
+    m_hasLimits = false;
+    m_askedLimits = false;
+    m_limitsRefused = false;
+  }
+}
+
+void Telemetry::askLimits(uint32_t now) noexcept
+{
+  m_askedLimits = true;
+  m_lastLimitsAskMs = now;
+  m_client->request(
+      Command::GET_MCCONF, nullptr, 0,
+      [this](Status status, const Packet& reply) {
+        if (status != Status::OK)
+          return; // timed out or cancelled: tick() asks again after limitsRetryMs
+        ThermalLimits limits;
+        if (parseThermalLimits(reply, m_hasFirmware ? &m_firmware : nullptr, limits)) {
+          m_limits = limits;
+          m_hasLimits = true;
+        } else {
+          m_limitsRefused = true;
+        }
+      },
+      m_config.limitsTimeoutMs);
 }
 
 void Telemetry::tick() noexcept
@@ -148,6 +175,12 @@ void Telemetry::tick() noexcept
   }
 
   updateLink();
+
+  // Limits once per link-up, after the firmware so an unknown config layout can fall back on its version.
+  if (m_link == Link::OK && m_hasFirmware && !m_hasLimits && !m_limitsRefused
+      && !m_client->isPending(Command::GET_MCCONF)
+      && (!m_askedLimits || static_cast<uint32_t>(t - m_lastLimitsAskMs) >= m_config.limitsRetryMs))
+    askLimits(t);
 }
 
 }
