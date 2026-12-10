@@ -16,7 +16,7 @@
 #include "utils/macros.h"
 #include "utils/wmavg.h"
 #include "telemetry/telemetry.h"
-#include "vehicle.h"
+#include "vehicle/vehicle.h"
 #include "wled_esp_now/wled_esp_now.h"
 
 using namespace reactesp;
@@ -25,7 +25,7 @@ static const char* LOG_TAG = "main";
 
 // handles
 static EventLoop runtime;
-static Vehicle vehicle;
+static Vehicle vehicle_io(PCF8575_ADDRESS, Wire);
 static SemaphoreHandle_t lvgl_mutex;
 
 template <typename F>
@@ -149,35 +149,36 @@ void task_wled()
 void task_vehicle()
 {
   static bool initialized = false;
-  static DelayEvent* turnSignalDelayEvent = nullptr;
+  static vehicle::BrakeDetector brake;
 
   if (!initialized) {
-    vehicle.controls.onLightsSet([](bool on) {
-      vehicle.lights.setHeadlight(on);
-      vehicle.lights.setTailLight(on);
+    vehicle_io.onChange([](const vehicle::Lights& lights, const vehicle::Events& events) {
+      const auto turn = lights.turnSignal();
+      const int turn_subject = turn == vehicle::TurnSignal::LEFT ? -1
+          : turn == vehicle::TurnSignal::RIGHT                  ? 1
+          : turn == vehicle::TurnSignal::HAZARD                 ? 2
+                                                                : 0;
+      if (events.lightsChanged)
+        ESP_LOGI(LOG_TAG, "lights %s", lights.lightsOn() ? "on" : "off");
+      if (events.turnSignalChanged)
+        ESP_LOGI(LOG_TAG, "turn signal %d", turn_subject);
+      if (events.profileUp || events.profileDown)
+        ESP_LOGI(LOG_TAG, "profile %s pressed", events.profileUp ? "up" : "down");
+
       lvgl_locked([&] {
-        lv_subject_set_int(&periph_lights_enabled, on ? 1 : 0);
-        lv_subject_set_int(&periph_headlight, on ? 1 : 0);
-        lv_subject_set_int(&periph_taillight, on ? 1 : 0);
+        lv_subject_set_int(&periph_lights_enabled, lights.lightsOn() ? 1 : 0);
+        lv_subject_set_int(&periph_headlight, lights.outputs().headlight ? 1 : 0);
+        lv_subject_set_int(&periph_taillight, lights.outputs().taillight ? 1 : 0);
+        lv_subject_set_int(&periph_breaklight, lights.braking() ? 1 : 0);
+        lv_subject_set_int(&periph_turnsignal, turn_subject);
       });
-    });
-
-    vehicle.controls.onTurnSignalSet([](Vehicle::Lights::TurnSignal signal) {
-      if (turnSignalDelayEvent)
-        turnSignalDelayEvent->remove(&runtime);
-
-      vehicle.lights.setTurnSignal(signal);
-
-      int subject_output = (signal == Vehicle::Lights::TurnSignal::LEFT) ? -1
-          : (signal == Vehicle::Lights::TurnSignal::RIGHT)               ? 1
-                                                                         : 0;
-      lvgl_locked([&] { lv_subject_set_int(&periph_turnsignal, subject_output); });
     });
     initialized = true;
   }
 
-  vehicle.controls.update();
-  vehicle.lights.update();
+  const auto& t = telemetry_get();
+  const bool braking = brake.update(t.values().currentMotor, t.link() == vesc::Link::OK);
+  vehicle_io.update(braking, millis());
 }
 
 void task_debug_perfmon()
@@ -220,7 +221,7 @@ void setup()
   // otherwise the microcontroller will crash.
   wled_esp_now_init();
 
-  vehicle.begin();
+  vehicle_io.begin();
 
   display_init();
   ui_init(NULL);
