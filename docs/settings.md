@@ -16,6 +16,8 @@ One `Settings` struct with defaults in its initialisers. Every field has a range
 | Gauge | Motor temperature warn, max: fallback drive ramp, used only while the VESC's own limits are unknown (docs/vesc.md, Thermal limits) | 40 to 150 °C | 80, 100 |
 | Gauge | FET temperature warn, max: fallback, as above | 40 to 110 °C | 70, 85 |
 | VESC | CAN id to read | 0 (the VESC on UART) to 253 | 0 |
+| VESC | Four profiles (docs/vesc.md, Profiles): motor current and braking current as a share of the VESC's own limit | motor 10 to 100 %, braking 0 to 100 %, steps of 5 | Eco 35/50, City 60/75, Sport 85/100, Max 100/100 |
+| VESC | Default profile: the slot last stored on the VESC, shown as the stored default | 0 to 3, or none | none |
 | WLED | Enabled | on, off | on |
 | WLED | Channel | 0 (scan 1 to 14) or 1 to 14 | 0 |
 | WLED | Automations enabled | on, off | on |
@@ -28,20 +30,21 @@ One `Settings` struct with defaults in its initialisers. Every field has a range
 ## Screen
 
 The settings screen (`screens/settings_screen.xml`) is made for a 2.4 inch round screen used with gloves on a standing bike: few taps, big targets, nothing at the edge. It is reached by swiping down on the dashboards, only while `veh_moving` is 0 (docs/ui.md, Navigation).
-It opens on a menu of six tiles of 160 by 96 px: WLED, AUTO, LOOKS, SCALES, VESC and EXIT. A tile opens one short page with a fixed header; tapping the header, or swiping right, goes back to the menu. A swipe left leaves settings from the menu or any page.
+It opens on a menu of five rows and a Done button: VESC, Gauge, WLED, Automation and Looks. Each row has its current state on the right (the running profile, the speed unit, On or Off). The rows are as wide as the round panel allows at their height (270, 390, 440, 440, 390 and 270 px), so nothing is cut at the rim. A row opens one short page with a title on top and a Back button at the bottom; swiping right goes back to the menu too. A swipe left leaves settings from the menu or any page.
 
 | Page | Holds |
 | --- | --- |
-| WLED | Link on or off, ESP-NOW channel (AUTO or 1 to 14), manual light on or off and brightness, the gauge's own MAC (`wled_mac`) to enter in WLED |
-| AUTO | Automations on or off, the active state (`wled_state`), the fast, regen and idle thresholds, speed brightness |
-| LOOKS | One automation state at a time, chosen with arrows: on or off, a test button that sends that look once (`wled_test`), WLED preset (KEEP or 1 to 16) and brightness (OFF, 1 to 10, KEEP). Never scrolls |
-| SCALES | Speed unit as three buttons, speed, power and regen scales, and the fallback temperatures, marked as in use only while the VESC's own limits are unknown (`temp_limits_vesc`) |
-| VESC | CAN id |
+| VESC | The profile picker (Eco, City, Sport, Max), what the VESC runs now and the stored default, the buttons Set until reboot and Set as default, motor and braking percent of the chosen profile, CAN id |
+| Gauge | Speed unit as three buttons, speed, power and regen scales, and the fallback temperatures, marked as in use only while the VESC's own limits are unknown (`temp_limits_vesc`) |
+| WLED | Link on or off, ESP-NOW channel (Auto or 1 to 14), manual light on or off and brightness, the gauge's own MAC (`wled_mac`) to enter in WLED |
+| Automation | Automations on or off, the active state (`wled_state`), the fast, regen and idle thresholds, speed brightness |
+| Looks | One automation state at a time, chosen with arrows: on or off, a button that sends that look once (`wled_test`), WLED preset (Keep or 1 to 16) and brightness (Off, 1 to 10, Keep). Never scrolls |
 
-Numbers use a caption over big minus and plus buttons of 96 by 60 px (`set_stepper`, `subject_increment_event` with the field's range); holding a button repeats. Values with names at their ends (AUTO, KEEP, OFF) use `set_pick`. On and off rows flip when tapped anywhere (`set_toggle`). Nothing needs a keyboard, and there are no dropdowns or sliders: a dropdown list is too small, and a sideways drag on a slider would be taken for the exit swipe.
-Each control binds to a settings subject: `ui_speed_unit`, `set_speed_scale`, `set_wled_channel`, `set_auto_<state>_en`, `set_auto_<state>_preset`, `set_auto_<state>_bri`, ... (all in `lib/ui/globals.xml`).
+Numbers use a caption and a light 40 px value on the left and 64 by 60 px minus and plus buttons on the right (`set_stepper`, `subject_increment_event` with the field's range); holding a button repeats. Values with names at their ends (Auto, Keep, Off) use `set_pick`. On and off rows flip when tapped anywhere (`set_toggle`). Rows are separated by hairlines, not cards. Nothing needs a keyboard, and there are no dropdowns or sliders: a dropdown list is too small, and a sideways drag on a slider would be taken for the exit swipe.
+Each control binds to a settings subject: `ui_speed_unit`, `set_speed_scale`, `set_wled_channel`, `set_auto_<state>_en`, `set_auto_<state>_preset`, `set_auto_<state>_bri`, `set_prof<n>_motor`, `set_prof<n>_brake`, `set_prof_default`, ... (all in `lib/ui/globals.xml`).
 `settings_bindings_poll` (`src/ui_bindings/`, 10 Hz) compares every settings subject with the value it last wrote; on a difference it stores the change through `settings_update`, which clamps it, and writes the clamped values back. It also stores `ui_page` as the last page, and `settings_bindings_begin` restores that page at boot.
-The page shown is `ui_set_page` (0 menu, 1 to 5 the pages) and the look shown is `ui_set_look`; neither is stored. Settings always reopen on the menu.
+The page shown is `ui_set_page` (0 menu, 1 WLED, 2 Automation, 3 Looks, 4 Gauge, 5 VESC) and the look shown is `ui_set_look`; neither is stored. Settings always reopen on the menu.
+The profile buttons are not settings: they send commands to the VESC. `profile_bindings_poll` (`src/ui_bindings/profile_bindings.cpp`) reads the command subject `vesc_prof_cmd` (1 set, 2 set as default) for the slot `ui_prof_sel`, hands it to the headless `vesc::ProfileSwitcher` (docs/vesc.md, Profiles) and publishes the result as `vesc_prof_set_state` and `vesc_prof_def_state` (0 idle, 1 working, 2 done, 3 failed, 4 no link, 5 moving, 6 armed: tap again to store) and the slot the VESC runs as `vesc_prof_active` (−2 not read, −1 custom, 0 to 3 a slot). A stored default is written back into `set_prof_default`.
 
 ## Storage
 
@@ -55,3 +58,4 @@ Version history:
 | Version | Change |
 | --- | --- |
 | 1 | First layout |
+| 2 | Four VESC profiles and the default profile. A version 1 blob migrates with the default profiles |

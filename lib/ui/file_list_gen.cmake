@@ -11,7 +11,10 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_cell_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_readout_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/thermal_alert_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_action_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_info_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_look_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_menu_row_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_page_auto_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_page_head_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_page_looks_gen.c
@@ -20,7 +23,6 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_page_wled_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_pick_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_stepper_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_tile_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_toggle_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/stats/stats_live_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/stats/stats_session_gen.c
@@ -37,8 +39,12 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/hero_crixus_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/hero_michroma_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/hero_mono_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/fonts/manrope_bold_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/manrope_light_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/manrope_regular_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/manrope_regular_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/manrope_regular_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/manrope_regular_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/manrope_semibold_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/michroma_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/michroma_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/share_tech_mono_ttf_data.c

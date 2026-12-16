@@ -76,13 +76,19 @@ shot stats             screens/stats.xml
 shot stats-hot         components/stats/stats_live.xml temp_motor=104 temp_motor_percent=100 temp_motor_state=2 esc_duty_percent=97 esc_duty_state=2 esc_fault=7 link_state=2
 shot stats-session     components/stats/stats_session.xml
 
-# Settings (swipe down from the gauges while standing): the tile menu, then each page through ui_set_page.
-shot settings              screens/settings_screen.xml veh_moving=0
-shot settings-wled         screens/settings_screen.xml veh_moving=0 ui_set_page=1 wled_mac=A0:B1:C2:D3:E4:F5
-shot settings-auto         screens/settings_screen.xml veh_moving=0 ui_set_page=2 wled_state=1
-shot settings-looks        screens/settings_screen.xml veh_moving=0 ui_set_page=3 ui_set_look=5
-shot settings-scales       screens/settings_screen.xml veh_moving=0 ui_set_page=4
-shot settings-vesc         screens/settings_screen.xml veh_moving=0 ui_set_page=5
+# Settings (swipe down from the gauges while standing): the menu, then each page through ui_set_page.
+SET=(veh_moving=0 vesc_prof_active=2 set_prof_default=1)
+shot settings              screens/settings_screen.xml "${SET[@]}"
+shot settings-wled         screens/settings_screen.xml "${SET[@]}" ui_set_page=1 wled_mac=A0:B1:C2:D3:E4:F5
+shot settings-auto         screens/settings_screen.xml "${SET[@]}" ui_set_page=2 wled_state=1
+shot settings-looks        screens/settings_screen.xml "${SET[@]}" ui_set_page=3 ui_set_look=5
+shot settings-scales       screens/settings_screen.xml "${SET[@]}" ui_set_page=4
+shot settings-vesc         screens/settings_screen.xml "${SET[@]}" ui_set_page=5 ui_prof_sel=2
+# the VESC page in the states its buttons and markers can show
+shot settings-vesc-custom  screens/settings_screen.xml veh_moving=0 ui_set_page=5 ui_prof_sel=0 vesc_prof_active=-1 set_prof_default=4
+shot settings-vesc-unread  screens/settings_screen.xml veh_moving=0 ui_set_page=5 ui_prof_sel=3 vesc_prof_active=-2 set_prof_default=4 vesc_prof_set_state=4
+shot settings-vesc-armed   screens/settings_screen.xml "${SET[@]}" ui_set_page=5 ui_prof_sel=1 vesc_prof_def_state=6
+shot settings-vesc-working screens/settings_screen.xml "${SET[@]}" ui_set_page=5 ui_prof_sel=1 vesc_prof_set_state=1
 
 # Boot screen halfway through its animation.
 shot boot-red          screens/boot_red.xml

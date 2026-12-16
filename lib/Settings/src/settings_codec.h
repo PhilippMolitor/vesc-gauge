@@ -11,10 +11,11 @@
 namespace settings {
 
 static constexpr uint32_t MAGIC = 0x54534756; // "VGST" read little-endian
-static constexpr uint16_t VERSION = 1;
+static constexpr uint16_t VERSION = 2;
 static constexpr size_t HEADER_SIZE = 12;
 static constexpr size_t PAYLOAD_SIZE_V1 = 42;
-static constexpr size_t BLOB_MAX = HEADER_SIZE + PAYLOAD_SIZE_V1;
+static constexpr size_t PAYLOAD_SIZE_V2 = PAYLOAD_SIZE_V1 + PROFILE_COUNT * 2 + 1; // adds the VESC profiles
+static constexpr size_t BLOB_MAX = HEADER_SIZE + PAYLOAD_SIZE_V2;
 
 enum class DecodeStatus : uint8_t {
   OK, // current version, read as is

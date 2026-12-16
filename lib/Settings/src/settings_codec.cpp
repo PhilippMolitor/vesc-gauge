@@ -145,12 +145,35 @@ void read_payload_v1(Reader& r, Settings& s)
   s.auto_speed_brightness = r.flag();
 }
 
+// Version 2 adds the VESC profiles after the version 1 fields.
+void write_payload_v2(const Settings& s, Writer& w)
+{
+  write_payload_v1(s, w);
+  for (const auto& p : s.vesc_profiles) {
+    w.u8(p.motor_percent);
+    w.u8(p.brake_percent);
+  }
+  w.u8(s.vesc_profile_default);
+}
+
+void read_payload_v2(Reader& r, Settings& s)
+{
+  read_payload_v1(r, s);
+  for (auto& p : s.vesc_profiles) {
+    p.motor_percent = r.u8();
+    p.brake_percent = r.u8();
+  }
+  s.vesc_profile_default = r.u8();
+}
+
 // Payload size of each known version, index = version. 0: unknown.
 size_t payload_size(uint16_t version)
 {
   switch (version) {
   case 1:
     return PAYLOAD_SIZE_V1;
+  case 2:
+    return PAYLOAD_SIZE_V2;
   default:
     return 0;
   }
@@ -164,7 +187,7 @@ size_t encode(const Settings& s, uint8_t* out, size_t cap)
     return 0;
 
   Writer payload(out + HEADER_SIZE, cap - HEADER_SIZE);
-  write_payload_v1(s, payload);
+  write_payload_v2(s, payload);
 
   Writer header(out, HEADER_SIZE);
   header.u32(MAGIC);
@@ -199,10 +222,14 @@ DecodeStatus decode(const uint8_t* in, size_t len, Settings& out)
 
   Settings s;
   Reader payload(in + HEADER_SIZE, payload_len);
-  // Each version reads its own layout; older ones then migrate step by step (migrate_v1_to_v2, ...).
+  // Each version reads its own layout; fields a version does not have keep their defaults, which is the
+  // whole migration from version 1 to 2.
   switch (version) {
   case 1:
     read_payload_v1(payload, s);
+    break;
+  case 2:
+    read_payload_v2(payload, s);
     break;
   default:
     return DecodeStatus::BAD_LENGTH;

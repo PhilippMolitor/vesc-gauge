@@ -33,6 +33,11 @@ bool clamp(Settings& s)
   clamp_field<uint8_t>(s.fet_max_c, s.fet_warn_c, Limits::FET_TEMP_MAX, changed);
 
   clamp_field<uint8_t>(s.vesc_can_id, 0, Limits::CAN_ID_MAX, changed);
+  for (auto& p : s.vesc_profiles) {
+    clamp_field<uint8_t>(p.motor_percent, Limits::PROFILE_MOTOR_MIN, Limits::PROFILE_MOTOR_MAX, changed);
+    clamp_field<uint8_t>(p.brake_percent, Limits::PROFILE_BRAKE_MIN, Limits::PROFILE_BRAKE_MAX, changed);
+  }
+  clamp_field<uint8_t>(s.vesc_profile_default, 0, PROFILE_NONE, changed);
 
   clamp_field<uint8_t>(s.wled_channel, 0, Limits::CHANNEL_MAX, changed);
   for (auto& a : s.auto_states) {

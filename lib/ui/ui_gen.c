@@ -51,12 +51,18 @@ lv_obj_t * stats = NULL;
  * Fonts
  *----------------*/
 
-lv_font_t * manrope_md;
+lv_font_t * manrope_l40;
+extern uint8_t manrope_light_ttf_data[];
+extern size_t manrope_light_ttf_data_size;
+lv_font_t * manrope_r28;
 extern uint8_t manrope_regular_ttf_data[];
 extern size_t manrope_regular_ttf_data_size;
-lv_font_t * manrope_bold_md;
-extern uint8_t manrope_bold_ttf_data[];
-extern size_t manrope_bold_ttf_data_size;
+lv_font_t * manrope_r24;
+lv_font_t * manrope_r20;
+lv_font_t * manrope_r18;
+lv_font_t * manrope_sb24;
+extern uint8_t manrope_semibold_ttf_data[];
+extern size_t manrope_semibold_ttf_data_size;
 lv_font_t * crixus_italic_md;
 extern uint8_t crixus_expanded_italic_ttf_data[];
 extern size_t crixus_expanded_italic_ttf_data_size;
@@ -149,19 +155,22 @@ lv_style_t alert_ring;
 lv_style_t alert_ring_cut;
 lv_style_t rule;
 lv_style_t set_bare;
-lv_style_t set_bar;
 lv_style_t set_rule;
+lv_style_t set_title;
+lv_style_t set_label;
 lv_style_t set_caption;
 lv_style_t set_value;
-lv_style_t set_title;
+lv_style_t set_status;
+lv_style_t set_hint;
 lv_style_t set_btn;
 lv_style_t set_btn_pressed;
 lv_style_t set_head;
 lv_style_t set_row_pressed;
+lv_style_t set_seg;
 lv_style_t set_seg_on;
-lv_style_t set_hint;
 lv_style_t set_switch;
 lv_style_t set_switch_on;
+lv_style_t set_marker;
 lv_style_t set_knob;
 
 /*----------------
@@ -239,6 +248,20 @@ lv_subject_t set_motor_max;
 lv_subject_t set_fet_warn;
 lv_subject_t set_fet_max;
 lv_subject_t set_vesc_can_id;
+lv_subject_t set_prof0_motor;
+lv_subject_t set_prof0_brake;
+lv_subject_t set_prof1_motor;
+lv_subject_t set_prof1_brake;
+lv_subject_t set_prof2_motor;
+lv_subject_t set_prof2_brake;
+lv_subject_t set_prof3_motor;
+lv_subject_t set_prof3_brake;
+lv_subject_t set_prof_default;
+lv_subject_t ui_prof_sel;
+lv_subject_t vesc_prof_active;
+lv_subject_t vesc_prof_cmd;
+lv_subject_t vesc_prof_set_state;
+lv_subject_t vesc_prof_def_state;
 lv_subject_t set_wled_enabled;
 lv_subject_t set_wled_channel;
 lv_subject_t set_auto_enabled;
@@ -292,16 +315,40 @@ void ui_init_gen(const char * asset_path)
 
     #if UI_CHECK_COMPILE_TARGET(UI_TARGET_ALL)
     if (ui_check_target(UI_TARGET_ALL)) {
-        if (!manrope_md) {
-            /* manrope_md */
-            /* create tiny ttf font 'manrope_md' from C array */
-            manrope_md = lv_tiny_ttf_create_data(manrope_regular_ttf_data, manrope_regular_ttf_data_size, 24);
+        if (!manrope_l40) {
+            /* manrope_l40 */
+            /* create tiny ttf font 'manrope_l40' from C array */
+            manrope_l40 = lv_tiny_ttf_create_data(manrope_light_ttf_data, manrope_light_ttf_data_size, 40);
 
         }
-        if (!manrope_bold_md) {
-            /* manrope_bold_md */
-            /* create tiny ttf font 'manrope_bold_md' from C array */
-            manrope_bold_md = lv_tiny_ttf_create_data(manrope_bold_ttf_data, manrope_bold_ttf_data_size, 24);
+        if (!manrope_r28) {
+            /* manrope_r28 */
+            /* create tiny ttf font 'manrope_r28' from C array */
+            manrope_r28 = lv_tiny_ttf_create_data(manrope_regular_ttf_data, manrope_regular_ttf_data_size, 28);
+
+        }
+        if (!manrope_r24) {
+            /* manrope_r24 */
+            /* create tiny ttf font 'manrope_r24' from C array */
+            manrope_r24 = lv_tiny_ttf_create_data(manrope_regular_ttf_data, manrope_regular_ttf_data_size, 24);
+
+        }
+        if (!manrope_r20) {
+            /* manrope_r20 */
+            /* create tiny ttf font 'manrope_r20' from C array */
+            manrope_r20 = lv_tiny_ttf_create_data(manrope_regular_ttf_data, manrope_regular_ttf_data_size, 20);
+
+        }
+        if (!manrope_r18) {
+            /* manrope_r18 */
+            /* create tiny ttf font 'manrope_r18' from C array */
+            manrope_r18 = lv_tiny_ttf_create_data(manrope_regular_ttf_data, manrope_regular_ttf_data_size, 18);
+
+        }
+        if (!manrope_sb24) {
+            /* manrope_sb24 */
+            /* create tiny ttf font 'manrope_sb24' from C array */
+            manrope_sb24 = lv_tiny_ttf_create_data(manrope_semibold_ttf_data, manrope_semibold_ttf_data_size, 24);
 
         }
         if (!crixus_italic_md) {
@@ -490,19 +537,22 @@ void ui_init_gen(const char * asset_path)
         lv_style_init(&alert_ring_cut);
         lv_style_init(&rule);
         lv_style_init(&set_bare);
-        lv_style_init(&set_bar);
         lv_style_init(&set_rule);
+        lv_style_init(&set_title);
+        lv_style_init(&set_label);
         lv_style_init(&set_caption);
         lv_style_init(&set_value);
-        lv_style_init(&set_title);
+        lv_style_init(&set_status);
+        lv_style_init(&set_hint);
         lv_style_init(&set_btn);
         lv_style_init(&set_btn_pressed);
         lv_style_init(&set_head);
         lv_style_init(&set_row_pressed);
+        lv_style_init(&set_seg);
         lv_style_init(&set_seg_on);
-        lv_style_init(&set_hint);
         lv_style_init(&set_switch);
         lv_style_init(&set_switch_on);
+        lv_style_init(&set_marker);
         lv_style_init(&set_knob);
 
         lv_style_set_bg_opa(&bare, 0);
@@ -589,27 +639,29 @@ void ui_init_gen(const char * asset_path)
         lv_style_set_radius(&set_bare, 0);
         lv_style_set_shadow_width(&set_bare, 0);
         lv_style_set_outline_width(&set_bare, 0);
-        lv_style_set_bg_color(&set_bar, BG_ACCENT);
-        lv_style_set_bg_opa(&set_bar, 255);
-        lv_style_set_border_width(&set_bar, 0);
-        lv_style_set_radius(&set_bar, 0);
-        lv_style_set_bg_color(&set_rule, BG_CONTENT);
+        lv_style_set_bg_color(&set_rule, LINE);
         lv_style_set_bg_opa(&set_rule, 255);
         lv_style_set_border_width(&set_rule, 0);
         lv_style_set_radius(&set_rule, 0);
-        lv_style_set_text_color(&set_caption, FG_DIMMED);
-        lv_style_set_text_font(&set_caption, crixus_italic_md);
-        lv_style_set_text_color(&set_value, FG_MAIN);
-        lv_style_set_text_font(&set_value, crixus_italic_lg);
         lv_style_set_text_color(&set_title, FG_MAIN);
-        lv_style_set_text_font(&set_title, crixus_italic_xxl);
+        lv_style_set_text_font(&set_title, manrope_r28);
+        lv_style_set_text_color(&set_label, FG_MAIN);
+        lv_style_set_text_font(&set_label, manrope_r24);
+        lv_style_set_text_color(&set_caption, FG_SOFT);
+        lv_style_set_text_font(&set_caption, manrope_r20);
+        lv_style_set_text_color(&set_value, FG_MAIN);
+        lv_style_set_text_font(&set_value, manrope_l40);
+        lv_style_set_text_color(&set_status, FG_SOFT);
+        lv_style_set_text_font(&set_status, manrope_r24);
+        lv_style_set_text_color(&set_hint, FG_SOFT);
+        lv_style_set_text_font(&set_hint, manrope_r18);
         lv_style_set_bg_color(&set_btn, BG_CONTENT);
         lv_style_set_bg_opa(&set_btn, 255);
         lv_style_set_border_width(&set_btn, 0);
         lv_style_set_radius(&set_btn, 0);
         lv_style_set_shadow_width(&set_btn, 0);
         lv_style_set_text_color(&set_btn, FG_MAIN);
-        lv_style_set_text_font(&set_btn, crixus_italic_lg);
+        lv_style_set_text_font(&set_btn, manrope_r24);
         lv_style_set_bg_color(&set_btn_pressed, BG_ACCENT);
         lv_style_set_bg_color(&set_head, BG_MAIN);
         lv_style_set_bg_opa(&set_head, 255);
@@ -618,15 +670,26 @@ void ui_init_gen(const char * asset_path)
         lv_style_set_pad_all(&set_head, 0);
         lv_style_set_bg_color(&set_row_pressed, BG_CONTENT);
         lv_style_set_bg_opa(&set_row_pressed, 255);
+        lv_style_set_bg_color(&set_seg, BG_CONTENT);
+        lv_style_set_bg_opa(&set_seg, 255);
+        lv_style_set_border_width(&set_seg, 0);
+        lv_style_set_radius(&set_seg, 0);
+        lv_style_set_shadow_width(&set_seg, 0);
+        lv_style_set_text_color(&set_seg, FG_SOFT);
+        lv_style_set_text_font(&set_seg, manrope_r24);
         lv_style_set_bg_color(&set_seg_on, BG_ACCENT);
-        lv_style_set_text_color(&set_hint, FG_MUTED);
-        lv_style_set_text_font(&set_hint, crixus_italic_md);
+        lv_style_set_text_color(&set_seg_on, FG_MAIN);
+        lv_style_set_text_font(&set_seg_on, manrope_sb24);
         lv_style_set_bg_color(&set_switch, BG_CONTENT);
         lv_style_set_bg_opa(&set_switch, 255);
         lv_style_set_radius(&set_switch, 0);
         lv_style_set_bg_color(&set_switch_on, BG_ACCENT);
         lv_style_set_bg_opa(&set_switch_on, 255);
         lv_style_set_radius(&set_switch_on, 0);
+        lv_style_set_bg_color(&set_marker, FG_MAIN);
+        lv_style_set_bg_opa(&set_marker, 255);
+        lv_style_set_border_width(&set_marker, 0);
+        lv_style_set_radius(&set_marker, 0);
         lv_style_set_bg_color(&set_knob, FG_MAIN);
         lv_style_set_radius(&set_knob, 0);
         lv_style_set_pad_all(&set_knob, -4);
@@ -788,6 +851,48 @@ void ui_init_gen(const char * asset_path)
     lv_subject_init_int(&set_vesc_can_id, 0);
     lv_subject_set_min_value_int(&set_vesc_can_id, 0);
     lv_subject_set_max_value_int(&set_vesc_can_id, 253);
+    lv_subject_init_int(&set_prof0_motor, 35);
+    lv_subject_set_min_value_int(&set_prof0_motor, 10);
+    lv_subject_set_max_value_int(&set_prof0_motor, 100);
+    lv_subject_init_int(&set_prof0_brake, 50);
+    lv_subject_set_min_value_int(&set_prof0_brake, 0);
+    lv_subject_set_max_value_int(&set_prof0_brake, 100);
+    lv_subject_init_int(&set_prof1_motor, 60);
+    lv_subject_set_min_value_int(&set_prof1_motor, 10);
+    lv_subject_set_max_value_int(&set_prof1_motor, 100);
+    lv_subject_init_int(&set_prof1_brake, 75);
+    lv_subject_set_min_value_int(&set_prof1_brake, 0);
+    lv_subject_set_max_value_int(&set_prof1_brake, 100);
+    lv_subject_init_int(&set_prof2_motor, 85);
+    lv_subject_set_min_value_int(&set_prof2_motor, 10);
+    lv_subject_set_max_value_int(&set_prof2_motor, 100);
+    lv_subject_init_int(&set_prof2_brake, 100);
+    lv_subject_set_min_value_int(&set_prof2_brake, 0);
+    lv_subject_set_max_value_int(&set_prof2_brake, 100);
+    lv_subject_init_int(&set_prof3_motor, 100);
+    lv_subject_set_min_value_int(&set_prof3_motor, 10);
+    lv_subject_set_max_value_int(&set_prof3_motor, 100);
+    lv_subject_init_int(&set_prof3_brake, 100);
+    lv_subject_set_min_value_int(&set_prof3_brake, 0);
+    lv_subject_set_max_value_int(&set_prof3_brake, 100);
+    lv_subject_init_int(&set_prof_default, 4);
+    lv_subject_set_min_value_int(&set_prof_default, 0);
+    lv_subject_set_max_value_int(&set_prof_default, 4);
+    lv_subject_init_int(&ui_prof_sel, 2);
+    lv_subject_set_min_value_int(&ui_prof_sel, 0);
+    lv_subject_set_max_value_int(&ui_prof_sel, 3);
+    lv_subject_init_int(&vesc_prof_active, -2);
+    lv_subject_set_min_value_int(&vesc_prof_active, -2);
+    lv_subject_set_max_value_int(&vesc_prof_active, 3);
+    lv_subject_init_int(&vesc_prof_cmd, 0);
+    lv_subject_set_min_value_int(&vesc_prof_cmd, 0);
+    lv_subject_set_max_value_int(&vesc_prof_cmd, 2);
+    lv_subject_init_int(&vesc_prof_set_state, 0);
+    lv_subject_set_min_value_int(&vesc_prof_set_state, 0);
+    lv_subject_set_max_value_int(&vesc_prof_set_state, 6);
+    lv_subject_init_int(&vesc_prof_def_state, 0);
+    lv_subject_set_min_value_int(&vesc_prof_def_state, 0);
+    lv_subject_set_max_value_int(&vesc_prof_def_state, 6);
     lv_subject_init_int(&set_wled_enabled, 1);
     lv_subject_set_min_value_int(&set_wled_enabled, 0);
     lv_subject_set_max_value_int(&set_wled_enabled, 1);
@@ -898,8 +1003,12 @@ void ui_init_gen(const char * asset_path)
 
     /* Check all fonts / default if needed. This prevents fonts that are used in one target but
        defined in another from causing assertion failures during rendering of the Preview. */
-    check_font(&manrope_md, "manrope_md");
-    check_font(&manrope_bold_md, "manrope_bold_md");
+    check_font(&manrope_l40, "manrope_l40");
+    check_font(&manrope_r28, "manrope_r28");
+    check_font(&manrope_r24, "manrope_r24");
+    check_font(&manrope_r20, "manrope_r20");
+    check_font(&manrope_r18, "manrope_r18");
+    check_font(&manrope_sb24, "manrope_sb24");
     check_font(&crixus_italic_md, "crixus_italic_md");
     check_font(&crixus_italic_lg, "crixus_italic_lg");
     check_font(&crixus_italic_xxl, "crixus_italic_xxl");
@@ -921,8 +1030,12 @@ void ui_init_gen(const char * asset_path)
     check_font(&stamp_md, "stamp_md");
 
     /* Register fonts */
-    lv_xml_register_font(NULL, "manrope_md", manrope_md);
-    lv_xml_register_font(NULL, "manrope_bold_md", manrope_bold_md);
+    lv_xml_register_font(NULL, "manrope_l40", manrope_l40);
+    lv_xml_register_font(NULL, "manrope_r28", manrope_r28);
+    lv_xml_register_font(NULL, "manrope_r24", manrope_r24);
+    lv_xml_register_font(NULL, "manrope_r20", manrope_r20);
+    lv_xml_register_font(NULL, "manrope_r18", manrope_r18);
+    lv_xml_register_font(NULL, "manrope_sb24", manrope_sb24);
     lv_xml_register_font(NULL, "crixus_italic_md", crixus_italic_md);
     lv_xml_register_font(NULL, "crixus_italic_lg", crixus_italic_lg);
     lv_xml_register_font(NULL, "crixus_italic_xxl", crixus_italic_xxl);
@@ -1015,6 +1128,20 @@ void ui_init_gen(const char * asset_path)
     lv_xml_register_subject(NULL, "set_fet_warn", &set_fet_warn);
     lv_xml_register_subject(NULL, "set_fet_max", &set_fet_max);
     lv_xml_register_subject(NULL, "set_vesc_can_id", &set_vesc_can_id);
+    lv_xml_register_subject(NULL, "set_prof0_motor", &set_prof0_motor);
+    lv_xml_register_subject(NULL, "set_prof0_brake", &set_prof0_brake);
+    lv_xml_register_subject(NULL, "set_prof1_motor", &set_prof1_motor);
+    lv_xml_register_subject(NULL, "set_prof1_brake", &set_prof1_brake);
+    lv_xml_register_subject(NULL, "set_prof2_motor", &set_prof2_motor);
+    lv_xml_register_subject(NULL, "set_prof2_brake", &set_prof2_brake);
+    lv_xml_register_subject(NULL, "set_prof3_motor", &set_prof3_motor);
+    lv_xml_register_subject(NULL, "set_prof3_brake", &set_prof3_brake);
+    lv_xml_register_subject(NULL, "set_prof_default", &set_prof_default);
+    lv_xml_register_subject(NULL, "ui_prof_sel", &ui_prof_sel);
+    lv_xml_register_subject(NULL, "vesc_prof_active", &vesc_prof_active);
+    lv_xml_register_subject(NULL, "vesc_prof_cmd", &vesc_prof_cmd);
+    lv_xml_register_subject(NULL, "vesc_prof_set_state", &vesc_prof_set_state);
+    lv_xml_register_subject(NULL, "vesc_prof_def_state", &vesc_prof_def_state);
     lv_xml_register_subject(NULL, "set_wled_enabled", &set_wled_enabled);
     lv_xml_register_subject(NULL, "set_wled_channel", &set_wled_channel);
     lv_xml_register_subject(NULL, "set_auto_enabled", &set_auto_enabled);

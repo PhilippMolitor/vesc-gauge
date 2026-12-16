@@ -25,6 +25,9 @@ static Settings custom()
   s.fet_warn_c = 75;
   s.fet_max_c = 90;
   s.vesc_can_id = 17;
+  s.vesc_profiles[0] = { 20, 30 };
+  s.vesc_profiles[3] = { 95, 0 };
+  s.vesc_profile_default = 2;
   s.wled_enabled = false;
   s.wled_channel = 6;
   s.auto_enabled = false;
@@ -49,6 +52,11 @@ static void assert_equal(const Settings& a, const Settings& b)
   TEST_ASSERT_EQUAL(a.fet_warn_c, b.fet_warn_c);
   TEST_ASSERT_EQUAL(a.fet_max_c, b.fet_max_c);
   TEST_ASSERT_EQUAL(a.vesc_can_id, b.vesc_can_id);
+  for (size_t i = 0; i < PROFILE_COUNT; i++) {
+    TEST_ASSERT_EQUAL(a.vesc_profiles[i].motor_percent, b.vesc_profiles[i].motor_percent);
+    TEST_ASSERT_EQUAL(a.vesc_profiles[i].brake_percent, b.vesc_profiles[i].brake_percent);
+  }
+  TEST_ASSERT_EQUAL(a.vesc_profile_default, b.vesc_profile_default);
   TEST_ASSERT_EQUAL(a.wled_enabled, b.wled_enabled);
   TEST_ASSERT_EQUAL(a.wled_channel, b.wled_channel);
   TEST_ASSERT_EQUAL(a.auto_enabled, b.auto_enabled);
@@ -84,8 +92,8 @@ static void test_header_bytes()
   uint8_t buf[BLOB_MAX];
   encode(Settings {}, buf, sizeof(buf));
   TEST_ASSERT_EQUAL_MEMORY("VGST", buf, 4);
-  TEST_ASSERT_EQUAL(1, buf[4] | (buf[5] << 8));
-  TEST_ASSERT_EQUAL(PAYLOAD_SIZE_V1, buf[6] | (buf[7] << 8));
+  TEST_ASSERT_EQUAL(2, buf[4] | (buf[5] << 8));
+  TEST_ASSERT_EQUAL(PAYLOAD_SIZE_V2, buf[6] | (buf[7] << 8));
 }
 
 static void test_encode_refuses_small_buffer()
@@ -136,7 +144,7 @@ static void test_newer_version_gives_defaults()
 {
   uint8_t buf[BLOB_MAX];
   encode(custom(), buf, sizeof(buf));
-  buf[4] = 2;
+  buf[4] = 3;
   expect_defaults(DecodeStatus::TOO_NEW, buf, sizeof(buf));
 }
 
@@ -159,7 +167,10 @@ static void test_decode_clamps_out_of_range_values()
   p[14] = 99; // channel
   p[17] = 40; // idle state preset
   p[18] = 200; // idle state brightness
-  const uint32_t crc = crc32(p, PAYLOAD_SIZE_V1);
+  p[PAYLOAD_SIZE_V1] = 0; // eco profile: motor 0 %
+  p[PAYLOAD_SIZE_V1 + 1] = 200; // eco profile: brake 200 %
+  p[PAYLOAD_SIZE_V1 + 8] = 9; // default slot
+  const uint32_t crc = crc32(p, PAYLOAD_SIZE_V2);
   buf[8] = crc;
   buf[9] = crc >> 8;
   buf[10] = crc >> 16;
@@ -172,6 +183,59 @@ static void test_decode_clamps_out_of_range_values()
   TEST_ASSERT_EQUAL(Limits::CHANNEL_MAX, out.wled_channel);
   TEST_ASSERT_EQUAL(AUTO_PRESET_MAX, out.auto_states[0].preset);
   TEST_ASSERT_EQUAL(AUTO_BRIGHTNESS_KEEP, out.auto_states[0].brightness);
+  TEST_ASSERT_EQUAL(Limits::PROFILE_MOTOR_MIN, out.vesc_profiles[0].motor_percent);
+  TEST_ASSERT_EQUAL(Limits::PROFILE_BRAKE_MAX, out.vesc_profiles[0].brake_percent);
+  TEST_ASSERT_EQUAL(PROFILE_NONE, out.vesc_profile_default);
+}
+
+// A blob a version 1 firmware wrote: its 42 payload bytes under a version 1 header.
+static size_t encode_v1(const Settings& s, uint8_t* out)
+{
+  uint8_t v2[BLOB_MAX];
+  encode(s, v2, sizeof(v2));
+  memcpy(out + HEADER_SIZE, v2 + HEADER_SIZE, PAYLOAD_SIZE_V1);
+  memcpy(out, "VGST", 4);
+  out[4] = 1;
+  out[5] = 0;
+  out[6] = PAYLOAD_SIZE_V1;
+  out[7] = 0;
+  const uint32_t crc = crc32(out + HEADER_SIZE, PAYLOAD_SIZE_V1);
+  out[8] = crc;
+  out[9] = crc >> 8;
+  out[10] = crc >> 16;
+  out[11] = crc >> 24;
+  return HEADER_SIZE + PAYLOAD_SIZE_V1;
+}
+
+static void test_version_1_blob_migrates_with_default_profiles()
+{
+  uint8_t buf[BLOB_MAX];
+  const size_t len = encode_v1(custom(), buf);
+  Settings out;
+  TEST_ASSERT_EQUAL(static_cast<int>(DecodeStatus::MIGRATED), static_cast<int>(decode(buf, len, out)));
+
+  // everything version 1 knew comes through; the profiles are the defaults
+  Settings expected = custom();
+  expected.vesc_profiles[0] = Settings {}.vesc_profiles[0];
+  expected.vesc_profiles[3] = Settings {}.vesc_profiles[3];
+  expected.vesc_profile_default = PROFILE_NONE;
+  assert_equal(expected, out);
+  TEST_ASSERT_EQUAL(17, out.vesc_can_id);
+
+  // a version 1 blob of the wrong length is still refused
+  expect_defaults(DecodeStatus::BAD_LENGTH, buf, len - 1);
+}
+
+static void test_defaults_hold_four_profiles_in_range()
+{
+  Settings d;
+  TEST_ASSERT_FALSE(clamp(d));
+  TEST_ASSERT_EQUAL(4, PROFILE_COUNT);
+  TEST_ASSERT_EQUAL(PROFILE_NONE, d.vesc_profile_default);
+  for (const auto& p : d.vesc_profiles) {
+    TEST_ASSERT_TRUE(p.motor_percent >= Limits::PROFILE_MOTOR_MIN && p.motor_percent <= Limits::PROFILE_MOTOR_MAX);
+    TEST_ASSERT_TRUE(p.brake_percent <= Limits::PROFILE_BRAKE_MAX);
+  }
 }
 
 static void test_clamp_keeps_max_above_warn()
@@ -239,6 +303,8 @@ int main()
   RUN_TEST(test_newer_version_gives_defaults);
   RUN_TEST(test_unknown_old_version_rejected);
   RUN_TEST(test_decode_clamps_out_of_range_values);
+  RUN_TEST(test_version_1_blob_migrates_with_default_profiles);
+  RUN_TEST(test_defaults_hold_four_profiles_in_range);
   RUN_TEST(test_clamp_keeps_max_above_warn);
   RUN_TEST(test_automation_config);
   RUN_TEST(test_defaults_match_automation_defaults);

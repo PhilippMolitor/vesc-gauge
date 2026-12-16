@@ -1,9 +1,9 @@
 /**
- * @file set_tile_gen.h
+ * @file set_menu_row_gen.h
  */
 
-#ifndef LVGL_PRO_SET_TILE_GEN_H
-#define LVGL_PRO_SET_TILE_GEN_H
+#ifndef LVGL_PRO_SET_MENU_ROW_GEN_H
+#define LVGL_PRO_SET_MENU_ROW_GEN_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -35,7 +35,7 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-lv_obj_t * set_tile_create(lv_obj_t * parent, const char * caption, int32_t page);
+lv_obj_t * set_menu_row_create(lv_obj_t * parent, const char * caption, int32_t page, int32_t row_width);
 
 /**********************
  *      MACROS
@@ -45,4 +45,4 @@ lv_obj_t * set_tile_create(lv_obj_t * parent, const char * caption, int32_t page
 } /*extern "C"*/
 #endif
 
-#endif /*LVGL_PRO_SET_TILE_GEN_H*/
+#endif /*LVGL_PRO_SET_MENU_ROW_GEN_H*/

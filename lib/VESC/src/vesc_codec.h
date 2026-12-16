@@ -34,6 +34,8 @@ class Reader {
   int32_t i32() noexcept { return static_cast<int32_t>(u32()); }
   float f16(float scale) noexcept { return static_cast<float>(i16()) / scale; }
   float f32(float scale) noexcept { return static_cast<float>(i32()) / scale; }
+  // The VESC's self-scaling float (buffer_get_float32_auto): sign, 8-bit exponent and 23-bit significand.
+  float f32Auto() noexcept;
   bool skip(size_t count) noexcept;
   // Copies a NUL-terminated string into out (always terminated, truncated to fit) and moves past its NUL.
   // Fails when no NUL is found before the end.
@@ -70,6 +72,8 @@ class Writer {
   // Scaled fixed point, rounded toward zero and saturated to the integer range, as the VESC firmware expects.
   void f16(float value, float scale) noexcept;
   void f32(float value, float scale) noexcept;
+  // buffer_append_float32_auto. A value that is not finite is written as 0.
+  void f32Auto(float value) noexcept;
   void bytes(const uint8_t* data, size_t count) noexcept;
 
   private:

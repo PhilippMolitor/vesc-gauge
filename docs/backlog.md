@@ -22,13 +22,16 @@ Complexity:
 | --- | --- | --- | --- |
 | VESC-1 | Fallback to `GET_VALUES` with speed computed from motor poles, gearing and wheel size when a firmware does not answer `GET_VALUES_SETUP_SELECTIVE` | Very old VESC firmware lacks it | M |
 | VESC-2 | Read BMS values (`BMS_GET_VALUES`) for cell voltages when a VESC BMS is on CAN | Cell min, max and spread are already subjects but nothing fills them | M |
+| VESC-4 | Speed and power limits in a profile (`wattMax`, `maxErpm`, input current) | A profile only scales motor and brake current today; restoring "no limit" needs a captured base config | M |
+| VESC-5 | Bench check of profile switching on the real VESC: Set, Set as default, read-back, CAN forwarding, behaviour after a power cycle | The unit tests use a fake client; no real VESC has answered these commands yet | S |
+| VESC-6 | Profile names the rider can edit | Four fixed names (Eco, City, Sport, Max) | S |
 | VESC-3 | Bench check of the client against the real VESC: timing of replies at 20 Hz, CRC error rate with the motor running | Unit tests cannot show electrical noise or firmware timing | S |
 
 ## UI
 
 | Id | Item | Why | Complexity |
 | --- | --- | --- | --- |
-| UI-1 | Profile buttons switch VESC current profiles or dashboard pages | The buttons are read but do nothing | M |
+| UI-1 | Handlebar profile buttons step through the VESC profiles (the settings screen already sets them) or dashboard pages | The buttons are read but do nothing | S |
 | UI-2 | Night colour scheme (dimmed whites, red accents only) | Night riding | S |
 | UI-3 | XML interaction tests with reference screenshots (`lvglpro run-all-tests`) in a CI job with a licence token | Screenshots are checked by eye today | M |
 | UI-4 | Bitmap fonts for the other live numbers (kW, temperatures, percent) on the gauge pages, limited to digits, `+`, `-`, `.`, `°`, `%` | They still use Tiny TTF, which rasterises into the LVGL heap; the speed digits already moved | S |

@@ -17,9 +17,17 @@ fetch sharetechmono ShareTechMono-Regular.ttf
 fetch michroma Michroma-Regular.ttf
 fetch dotgothic16 DotGothic16-Regular.ttf
 fetch delagothicone DelaGothicOne-Regular.ttf
+# Manrope is one variable font; the settings screen uses three weights cut from it.
+[[ -f "$SRC/Manrope-VF.ttf" ]] || curl -sSfL "$BASE/manrope/Manrope%5Bwght%5D.ttf" -o "$SRC/Manrope-VF.ttf"
+for w in "Light 300" "Regular 400" "SemiBold 600"; do
+  set -- $w
+  [[ -f "$SRC/Manrope-$1.ttf" ]] || uvx --quiet --from fonttools fonttools varLib.instancer "$SRC/Manrope-VF.ttf" "wght=$2" -o "$SRC/Manrope-$1.ttf" >/dev/null
+done
 
 # Latin: printable ASCII plus degree, plus-minus, middle dot.
 LATIN="U+0020-007E,U+00B0,U+00B1,U+00B7"
+# The settings screen's text adds a real minus, single angle quotes and an ellipsis.
+SETTINGS_EXTRA="U+2212,U+2039,U+203A,U+2026"
 # Every Japanese character the screens use.
 JP_TEXT="速度出力回生電池温度モーター制御器異常通信断設定負荷計器走行距離詳細技術過熱制限遮警告"
 # The heavy stamps on the gauge pages (Dela Gothic One).
@@ -39,3 +47,6 @@ subset ShareTechMono-Regular.ttf share-tech-mono.ttf --unicodes="$LATIN"
 subset Michroma-Regular.ttf michroma.ttf --unicodes="$LATIN"
 subset DotGothic16-Regular.ttf dotgothic16-jp.ttf --unicodes="$LATIN" --text="$JP_TEXT"
 subset DelaGothicOne-Regular.ttf dela-gothic-jp.ttf --unicodes="U+0020" --text="$JP_STAMP"
+subset Manrope-Light.ttf manrope-light.ttf --unicodes="$LATIN,$SETTINGS_EXTRA"
+subset Manrope-Regular.ttf manrope-regular.ttf --unicodes="$LATIN,$SETTINGS_EXTRA"
+subset Manrope-SemiBold.ttf manrope-semibold.ttf --unicodes="$LATIN,$SETTINGS_EXTRA"

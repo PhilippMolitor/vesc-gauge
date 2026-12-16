@@ -1,5 +1,5 @@
 <component>
-	<!-- Settings page 5 (VESC): a vertical list under a fixed header. Shown while ui_set_page is 5. -->
+	<!-- Settings page 5 (VESC): a vertical list between a fixed top and bottom. Shown while ui_set_page is 5. -->
 	<view extends="lv_obj" width="480" height="480" scrollable="false">
 		<style name="set_bare" />
 		<bind_flag_if_not_eq subject="ui_set_page" flag="hidden" ref_value="5" />
@@ -7,17 +7,95 @@
 		<lv_obj
 			name="list"
 			width="480"
-			height="480"
+			height="328"
+			align="top_mid"
+			y="76"
 			flex_flow="column"
 			style_flex_cross_place="center"
 			style_flex_track_place="center"
-			style_pad_row="6"
-			style_pad_top="100"
-			style_pad_bottom="120"
+			style_pad_row="0"
+			style_pad_top="2"
+			style_pad_bottom="28"
 			scrollbar_mode="off"
 		>
 			<style name="set_bare" />
-			<set_stepper caption="CAN ID (0 = UART)" subject="set_vesc_can_id" min_value="0" max_value="253" />
+			<lv_obj width="340" height="92" scrollable="false">
+				<style name="set_bare" />
+				<lv_label text="Profile" align="top_left" x="8" y="8"><style name="set_caption" /></lv_label>
+				<lv_obj width="328" height="52" align="bottom_mid" y="-8" flex_flow="row" style_pad_column="4" scrollable="false">
+					<style name="set_bare" />
+					<lv_button scroll_on_focus="false" width="79" height="52">
+						<style name="set_seg" /><style name="set_btn_pressed" selector="main|pressed" />
+						<bind_style name="set_seg_on" subject="ui_prof_sel" ref_value="0" />
+						<lv_label text="Eco" align="center" />
+						<lv_obj width="100%" height="4" align="bottom_mid" clickable="false"><style name="set_marker" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="0" /></lv_obj>
+						<subject_set_int_event subject="ui_prof_sel" trigger="clicked" value="0" />
+					</lv_button>
+					<lv_button scroll_on_focus="false" width="79" height="52">
+						<style name="set_seg" /><style name="set_btn_pressed" selector="main|pressed" />
+						<bind_style name="set_seg_on" subject="ui_prof_sel" ref_value="1" />
+						<lv_label text="City" align="center" />
+						<lv_obj width="100%" height="4" align="bottom_mid" clickable="false"><style name="set_marker" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="1" /></lv_obj>
+						<subject_set_int_event subject="ui_prof_sel" trigger="clicked" value="1" />
+					</lv_button>
+					<lv_button scroll_on_focus="false" width="79" height="52">
+						<style name="set_seg" /><style name="set_btn_pressed" selector="main|pressed" />
+						<bind_style name="set_seg_on" subject="ui_prof_sel" ref_value="2" />
+						<lv_label text="Sport" align="center" />
+						<lv_obj width="100%" height="4" align="bottom_mid" clickable="false"><style name="set_marker" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="2" /></lv_obj>
+						<subject_set_int_event subject="ui_prof_sel" trigger="clicked" value="2" />
+					</lv_button>
+					<lv_button scroll_on_focus="false" width="79" height="52">
+						<style name="set_seg" /><style name="set_btn_pressed" selector="main|pressed" />
+						<bind_style name="set_seg_on" subject="ui_prof_sel" ref_value="3" />
+						<lv_label text="Max" align="center" />
+						<lv_obj width="100%" height="4" align="bottom_mid" clickable="false"><style name="set_marker" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="3" /></lv_obj>
+						<subject_set_int_event subject="ui_prof_sel" trigger="clicked" value="3" />
+					</lv_button>
+				</lv_obj>
+				<lv_obj width="100%" height="1" align="bottom_mid"><style name="set_rule" /></lv_obj>
+			</lv_obj>
+			<lv_obj width="340" height="44" scrollable="false">
+				<style name="set_bare" />
+				<lv_label text="Running on the VESC" align="left_mid" x="8"><style name="set_caption" /></lv_label>
+				<lv_label text="Not read" align="right_mid" x="-8"><style name="set_label" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="-2" /></lv_label>
+				<lv_label text="Custom" align="right_mid" x="-8"><style name="set_label" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="-1" /></lv_label>
+				<lv_label text="Eco" align="right_mid" x="-8"><style name="set_label" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="0" /></lv_label>
+				<lv_label text="City" align="right_mid" x="-8"><style name="set_label" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="1" /></lv_label>
+				<lv_label text="Sport" align="right_mid" x="-8"><style name="set_label" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="2" /></lv_label>
+				<lv_label text="Max" align="right_mid" x="-8"><style name="set_label" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="3" /></lv_label>
+			</lv_obj>
+			<lv_obj width="340" height="44" scrollable="false">
+				<style name="set_bare" />
+				<lv_label text="Stored default" align="left_mid" x="8"><style name="set_caption" /></lv_label>
+				<lv_label text="Eco" align="right_mid" x="-8"><style name="set_label" /><bind_flag_if_not_eq subject="set_prof_default" flag="hidden" ref_value="0" /></lv_label>
+				<lv_label text="City" align="right_mid" x="-8"><style name="set_label" /><bind_flag_if_not_eq subject="set_prof_default" flag="hidden" ref_value="1" /></lv_label>
+				<lv_label text="Sport" align="right_mid" x="-8"><style name="set_label" /><bind_flag_if_not_eq subject="set_prof_default" flag="hidden" ref_value="2" /></lv_label>
+				<lv_label text="Max" align="right_mid" x="-8"><style name="set_label" /><bind_flag_if_not_eq subject="set_prof_default" flag="hidden" ref_value="3" /></lv_label>
+				<lv_label text="None" align="right_mid" x="-8"><style name="set_label" /><bind_flag_if_not_eq subject="set_prof_default" flag="hidden" ref_value="4" /></lv_label>
+			</lv_obj>
+			<lv_obj width="340" height="8" scrollable="false"><style name="set_bare" /></lv_obj>
+			<set_action idle="Set until reboot" working="Sending&#8230;" done="Applied" armed="Tap again" state="vesc_prof_set_state" command="vesc_prof_cmd" command_value="1" />
+			<lv_obj width="340" height="8" scrollable="false"><style name="set_bare" /></lv_obj>
+			<set_action idle="Set as default" working="Storing&#8230;" done="Stored" armed="Tap again to store" state="vesc_prof_def_state" command="vesc_prof_cmd" command_value="2" />
+			<lv_obj width="340" height="12" scrollable="false"><style name="set_bare" /></lv_obj>
+			<lv_obj width="340" height="content" flex_flow="column" scrollable="false"><style name="set_bare" /><bind_flag_if_not_eq subject="ui_prof_sel" flag="hidden" ref_value="0" />
+				<set_stepper caption="Eco: motor current (%)" subject="set_prof0_motor" step="5" step_down="-5" min_value="10" max_value="100" />
+				<set_stepper caption="Eco: braking current (%)" subject="set_prof0_brake" step="5" step_down="-5" min_value="0" max_value="100" />
+			</lv_obj>
+			<lv_obj width="340" height="content" flex_flow="column" scrollable="false"><style name="set_bare" /><bind_flag_if_not_eq subject="ui_prof_sel" flag="hidden" ref_value="1" />
+				<set_stepper caption="City: motor current (%)" subject="set_prof1_motor" step="5" step_down="-5" min_value="10" max_value="100" />
+				<set_stepper caption="City: braking current (%)" subject="set_prof1_brake" step="5" step_down="-5" min_value="0" max_value="100" />
+			</lv_obj>
+			<lv_obj width="340" height="content" flex_flow="column" scrollable="false"><style name="set_bare" /><bind_flag_if_not_eq subject="ui_prof_sel" flag="hidden" ref_value="2" />
+				<set_stepper caption="Sport: motor current (%)" subject="set_prof2_motor" step="5" step_down="-5" min_value="10" max_value="100" />
+				<set_stepper caption="Sport: braking current (%)" subject="set_prof2_brake" step="5" step_down="-5" min_value="0" max_value="100" />
+			</lv_obj>
+			<lv_obj width="340" height="content" flex_flow="column" scrollable="false"><style name="set_bare" /><bind_flag_if_not_eq subject="ui_prof_sel" flag="hidden" ref_value="3" />
+				<set_stepper caption="Max: motor current (%)" subject="set_prof3_motor" step="5" step_down="-5" min_value="10" max_value="100" />
+				<set_stepper caption="Max: braking current (%)" subject="set_prof3_brake" step="5" step_down="-5" min_value="0" max_value="100" />
+			</lv_obj>
+			<set_stepper caption="CAN id to read (0 = UART)" subject="set_vesc_can_id" min_value="0" max_value="253" />
 		</lv_obj>
 		<set_page_head caption="VESC" />
 	</view>

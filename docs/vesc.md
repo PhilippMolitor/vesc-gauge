@@ -39,6 +39,8 @@ Ids are `vesc::Command` (the full list from `datatypes.h`). Encoders and parsers
 | `GET_VALUES_SELECTIVE` | 50 | The same, only the fields of a mask | `Values` (with its mask) |
 | `GET_VALUES_SETUP` | 47 | Values in vehicle terms: speed in m/s from the VESC's wheel setup, battery level, totals over every VESC on CAN | `SetupValues` |
 | `GET_VALUES_SETUP_SELECTIVE` | 51 | The same, only the fields of a mask: what telemetry polls | `SetupValues` (with its mask) |
+| `GET_MCCONF_TEMP` | 91 | The temporary motor limits a profile changes: current and brake scale, ERPM, duty, power and input current limits, then poles, gear ratio, wheel diameter | `McconfTemp` |
+| `SET_MCCONF_TEMP` | 48 | Writes those limits; the reply is a bare acknowledgement | ack only |
 | `ALIVE` | 30 | Keep-alive for control commands | no reply |
 | `PING_CAN` | 62 | Which CAN ids answer | list of ids |
 | `PRINT`, `LISP_PRINT` | 21, 135 | Text the VESC sends on its own | the text |
@@ -118,9 +120,21 @@ The VESC cuts motor current itself when the motor or the FETs get hot (`update_o
 - A first reply it cannot read stops the asking until the next link-up. A link loss clears the limits, so a swapped VESC is read again.
 - Without the limits the gauge uses the settings' fallback ramps (docs/settings.md).
 
+## Profiles
+
+A profile is what the VESC app calls a motor profile: a scale on the motor current and on the braking current. The gauge keeps four (docs/settings.md) and shows which one the VESC runs. They work through `COMM_GET_MCCONF_TEMP` and `COMM_SET_MCCONF_TEMP`, the same commands the app uses. The headless logic is `vesc::ProfileSwitcher` in `lib/VESC/src/vesc_profile.*`; tests are in `test/test_vesc_profile/`.
+
+- **Set** (until reboot) sends `SET_MCCONF_TEMP` with `store` off: the VESC runs the new limits until it restarts. **Set as default** sends it with `store` on: the VESC writes them to its flash. The first tap on Set as default only arms the button ("Tap again to store"); a second tap on the same profile within 3 s writes. Flash writes are rare and survive a power cycle, so they get a second tap.
+- `SET_MCCONF_TEMP` replaces every field it carries, so a write starts with a fresh `GET_MCCONF_TEMP` read and changes only the two scales (`l_current_max_scale` for motor, `l_current_min_scale` for braking). Everything else in the reply goes back as read. Speed and power limits are not part of a profile yet (backlog VESC-4).
+- After every write the switcher reads the limits again and compares them with what it sent. Only a match counts as done; a reply that never came, a malformed reply or a mismatch is shown as failed. `forward_can` is on, so every VESC on the CAN bus takes the profile; the write is acknowledged (`ack`).
+- The reply uses the `float32_auto` encoding (`Reader::f32Auto`, `Writer::f32Auto`, checked against the firmware's `buffer.cpp`). `parseMcconfTemp` refuses short replies, NaN, scales outside 0 to 1 and duty outside −1 to 1.
+- Polling only. Every 15 s while the link is up, a read of `GET_MCCONF_TEMP` tells which slot the VESC runs: the live scales match a slot within 0.006, else it is custom. A reply it cannot read three times in a row stops the asking until the next link-up. A link loss clears the live state.
+- Nothing is sent while the link is not ok or the vehicle moves (`veh_moving`): the buttons show that instead. The gauge never sends a profile on its own.
+- Needs a VESC firmware that knows these commands (5.x and 6.x do). A VESC that does not answer shows "Custom" or nothing and the buttons fail without a stall.
+
 ## In the firmware
 
-`src/telemetry/telemetry.h` owns the one `Client` on `Serial1` and the one `Telemetry`. Other modules read `telemetry_get()` on the main loop: `link()`, `values()`, `derived()`, and `sequence()` to tell whether anything changed since they last looked. `telemetry_tick()` runs on every loop tick (`runtime.onTick`). VESC `PRINT` text and the firmware version go to the log; the link counters are in the 10 s debug log.
+`src/telemetry/telemetry.h` owns the one `Client` on `Serial1`, the one `Telemetry` and the one `ProfileSwitcher` (`telemetry_profiles()`; `src/ui_bindings/profile_bindings.cpp` drives it). Other modules read `telemetry_get()` on the main loop: `link()`, `values()`, `derived()`, and `sequence()` to tell whether anything changed since they last looked. `telemetry_tick()` runs on every loop tick (`runtime.onTick`). VESC `PRINT` text and the firmware version go to the log; the link counters are in the 10 s debug log.
 
 ## Testing
 

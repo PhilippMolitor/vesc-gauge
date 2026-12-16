@@ -27,6 +27,15 @@ struct AutoState {
   uint8_t brightness = AUTO_BRIGHTNESS_KEEP;
 };
 
+// VESC motor profiles (docs/settings.md, VESC profiles): fixed slots, each a motor and a braking current share.
+static constexpr size_t PROFILE_COUNT = 4;
+static constexpr uint8_t PROFILE_NONE = PROFILE_COUNT; // as the default slot: the gauge stored none in the VESC
+
+struct VescProfile {
+  uint8_t motor_percent = 100; // share of the VESC's motor current limit
+  uint8_t brake_percent = 100; // share of its braking (regen) current limit
+};
+
 struct Settings {
   // display
   SpeedUnit speed_unit = SpeedUnit::KMH;
@@ -43,6 +52,13 @@ struct Settings {
 
   // vesc
   uint8_t vesc_can_id = 0; // 0: the VESC on UART
+  VescProfile vesc_profiles[PROFILE_COUNT] = {
+    { 35, 50 }, // eco
+    { 60, 75 }, // city
+    { 85, 100 }, // sport
+    { 100, 100 }, // max
+  };
+  uint8_t vesc_profile_default = PROFILE_NONE; // the slot last stored as the VESC's default
 
   // wled
   bool wled_enabled = true;
@@ -72,6 +88,8 @@ struct Limits {
   static constexpr uint8_t MOTOR_TEMP_MIN = 40, MOTOR_TEMP_MAX = 150;
   static constexpr uint8_t FET_TEMP_MIN = 40, FET_TEMP_MAX = 110;
   static constexpr uint8_t CAN_ID_MAX = 253;
+  static constexpr uint8_t PROFILE_MOTOR_MIN = 10, PROFILE_MOTOR_MAX = 100;
+  static constexpr uint8_t PROFILE_BRAKE_MIN = 0, PROFILE_BRAKE_MAX = 100;
   static constexpr uint8_t CHANNEL_MAX = 14;
   static constexpr uint8_t FAST_MIN = 10, FAST_MAX = 150;
   static constexpr uint16_t REGEN_MIN = 50, REGEN_MAX = 5000;

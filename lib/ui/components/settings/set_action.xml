@@ -1,0 +1,31 @@
+<component>
+	<!-- A full-width button that shows how its action is going: the firmware writes `state` (0 idle, 1 working, 2 done,
+	     3 failed, 4 no link, 5 vehicle moving, 6 waiting for a second tap) and the label follows. -->
+	<api>
+		<prop name="idle" type="string" default="Go" />
+		<prop name="working" type="string" default="Working&#8230;" />
+		<prop name="done" type="string" default="Done" />
+		<prop name="armed" type="string" default="Tap again" />
+		<prop name="state" type="subject" />
+		<prop name="command" type="subject" />
+		<prop name="command_value" type="int" default="1" />
+	</api>
+
+	<view extends="lv_button" scroll_on_focus="false" width="340" height="56">
+		<style name="set_btn" />
+		<style name="set_btn_pressed" selector="main|pressed" />
+		<bind_style name="set_seg_on" subject="$state" ref_value="6" />
+		<lv_label text="$idle" align="center"><bind_flag_if_not_eq subject="$state" flag="hidden" ref_value="0" /></lv_label>
+		<lv_label text="$working" align="center"><bind_flag_if_not_eq subject="$state" flag="hidden" ref_value="1" /></lv_label>
+		<lv_label text="$done" align="center"><bind_flag_if_not_eq subject="$state" flag="hidden" ref_value="2" /></lv_label>
+		<lv_label text="Failed, try again" align="center"><bind_flag_if_not_eq subject="$state" flag="hidden" ref_value="3" /></lv_label>
+		<lv_label text="No VESC link" align="center"><bind_flag_if_not_eq subject="$state" flag="hidden" ref_value="4" /></lv_label>
+		<lv_label text="Stop the vehicle first" align="center"><bind_flag_if_not_eq subject="$state" flag="hidden" ref_value="5" /></lv_label>
+		<lv_label text="$armed" align="center"><bind_flag_if_not_eq subject="$state" flag="hidden" ref_value="6" /></lv_label>
+		<subject_set_int_event subject="$command" trigger="clicked" value="$command_value" />
+	</view>
+
+	<previews>
+		<preview width="340" height="56" style_bg_color="0x000" />
+	</previews>
+</component>

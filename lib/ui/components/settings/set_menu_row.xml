@@ -1,0 +1,24 @@
+<component>
+	<!-- One line of the settings menu. Its width follows the round panel: the rows near the top and bottom are shorter. -->
+	<api>
+		<prop name="caption" type="string" default="Row" />
+		<prop name="page" type="int" default="1" />
+		<prop name="row_width" type="int" default="440" />
+	</api>
+
+	<view extends="lv_button" scroll_on_focus="false" width="$row_width" height="64">
+		<style name="set_bare" />
+		<style name="set_row_pressed" selector="main|pressed" />
+		<lv_label text="$caption" align="left_mid" x="22">
+			<style name="set_label" />
+		</lv_label>
+		<lv_obj width="100%" height="1" align="bottom_mid" clickable="false">
+			<style name="set_rule" />
+		</lv_obj>
+		<subject_set_int_event subject="ui_set_page" trigger="clicked" value="$page" />
+	</view>
+
+	<previews>
+		<preview width="440" height="64" style_bg_color="0x000" />
+	</previews>
+</component>

@@ -7,6 +7,7 @@ static const char* LOG_TAG = "telemetry";
 
 static vesc::Client client;
 static vesc::Telemetry telemetry;
+static vesc::ProfileSwitcher profiles;
 
 static uint32_t clock_ms()
 {
@@ -34,6 +35,7 @@ void telemetry_begin(Stream& stream)
   });
 
   telemetry.begin(client);
+  profiles.begin(client);
 }
 
 void telemetry_tick()
@@ -42,6 +44,14 @@ void telemetry_tick()
 
   client.poll();
   telemetry.tick();
+  profiles.tick(telemetry.link() == vesc::Link::OK);
+
+  static uint32_t finished = 0;
+  if (profiles.finished() != finished) {
+    finished = profiles.finished();
+    static const char* const NAMES[] = { "running", "done", "no reply", "bad reply", "mismatch", "refused" };
+    ESP_LOGI(LOG_TAG, "profile %s: %s", profiles.lastWasStore() ? "stored" : "set", NAMES[static_cast<int>(profiles.outcome())]);
+  }
 
   if (telemetry.link() != last) {
     ESP_LOGI(LOG_TAG, "link %s -> %s", vesc::linkName(last), vesc::linkName(telemetry.link()));
@@ -52,6 +62,11 @@ void telemetry_tick()
 const vesc::Telemetry& telemetry_get()
 {
   return telemetry;
+}
+
+vesc::ProfileSwitcher& telemetry_profiles()
+{
+  return profiles;
 }
 
 vesc::Stats telemetry_stats()

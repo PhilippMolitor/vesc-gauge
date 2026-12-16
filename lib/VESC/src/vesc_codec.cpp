@@ -47,6 +47,21 @@ uint32_t Reader::u32() noexcept
   return value;
 }
 
+float Reader::f32Auto() noexcept
+{
+  const uint32_t res = u32();
+  int e = static_cast<int>((res >> 23) & 0xFF);
+  const uint32_t sig = res & 0x7FFFFF;
+  float value = 0.0f;
+  if (e != 0 || sig != 0) {
+    value = static_cast<float>(sig) / (8388608.0f * 2.0f) + 0.5f;
+    e -= 126;
+  }
+  if ((res & (1u << 31)) != 0)
+    value = -value;
+  return std::ldexp(value, e);
+}
+
 bool Reader::skip(size_t count) noexcept
 {
   if (!take(count))
@@ -141,6 +156,24 @@ namespace {
 void Writer::f16(float value, float scale) noexcept
 {
   i16(saturate<int16_t>(value * scale));
+}
+
+void Writer::f32Auto(float value) noexcept
+{
+  if (!std::isfinite(value) || std::fabs(value) < 1.5e-38f)
+    value = 0.0f;
+  int e = 0;
+  const float sig = std::frexp(value, &e);
+  const float sigAbs = std::fabs(sig);
+  uint32_t sigI = 0;
+  if (sigAbs >= 0.5f) {
+    sigI = static_cast<uint32_t>((sigAbs - 0.5f) * 2.0f * 8388608.0f);
+    e += 126;
+  }
+  uint32_t res = (static_cast<uint32_t>(e & 0xFF) << 23) | (sigI & 0x7FFFFF);
+  if (sig < 0.0f)
+    res |= 1u << 31;
+  u32(res);
 }
 
 void Writer::f32(float value, float scale) noexcept

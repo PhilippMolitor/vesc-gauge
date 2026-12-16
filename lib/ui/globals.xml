@@ -94,6 +94,22 @@
 		<int name="set_fet_warn" value="70" min_value="40" max_value="110" />
 		<int name="set_fet_max" value="85" min_value="40" max_value="110" />
 		<int name="set_vesc_can_id" value="0" min_value="0" max_value="253" help="0: the VESC on UART" />
+		<!-- VESC profiles (docs/settings.md, VESC profiles): four slots, stored by the firmware -->
+		<int name="set_prof0_motor" value="35" min_value="10" max_value="100" />
+		<int name="set_prof0_brake" value="50" min_value="0" max_value="100" />
+		<int name="set_prof1_motor" value="60" min_value="10" max_value="100" />
+		<int name="set_prof1_brake" value="75" min_value="0" max_value="100" />
+		<int name="set_prof2_motor" value="85" min_value="10" max_value="100" />
+		<int name="set_prof2_brake" value="100" min_value="0" max_value="100" />
+		<int name="set_prof3_motor" value="100" min_value="10" max_value="100" />
+		<int name="set_prof3_brake" value="100" min_value="0" max_value="100" />
+		<int name="set_prof_default" value="4" min_value="0" max_value="4" help="Slot last stored as the VESC's default, 4 for none" />
+		<!-- VESC profiles, not stored: what the page shows and what the firmware answers -->
+		<int name="ui_prof_sel" value="2" min_value="0" max_value="3" help="Profile slot the VESC page shows and acts on" />
+		<int name="vesc_prof_active" value="-2" min_value="-2" max_value="3" help="Slot running on the VESC: -2 not read yet, -1 none of the slots, 0 to 3 a slot" />
+		<int name="vesc_prof_cmd" value="0" min_value="0" max_value="2" help="Buttons: 1 set until reboot, 2 set as default, for slot ui_prof_sel. The firmware resets it to 0" />
+		<int name="vesc_prof_set_state" value="0" min_value="0" max_value="6" help="Set button: 0 idle 1 working 2 done 3 failed 4 no link 5 vehicle moving" />
+		<int name="vesc_prof_def_state" value="0" min_value="0" max_value="6" help="Set as default button: as the set button, and 6 waiting for the second tap" />
 
 		<int name="set_wled_enabled" value="1" min_value="0" max_value="1" />
 		<int name="set_wled_channel" value="0" min_value="0" max_value="14" help="0: scan 1 to 14" />
@@ -138,6 +154,9 @@
 		<color name="fg_main" value="0xfff" />
 		<color name="fg_dimmed" value="0xc9c9c9" />
 		<color name="fg_muted" value="0x6a6a6a" />
+		<!-- settings: secondary text that stays readable at 20 px, and the hairlines between rows -->
+		<color name="fg_soft" value="0x9a9a9a" />
+		<color name="line" value="0x333333" />
 		<color name="bg_main" value="0x000" />
 		<color name="bg_content" value="0x222" />
 
@@ -155,9 +174,13 @@
 	</consts>
 
 	<fonts>
-		<!-- display font -->
-		<tiny_ttf name="manrope_md" size="24" src_path="fonts/manrope-regular.ttf" />
-		<tiny_ttf name="manrope_bold_md" size="24" src_path="fonts/manrope-bold.ttf" />
+		<!-- settings screen: Manrope in three weights, subset by scripts/fonts-subset.sh -->
+		<tiny_ttf name="manrope_l40" size="40" src_path="fonts/manrope-light.ttf" />
+		<tiny_ttf name="manrope_r28" size="28" src_path="fonts/manrope-regular.ttf" />
+		<tiny_ttf name="manrope_r24" size="24" src_path="fonts/manrope-regular.ttf" />
+		<tiny_ttf name="manrope_r20" size="20" src_path="fonts/manrope-regular.ttf" />
+		<tiny_ttf name="manrope_r18" size="18" src_path="fonts/manrope-regular.ttf" />
+		<tiny_ttf name="manrope_sb24" size="24" src_path="fonts/manrope-semibold.ttf" />
 
 		<!-- big accent font -->
 		<tiny_ttf name="crixus_italic_md" size="16" src_path="fonts/crixus-expanded-italic.ttf" />
@@ -264,24 +287,28 @@
 
 		<!-- thin rule and HUD bracket pieces -->
 		<style name="rule" bg_color="#fg_muted" bg_opa="255" border_width="0" radius="0" />
-		<!-- settings screen -->
+		<!-- settings screen (docs/ui.md, Settings look): Manrope, rows divided by hairlines, red only for what is on or pressed -->
 		<style name="set_bare" bg_opa="0" border_width="0" pad_all="0" radius="0" shadow_width="0" outline_width="0" />
-		<style name="set_bar" bg_color="#bg_accent" bg_opa="255" border_width="0" radius="0" />
-		<style name="set_rule" bg_color="#bg_content" bg_opa="255" border_width="0" radius="0" />
-		<style name="set_caption" text_color="#fg_dimmed" text_font="crixus_italic_md" />
-		<style name="set_value" text_color="#fg_main" text_font="crixus_italic_lg" />
-		<style name="set_title" text_color="#fg_main" text_font="crixus_italic_xxl" />
-		<style name="set_btn" bg_color="#bg_content" bg_opa="255" border_width="0" radius="0" shadow_width="0" text_color="#fg_main" text_font="crixus_italic_lg" />
+		<style name="set_rule" bg_color="#line" bg_opa="255" border_width="0" radius="0" />
+		<style name="set_title" text_color="#fg_main" text_font="manrope_r28" />
+		<style name="set_label" text_color="#fg_main" text_font="manrope_r24" />
+		<style name="set_caption" text_color="#fg_soft" text_font="manrope_r20" />
+		<style name="set_value" text_color="#fg_main" text_font="manrope_l40" />
+		<style name="set_status" text_color="#fg_soft" text_font="manrope_r24" />
+		<style name="set_hint" text_color="#fg_soft" text_font="manrope_r18" />
+		<style name="set_btn" bg_color="#bg_content" bg_opa="255" border_width="0" radius="0" shadow_width="0" text_color="#fg_main" text_font="manrope_r24" />
 		<style name="set_btn_pressed" bg_color="#bg_accent" />
-		<!-- an opaque header over a scrolling settings list -->
+		<!-- the opaque top and bottom of a settings page, over the scrolling list -->
 		<style name="set_head" bg_color="#bg_main" bg_opa="255" border_width="0" radius="0" pad_all="0" />
-		<!-- a whole row that toggles: dark while pressed -->
+		<!-- a whole row that is a button: dark while pressed -->
 		<style name="set_row_pressed" bg_color="#bg_content" bg_opa="255" />
-		<!-- the chosen button of a segmented row -->
-		<style name="set_seg_on" bg_color="#bg_accent" />
-		<style name="set_hint" text_color="#fg_muted" text_font="crixus_italic_md" />
+		<!-- one choice of a segmented row, and the chosen one -->
+		<style name="set_seg" bg_color="#bg_content" bg_opa="255" border_width="0" radius="0" shadow_width="0" text_color="#fg_soft" text_font="manrope_r24" />
+		<style name="set_seg_on" bg_color="#bg_accent" text_color="#fg_main" text_font="manrope_sb24" />
 		<style name="set_switch" bg_color="#bg_content" bg_opa="255" radius="0" />
 		<style name="set_switch_on" bg_color="#bg_accent" bg_opa="255" radius="0" />
+		<!-- a thin white marker, e.g. under the profile that runs -->
+		<style name="set_marker" bg_color="#fg_main" bg_opa="255" border_width="0" radius="0" />
 		<style name="set_knob" bg_color="#fg_main" radius="0" pad_all="-4" />
 	</styles>
 </globals>

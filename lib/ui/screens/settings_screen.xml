@@ -1,30 +1,71 @@
 <screen permanent="true">
-	<!-- Settings (docs/settings.md, Screen): a menu of big tiles, each opening one short page.
+	<!-- Settings (docs/settings.md, Screen): a list of five rows that follows the round panel, each opening one short page.
 	     A swipe left anywhere leaves settings; a swipe right on a page goes back to the menu (src/ui_bindings/navigation.h). -->
 	<view style_bg_color="#bg_main" style_bg_opa="255" width="480" height="480" scrollable="false">
 		<lv_obj name="set_menu" width="480" height="480" scrollable="false">
 			<style name="set_bare" />
 			<bind_flag_if_not_eq subject="ui_set_page" flag="hidden" ref_value="0" />
-			<lv_label text="SETTINGS" align="top_mid" y="40">
-				<style name="set_title" />
-			</lv_label>
-			<lv_obj width="330" height="content" align="center" y="8" flex_flow="row_wrap" style_pad_row="10" style_pad_column="10" scrollable="false">
+			<lv_obj width="480" height="384" align="center" flex_flow="column" style_pad_row="0" scrollable="false">
 				<style name="set_bare" />
-				<set_tile caption="WLED" page="1" />
-				<set_tile caption="AUTO" page="2" />
-				<set_tile caption="LOOKS" page="3" />
-				<set_tile caption="SCALES" page="4" />
-				<set_tile caption="VESC" page="5" />
-				<lv_button width="160" height="96">
-					<style name="set_btn" />
-					<style name="set_btn_pressed" selector="main|pressed" />
-					<lv_label text="EXIT" align="center" style_text_color="#fg_dimmed" />
-					<screen_load_event screen="dashboards" trigger="clicked" anim_type="move_left" duration="250" />
-				</lv_button>
+			<lv_obj width="480" height="64" scrollable="false" clickable="false">
+				<style name="set_bare" />
+			<lv_obj width="270" height="64" align="center" scrollable="false">
+				<style name="set_bare" />
+				<set_menu_row caption="VESC" page="5" row_width="270" />
+				<lv_label text="Custom" align="right_mid" x="-22" clickable="false"><style name="set_status" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="-1" /></lv_label>
+				<lv_label text="Eco" align="right_mid" x="-22" clickable="false"><style name="set_status" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="0" /></lv_label>
+				<lv_label text="City" align="right_mid" x="-22" clickable="false"><style name="set_status" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="1" /></lv_label>
+				<lv_label text="Sport" align="right_mid" x="-22" clickable="false"><style name="set_status" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="2" /></lv_label>
+				<lv_label text="Max" align="right_mid" x="-22" clickable="false"><style name="set_status" /><bind_flag_if_not_eq subject="vesc_prof_active" flag="hidden" ref_value="3" /></lv_label>
 			</lv_obj>
-			<lv_label text="&lt; SWIPE TO EXIT" align="bottom_mid" y="-40">
-				<style name="set_hint" />
-			</lv_label>
+			</lv_obj>
+			<lv_obj width="480" height="64" scrollable="false" clickable="false">
+				<style name="set_bare" />
+			<lv_obj width="390" height="64" align="center" scrollable="false">
+				<style name="set_bare" />
+				<set_menu_row caption="Gauge" page="4" row_width="390" />
+				<lv_label text="m/s" align="right_mid" x="-22" clickable="false"><style name="set_status" /><bind_flag_if_not_eq subject="ui_speed_unit" flag="hidden" ref_value="0" /></lv_label>
+				<lv_label text="km/h" align="right_mid" x="-22" clickable="false"><style name="set_status" /><bind_flag_if_not_eq subject="ui_speed_unit" flag="hidden" ref_value="1" /></lv_label>
+				<lv_label text="mph" align="right_mid" x="-22" clickable="false"><style name="set_status" /><bind_flag_if_not_eq subject="ui_speed_unit" flag="hidden" ref_value="2" /></lv_label>
+			</lv_obj>
+			</lv_obj>
+			<lv_obj width="480" height="64" scrollable="false" clickable="false">
+				<style name="set_bare" />
+			<lv_obj width="440" height="64" align="center" scrollable="false">
+				<style name="set_bare" />
+				<set_menu_row caption="WLED" page="1" row_width="440" />
+				<lv_label text="Off" align="right_mid" x="-22" clickable="false"><style name="set_status" /><bind_flag_if_not_eq subject="set_wled_enabled" flag="hidden" ref_value="0" /></lv_label>
+				<lv_label text="On" align="right_mid" x="-22" clickable="false"><style name="set_status" /><bind_flag_if_not_eq subject="set_wled_enabled" flag="hidden" ref_value="1" /></lv_label>
+			</lv_obj>
+			</lv_obj>
+			<lv_obj width="480" height="64" scrollable="false" clickable="false">
+				<style name="set_bare" />
+			<lv_obj width="440" height="64" align="center" scrollable="false">
+				<style name="set_bare" />
+				<set_menu_row caption="Automation" page="2" row_width="440" />
+				<lv_label text="Off" align="right_mid" x="-22" clickable="false"><style name="set_status" /><bind_flag_if_not_eq subject="set_auto_enabled" flag="hidden" ref_value="0" /></lv_label>
+				<lv_label text="On" align="right_mid" x="-22" clickable="false"><style name="set_status" /><bind_flag_if_not_eq subject="set_auto_enabled" flag="hidden" ref_value="1" /></lv_label>
+			</lv_obj>
+			</lv_obj>
+			<lv_obj width="480" height="64" scrollable="false" clickable="false">
+				<style name="set_bare" />
+			<lv_obj width="390" height="64" align="center" scrollable="false">
+				<style name="set_bare" />
+				<set_menu_row caption="Looks" page="3" row_width="390" />
+			</lv_obj>
+			</lv_obj>
+			<lv_obj width="480" height="64" scrollable="false" clickable="false">
+				<style name="set_bare" />
+			<lv_button scroll_on_focus="false" width="270" height="64" align="center">
+				<style name="set_bare" />
+				<style name="set_row_pressed" selector="main|pressed" />
+				<lv_label text="Done" align="center">
+					<style name="set_status" />
+				</lv_label>
+				<screen_load_event screen="dashboards" trigger="clicked" anim_type="move_left" duration="250" />
+			</lv_button>
+			</lv_obj>
+			</lv_obj>
 		</lv_obj>
 		<set_page_wled />
 		<set_page_auto />

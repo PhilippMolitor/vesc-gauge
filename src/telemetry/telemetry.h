@@ -15,6 +15,10 @@ void telemetry_tick();
 // The latest state. Main loop only.
 const vesc::Telemetry& telemetry_get();
 
+// The VESC motor profiles on the same link: applies a profile and reads which one runs (docs/vesc.md, Profiles).
+// Main loop only. It sends nothing but reads until something asks it to apply a profile.
+vesc::ProfileSwitcher& telemetry_profiles();
+
 // Link counters for the debug log.
 vesc::Stats telemetry_stats();
 

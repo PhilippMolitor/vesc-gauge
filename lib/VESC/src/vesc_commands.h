@@ -178,6 +178,30 @@ ThermalRamp driveRamp(float startC, float endC, float accelDecrease) noexcept;
 // null). The values must be plausible (0 < start < end <= 200 °C), or the reply is refused.
 bool parseThermalLimits(const Packet& packet, const FirmwareInfo* fw, ThermalLimits& out) noexcept;
 
+// GET_MCCONF_TEMP: the limits the VESC runs with right now, which are the stored ones unless a SET_MCCONF_TEMP
+// changed them since boot (docs/vesc.md, Profiles). SET_MCCONF_TEMP takes the same fields back.
+struct McconfTemp {
+  float currentMinScale { 1 }; // 0 to 1: share of the braking (regen) current limit
+  float currentMaxScale { 1 }; // 0 to 1: share of the motor current limit
+  float minErpm { 0 };
+  float maxErpm { 0 };
+  float minDuty { 0 };
+  float maxDuty { 0 };
+  float wattMin { 0 };
+  float wattMax { 0 };
+  float inCurrentMin { 0 }; // battery current limits, absent from the reply of older firmware
+  float inCurrentMax { 0 };
+  bool hasInCurrent { false };
+};
+
+// GET_MCCONF_TEMP reply. Refuses a short reply, a value that is not a number, scales outside 0 to 1 and a duty
+// outside -1 to 1: SET_MCCONF_TEMP echoes these back, and a store must never write garbage.
+bool parseMcconfTemp(const Packet& packet, McconfTemp& out) noexcept;
+// SET_MCCONF_TEMP body for these limits. `store` writes them to the VESC's flash (a default that survives a reboot),
+// otherwise they last until it reboots. `forwardCan` hands them on to every other VESC on the CAN bus, `ack` asks
+// for a reply. Returns the body size written (0 when it does not fit).
+size_t encodeSetMcconfTemp(const McconfTemp& limits, bool store, bool forwardCan, bool ack, uint8_t* out, size_t capacity) noexcept;
+
 // GET_VALUES (all fields up to the payload's end) or GET_VALUES_SELECTIVE (fields of its mask).
 bool parseValues(const Packet& packet, Values& out) noexcept;
 // GET_VALUES_SETUP or GET_VALUES_SETUP_SELECTIVE.

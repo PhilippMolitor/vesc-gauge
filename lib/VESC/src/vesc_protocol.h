@@ -66,6 +66,7 @@ enum class Command : uint8_t {
   PING_CAN = 62,
   GET_IMU_DATA = 65,
   SET_CURRENT_REL = 84,
+  GET_MCCONF_TEMP = 91,
   BMS_GET_VALUES = 96,
   SET_ODOMETER = 110,
   GET_BATTERY_CUT = 115,

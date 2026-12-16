@@ -17,6 +17,7 @@
 #include "settings_store/store.h"
 #include "telemetry/telemetry.h"
 #include "ui_bindings/lvgl_lock.h"
+#include "ui_bindings/profile_bindings.h"
 #include "ui_bindings/settings_bindings.h"
 #include "ui_bindings/ui_bindings.h"
 #include "vehicle/vehicle.h"
@@ -105,6 +106,7 @@ void task_wled()
 void task_settings()
 {
   settings_bindings_poll();
+  profile_bindings_poll();
   settings_tick();
 }
 
@@ -223,6 +225,7 @@ void setup()
     ui_bindings_set_scales(scales);
   });
   settings_bindings_begin();
+  profile_bindings_begin();
 
   lvgl_task_start();
 

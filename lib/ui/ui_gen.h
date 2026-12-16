@@ -53,6 +53,8 @@ bool ui_check_target(uint32_t target);
 #define FG_MAIN (lv_color_hex3(0xfff))
 #define FG_DIMMED (lv_color_hex(0xc9c9c9))
 #define FG_MUTED (lv_color_hex(0x6a6a6a))
+#define FG_SOFT (lv_color_hex(0x9a9a9a))
+#define LINE (lv_color_hex(0x333333))
 #define BG_MAIN (lv_color_hex3(0x000))
 #define BG_CONTENT (lv_color_hex3(0x222))
 #define BG_ACCENT (lv_color_hex(0xb70202))
@@ -143,19 +145,22 @@ extern lv_style_t alert_ring;
 extern lv_style_t alert_ring_cut;
 extern lv_style_t rule;
 extern lv_style_t set_bare;
-extern lv_style_t set_bar;
 extern lv_style_t set_rule;
+extern lv_style_t set_title;
+extern lv_style_t set_label;
 extern lv_style_t set_caption;
 extern lv_style_t set_value;
-extern lv_style_t set_title;
+extern lv_style_t set_status;
+extern lv_style_t set_hint;
 extern lv_style_t set_btn;
 extern lv_style_t set_btn_pressed;
 extern lv_style_t set_head;
 extern lv_style_t set_row_pressed;
+extern lv_style_t set_seg;
 extern lv_style_t set_seg_on;
-extern lv_style_t set_hint;
 extern lv_style_t set_switch;
 extern lv_style_t set_switch_on;
+extern lv_style_t set_marker;
 extern lv_style_t set_knob;
 
 /*----------------
@@ -163,8 +168,12 @@ extern lv_style_t set_knob;
  *----------------*/
 
 /* Targets: any */
-extern lv_font_t * manrope_md;
-extern lv_font_t * manrope_bold_md;
+extern lv_font_t * manrope_l40;
+extern lv_font_t * manrope_r28;
+extern lv_font_t * manrope_r24;
+extern lv_font_t * manrope_r20;
+extern lv_font_t * manrope_r18;
+extern lv_font_t * manrope_sb24;
 extern lv_font_t * crixus_italic_md;
 extern lv_font_t * crixus_italic_lg;
 extern lv_font_t * crixus_italic_xxl;
@@ -270,6 +279,20 @@ extern lv_subject_t set_motor_max;
 extern lv_subject_t set_fet_warn;
 extern lv_subject_t set_fet_max;
 extern lv_subject_t set_vesc_can_id;
+extern lv_subject_t set_prof0_motor;
+extern lv_subject_t set_prof0_brake;
+extern lv_subject_t set_prof1_motor;
+extern lv_subject_t set_prof1_brake;
+extern lv_subject_t set_prof2_motor;
+extern lv_subject_t set_prof2_brake;
+extern lv_subject_t set_prof3_motor;
+extern lv_subject_t set_prof3_brake;
+extern lv_subject_t set_prof_default;
+extern lv_subject_t ui_prof_sel;
+extern lv_subject_t vesc_prof_active;
+extern lv_subject_t vesc_prof_cmd;
+extern lv_subject_t vesc_prof_set_state;
+extern lv_subject_t vesc_prof_def_state;
 extern lv_subject_t set_wled_enabled;
 extern lv_subject_t set_wled_channel;
 extern lv_subject_t set_auto_enabled;
@@ -341,7 +364,10 @@ void ui_init_gen(const char * asset_path);
 #include "components/gauge_atoms/stat_cell_gen.h"
 #include "components/gauge_atoms/stat_readout_gen.h"
 #include "components/gauge_atoms/thermal_alert_gen.h"
+#include "components/settings/set_action_gen.h"
+#include "components/settings/set_info_gen.h"
 #include "components/settings/set_look_gen.h"
+#include "components/settings/set_menu_row_gen.h"
 #include "components/settings/set_page_auto_gen.h"
 #include "components/settings/set_page_head_gen.h"
 #include "components/settings/set_page_looks_gen.h"
@@ -350,7 +376,6 @@ void ui_init_gen(const char * asset_path);
 #include "components/settings/set_page_wled_gen.h"
 #include "components/settings/set_pick_gen.h"
 #include "components/settings/set_stepper_gen.h"
-#include "components/settings/set_tile_gen.h"
 #include "components/settings/set_toggle_gen.h"
 #include "components/stats/stats_live_gen.h"
 #include "components/stats/stats_session_gen.h"

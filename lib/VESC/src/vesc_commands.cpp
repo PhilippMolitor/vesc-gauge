@@ -85,6 +85,28 @@ size_t encodeHandbrake(float amps, uint8_t* out, size_t capacity) noexcept
   return w.ok() ? w.size() : 0;
 }
 
+size_t encodeSetMcconfTemp(const McconfTemp& limits, bool store, bool forwardCan, bool ack, uint8_t* out, size_t capacity) noexcept
+{
+  Writer w(out, capacity);
+  w.u8(store ? 1 : 0);
+  w.u8(forwardCan ? 1 : 0);
+  w.u8(ack ? 1 : 0);
+  w.u8(0); // divide the wattage by the number of controllers: the limits are echoed as read
+  w.f32Auto(limits.currentMinScale);
+  w.f32Auto(limits.currentMaxScale);
+  w.f32Auto(limits.minErpm);
+  w.f32Auto(limits.maxErpm);
+  w.f32Auto(limits.minDuty);
+  w.f32Auto(limits.maxDuty);
+  w.f32Auto(limits.wattMin);
+  w.f32Auto(limits.wattMax);
+  if (limits.hasInCurrent) {
+    w.f32Auto(limits.inCurrentMin);
+    w.f32Auto(limits.inCurrentMax);
+  }
+  return w.ok() ? w.size() : 0;
+}
+
 // Parsers
 
 bool parseFirmwareInfo(const Packet& packet, FirmwareInfo& out) noexcept
@@ -184,6 +206,40 @@ bool parseThermalLimits(const Packet& packet, const FirmwareInfo* fw, ThermalLim
       || !(t.accelDecrease >= 0.0f && t.accelDecrease <= 1.0f))
     return false;
   out = t;
+  return true;
+}
+
+bool parseMcconfTemp(const Packet& packet, McconfTemp& out) noexcept
+{
+  if (packet.empty() || packet.command() != Command::GET_MCCONF_TEMP)
+    return false;
+  Reader r(packet.body(), packet.bodySize());
+  McconfTemp m {};
+  m.currentMinScale = r.f32Auto();
+  m.currentMaxScale = r.f32Auto();
+  m.minErpm = r.f32Auto();
+  m.maxErpm = r.f32Auto();
+  m.minDuty = r.f32Auto();
+  m.maxDuty = r.f32Auto();
+  m.wattMin = r.f32Auto();
+  m.wattMax = r.f32Auto();
+  if (r.remaining() >= 8) {
+    m.inCurrentMin = r.f32Auto();
+    m.inCurrentMax = r.f32Auto();
+    m.hasInCurrent = true;
+  }
+  if (!r.ok())
+    return false;
+  const float all[] = { m.currentMinScale, m.currentMaxScale, m.minErpm, m.maxErpm, m.minDuty, m.maxDuty,
+    m.wattMin, m.wattMax, m.inCurrentMin, m.inCurrentMax };
+  for (float v : all)
+    if (!std::isfinite(v))
+      return false;
+  const auto unit = [](float v) { return v >= 0.0f && v <= 1.0f; };
+  const auto duty = [](float v) { return v >= -1.0f && v <= 1.0f; };
+  if (!unit(m.currentMinScale) || !unit(m.currentMaxScale) || !duty(m.minDuty) || !duty(m.maxDuty))
+    return false;
+  out = m;
   return true;
 }
 
