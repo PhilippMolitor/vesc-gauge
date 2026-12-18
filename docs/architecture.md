@@ -18,12 +18,15 @@ The boot screen's own timeline loads the dashboards after 8 s; the firmware does
 
 ## Threads
 
-Two FreeRTOS tasks matter:
+Three FreeRTOS tasks matter:
 
 | Task | Core | Runs |
 | --- | --- | --- |
-| `lvgl` | 1, priority 5, 32 KiB stack in internal RAM | `lv_timer_handler` under `lvgl_mutex`, then sleeps until the next LVGL timer, 1 to 10 ms (docs/rendering.md). Draws, animates, reads touch, fires UI events |
+| `lvgl` | 1, priority 5, 32 KiB stack in internal RAM | `lv_timer_handler` under `lvgl_mutex`, then sleeps until the next LVGL timer, 1 to 10 ms (docs/rendering.md). Draws, animates, takes the latest touch state, fires UI events |
 | Arduino `loopTask` | 1 | The ReactESP `EventLoop` (`runtime.tick()`): every other piece of firmware |
+| `touch` | 0, priority 4, 4 KiB stack | Reads the CST820 every 10 ms, runs the samples through `touch::Filter` (`lib/Modules/src/touch_filter.h`) and publishes the latest state in one atomic word. LVGL's input callback only reads that word. Never calls LVGL |
+
+The I2C bus is shared by the touch chip, the IO expander, the clock and the vehicle's PCF8575, and a transaction is several `Wire` calls on one shared buffer. Every transaction holds `I2cLock` (`src/utils/i2c.h`). Hold it around the I2C calls only, never while taking `lvgl_mutex`.
 
 Rule 3 follows from this: anything outside the `lvgl` task that touches LVGL takes `lvgl_mutex` through `lvgl_locked`, and touches subjects, not objects.
 UI events (a slider moved, a switch flipped) run on the `lvgl` task inside the lock. Their handlers only record intent (a queue, a flag, a settings change) and return; the work happens on the loop.

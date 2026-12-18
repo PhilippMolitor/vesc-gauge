@@ -41,28 +41,30 @@ uint8_t cst820_init()
   return true;
 }
 
+// The panel is 480 by 480; a frame with a position outside it is noise.
+static constexpr uint16_t CST820_RANGE = 480;
+
 uint8_t cst820_read(cst820_event* data)
 {
   uint8_t buf[6];
-  i2c_read(CST820_ADDR, CST820_REG_GESTURE_ID, buf, 6);
+  data->points = 0;
+  data->gesture = cst820_gesture::NONE;
+  if (i2c_read(CST820_ADDR, CST820_REG_GESTURE_ID, buf, sizeof(buf)))
+    return false;
 
-  noInterrupts();
-  {
-    // gesture detected
-    if (buf[0] != 0x00) {
-      data->gesture = (cst820_gesture)buf[0];
-    }
+  data->gesture = static_cast<cst820_gesture>(buf[0]);
+  if (buf[1] == 0x00)
+    return true; // no finger
 
-    // point touch event
-    if (buf[1] != 0x00) {
-      data->points = (uint8_t)buf[1];
-      if (data->points < CST820_LCD_TOUCH_MAX_POINTS + 1) {
-        data->x = ((buf[2] & 0x0F) << 8) + buf[3];
-        data->y = ((buf[4] & 0x0F) << 8) + buf[5];
-      }
-    }
-  }
-  interrupts();
+  if (buf[1] > CST820_LCD_TOUCH_MAX_POINTS)
+    return false;
+  const uint16_t x = ((buf[2] & 0x0F) << 8) + buf[3];
+  const uint16_t y = ((buf[4] & 0x0F) << 8) + buf[5];
+  if (x >= CST820_RANGE || y >= CST820_RANGE)
+    return false;
 
+  data->points = buf[1];
+  data->x = x;
+  data->y = y;
   return true;
 }

@@ -2,6 +2,8 @@
 
 #include <esp_log.h>
 
+#include "../utils/i2c.h"
+
 static const char* LOG_TAG = "vehicle";
 
 // PCF8575 addresses are 0x20 to 0x27. The board's TCA9554 answers on 0x20, so it is never a candidate:
@@ -23,10 +25,16 @@ bool Vehicle::tryAddress(uint8_t address)
     return false;
   // Every light off, every input pin high so it reads.
   const uint16_t idle = vehicle::encodeOutputs(vehicle::Outputs {}, m_lights.map());
-  m_pcf.lastError();
-  m_pcf.write16(idle);
-  if (m_pcf.lastError() != PCF8575_OK)
-    return false;
+  {
+    // The bus is shared with the touch read on the LVGL task (src/utils/i2c.h).
+    I2cLock bus;
+    if (!bus.held())
+      return false;
+    m_pcf.lastError();
+    m_pcf.write16(idle);
+    if (m_pcf.lastError() != PCF8575_OK)
+      return false;
+  }
   m_lastWritten = idle;
   m_wroteOnce = true;
   m_address = address;
@@ -67,9 +75,16 @@ void Vehicle::update(bool braking, uint32_t nowMs)
       return;
   }
 
-  m_pcf.lastError();
-  const uint16_t port = m_pcf.read16();
-  const bool readOk = m_pcf.lastError() == PCF8575_OK;
+  uint16_t port = 0;
+  bool readOk = false;
+  {
+    I2cLock bus;
+    if (!bus.held())
+      return; // the bus is busy; try again on the next tick
+    m_pcf.lastError();
+    port = m_pcf.read16();
+    readOk = m_pcf.lastError() == PCF8575_OK;
+  }
   if (m_presence.transferred(readOk, nowMs) == module::Change::LOST) {
     ESP_LOGW(LOG_TAG, "PCF8575 at 0x%02X stopped answering; lights off until it is back", m_address);
     m_reportedAbsent = true;
@@ -83,8 +98,15 @@ void Vehicle::update(bool braking, uint32_t nowMs)
 
   const uint16_t word = m_lights.portWord();
   if (!m_wroteOnce || word != m_lastWritten) {
-    m_pcf.write16(word);
-    if (m_pcf.lastError() == PCF8575_OK) {
+    bool wroteOk = false;
+    {
+      I2cLock bus;
+      if (bus.held()) {
+        m_pcf.write16(word);
+        wroteOk = m_pcf.lastError() == PCF8575_OK;
+      }
+    }
+    if (wroteOk) {
       m_lastWritten = word;
       m_wroteOnce = true;
     }

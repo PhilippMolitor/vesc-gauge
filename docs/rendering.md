@@ -38,6 +38,7 @@ Code on the loop that takes the LVGL lock waits for the frame being drawn, up to
 
 The `debug` environment builds the firmware at `-O0` for the debugger, but LVGL at `-O2` through `scripts/lvgl_optimize.py`. An `-O0` LVGL draws much slower and makes the FPS overlay meaningless.
 Judge speed in `release-with-perf`: it is the release build with the FPS and CPU overlay and debug logs. `debug` is close for LVGL, but the firmware's own code is slower there.
+The snap after a swipe takes `SCROLL_ANIM_TIME_MIN` to `SCROLL_ANIM_TIME_MAX` ms (120 to 250, set in `platformio.ini`; LVGL's default is 200 to 400).
 
 ## Measuring
 
@@ -62,6 +63,8 @@ Debug build with LVGL at `-O2`, December 2026, dashboards with four gauge pages,
 | Same with the task on core 0 (flickers, not kept) | 52 to 74 ms a frame, 13 to 19 fps |
 | Touch read (6 bytes), 100 kHz I2C | up to 2.5 ms |
 | Touch read, 400 kHz I2C | up to 1.2 ms |
+
+LVGL reads its inputs once per pass of `lv_timer_handler`, and a frame in a swipe takes 75 to 100 ms. Touch is therefore sampled by its own task at 100 Hz (docs/architecture.md, Threads) and LVGL only takes the latest state. A read in the LVGL callback saw the finger about 10 times a second during a swipe.
 
 Tried and not kept: LVGL drawing straight into the PSRAM frame buffer (direct mode) was about 25 % faster on a still full redraw but no faster in a swipe, and it flickered visibly. The LVGL task on core 0 flickered too (LVGL task, above). Two LVGL draw units gave no gain in a swipe (docs/backlog.md, REN-4).
 How these were measured: a temporary build timed `lv_refr_now` after invalidating the screen, scrolled the pager with `lv_obj_scroll_to_view` and counted `LV_EVENT_REFR_READY` until it arrived, and timed the touch read and the lock waits. It is not in the firmware; rebuild it from this description when the numbers need checking again.

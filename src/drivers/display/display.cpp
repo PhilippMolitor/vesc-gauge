@@ -5,6 +5,10 @@
 #include <esp_heap_caps.h>
 #include <esp_log.h>
 
+#include <touch_filter.h>
+
+#include <atomic>
+
 #include "cst820.h"
 #include "st7701.h"
 
@@ -19,21 +23,43 @@ static const char* LOG_TAG = "display";
 
 static display_stats stats {};
 
+// Touch is sampled by its own task, every TOUCH_SAMPLE_PERIOD_MS, and LVGL's read callback only takes the latest result.
+// LVGL reads its inputs once per pass of lv_timer_handler, and a frame in a swipe takes 75 to 100 ms to draw
+// (docs/rendering.md), so reading in the callback sampled the finger at about 10 Hz during a swipe, and the filter
+// below would have lifted the finger up to two frames late. The sampler keeps its pace while LVGL draws.
+static constexpr uint32_t TOUCH_SAMPLE_PERIOD_MS = 10;
+static constexpr uint32_t TOUCH_TASK_STACK_BYTES = 4096;
+static constexpr BaseType_t TOUCH_TASK_CORE = 0; // LVGL is on core 1
+static constexpr UBaseType_t TOUCH_TASK_PRIORITY = 4; // below lvgl (5), above the loop task (1)
+
+// pressed in bit 31, x in bits 16 to 24, y in bits 0 to 8: one word, so the LVGL task never sees half of a sample.
+static std::atomic<uint32_t> touch_latest { 0 };
+
+static uint32_t touch_pack(const touch::State& s)
+{
+  return (s.pressed ? 0x80000000u : 0u) | ((uint32_t(s.x) & 0x1FFu) << 16) | (uint32_t(s.y) & 0x1FFu);
+}
+
+static void touch_sampler_run(void*)
+{
+  touch::Filter filter;
+  TickType_t wake = xTaskGetTickCount();
+  for (;;) {
+    cst820_event inputs {};
+    touch::Read read = touch::Read::FAILED;
+    if (cst820_read(&inputs))
+      read = inputs.points != 0x00 ? touch::Read::FINGER : touch::Read::EMPTY;
+    touch_latest.store(touch_pack(filter.update(read, inputs.x, inputs.y)), std::memory_order_relaxed);
+    vTaskDelayUntil(&wake, pdMS_TO_TICKS(TOUCH_SAMPLE_PERIOD_MS));
+  }
+}
+
 static void display_touchpad_update(lv_indev_t* drv, lv_indev_data_t* data)
 {
-  cst820_event inputs { 0 };
-  cst820_read(&inputs);
-
-  if (inputs.points != 0x00) {
-    data->point.x = inputs.x;
-    data->point.y = inputs.y;
-    data->state = LV_INDEV_STATE_PRESSED;
-  } else {
-    data->state = LV_INDEV_STATE_RELEASED;
-  }
-
-  // Gestures are detected by the input points over time
-  // if (inputs.gesture != cst820_gesture::NONE) {}
+  const uint32_t word = touch_latest.load(std::memory_order_relaxed);
+  data->point.x = (word >> 16) & 0x1FFu;
+  data->point.y = word & 0x1FFu;
+  data->state = (word & 0x80000000u) ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
 }
 
 // Internal DMA RAM first, fewer lines if that is short, PSRAM as the last resort: a slow screen
@@ -89,6 +115,13 @@ void display_init(void)
   static lv_indev_t* indev = lv_indev_create();
   lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
   lv_indev_set_read_cb(indev, display_touchpad_update);
+  lv_timer_set_period(lv_indev_get_read_timer(indev), TOUCH_SAMPLE_PERIOD_MS);
+  if (xTaskCreatePinnedToCore(touch_sampler_run, "touch", TOUCH_TASK_STACK_BYTES, NULL, TOUCH_TASK_PRIORITY, NULL,
+          TOUCH_TASK_CORE)
+      != pdPASS)
+    ESP_LOGE(LOG_TAG, "touch task not started, the screen ignores touch");
+  // LVGL measures the gesture speed in pixels per read: its default of 3 is for 33 ms reads, 1 is about the same speed at 10 ms.
+  lv_indev_set_gesture_min_velocity(indev, 1);
 }
 
 void display_flush(lv_display_t* instance, const lv_area_t* area, uint8_t* px_map)
