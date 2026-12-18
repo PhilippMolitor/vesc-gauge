@@ -1,6 +1,7 @@
 list(
   APPEND
   LV_EDITOR_PROJECT_SOURCES
+  ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_apex_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_hud_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_pocket_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/dashboards/dash_ring_gen.c
@@ -8,6 +9,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/fault_banner_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/speed_label_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/speed_unit_label_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_cell_flag_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_cell_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/stat_readout_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/gauge_atoms/thermal_alert_gen.c
@@ -24,6 +26,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_pick_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_stepper_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/settings/set_toggle_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/stats/stats_bms_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/stats/stats_live_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/stats/stats_session_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/chakra_petch_bold_italic_ttf_data.c
@@ -35,8 +38,15 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/dotgothic16_jp_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/dotgothic16_jp_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/exo2_black_italic_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/exo2_black_italic_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/exo2_bold_italic_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/exo2_bold_italic_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/exo2_bold_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/hero_chakra_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/hero_crixus_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/hero_exo_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/hero_exo_xl_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/hero_michroma_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/hero_mono_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/manrope_light_ttf_data.c
@@ -47,6 +57,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/manrope_semibold_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/michroma_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/michroma_ttf_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/share_tech_mono_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/share_tech_mono_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/share_tech_mono_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/share_tech_mono_ttf_data.c

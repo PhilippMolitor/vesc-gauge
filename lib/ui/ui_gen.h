@@ -143,6 +143,8 @@ extern lv_style_t alert_band;
 extern lv_style_t alert_band_cut;
 extern lv_style_t alert_ring;
 extern lv_style_t alert_ring_cut;
+extern lv_style_t txt_mono_sm;
+extern lv_style_t txt_mono_dim;
 extern lv_style_t rule;
 extern lv_style_t set_bare;
 extern lv_style_t set_rule;
@@ -186,12 +188,20 @@ extern lv_font_t * michroma_md;
 extern lv_font_t * mono_xl;
 extern lv_font_t * mono_lg;
 extern lv_font_t * mono_md;
+extern lv_font_t * exo2_black_30;
+extern lv_font_t * exo2_black_28;
+extern lv_font_t * exo2_bold_18;
+extern lv_font_t * exo2_bold_16;
+extern lv_font_t * exo2_bold_13;
+extern lv_font_t * mono_sm;
 extern lv_font_t * jp_md;
 extern lv_font_t * jp_lg;
 extern lv_font_t * hero_crixus;
 extern lv_font_t * hero_chakra;
 extern lv_font_t * hero_michroma;
 extern lv_font_t * hero_mono;
+extern lv_font_t * hero_exo_xl;
+extern lv_font_t * hero_exo;
 extern lv_font_t * stamp_md;
 
 
@@ -215,10 +225,30 @@ extern lv_subject_t bat_cell_voltage_max;
 extern lv_subject_t bat_cell_voltage_diff;
 extern lv_subject_t bat_soc_percent;
 extern lv_subject_t bat_soc_state;
+extern lv_subject_t bms_present;
+extern lv_subject_t bms_min_state;
+extern lv_subject_t bms_delta_state;
+extern lv_subject_t bms_bal_state;
+extern lv_subject_t bms_t_pack;
+extern lv_subject_t bms_t_amps;
+extern lv_subject_t bms_t_soc;
+extern lv_subject_t bms_t_soh;
+extern lv_subject_t bms_t_min;
+extern lv_subject_t bms_t_max;
+extern lv_subject_t bms_t_delta;
+extern lv_subject_t bms_t_hot;
+extern lv_subject_t bms_t_bal;
+extern lv_subject_t bms_t_cells;
+extern lv_subject_t bms_t_range;
+extern lv_subject_t bms_t_temps;
+extern lv_subject_t bms_t_status;
 extern lv_subject_t speed_ms;
 extern lv_subject_t speed_kmh;
 extern lv_subject_t speed_mph;
 extern lv_subject_t speed_percent;
+extern lv_subject_t speed_wide_ms;
+extern lv_subject_t speed_wide_kmh;
+extern lv_subject_t speed_wide_mph;
 extern lv_subject_t esc_power_watt;
 extern lv_subject_t esc_power_kw;
 extern lv_subject_t esc_power_percent;
@@ -354,6 +384,7 @@ void ui_init_gen(const char * asset_path);
  **********************/
 
 /*Include all the widgets, components and screens of this library*/
+#include "components/dashboards/dash_apex_gen.h"
 #include "components/dashboards/dash_hud_gen.h"
 #include "components/dashboards/dash_pocket_gen.h"
 #include "components/dashboards/dash_ring_gen.h"
@@ -361,6 +392,7 @@ void ui_init_gen(const char * asset_path);
 #include "components/gauge_atoms/fault_banner_gen.h"
 #include "components/gauge_atoms/speed_label_gen.h"
 #include "components/gauge_atoms/speed_unit_label_gen.h"
+#include "components/gauge_atoms/stat_cell_flag_gen.h"
 #include "components/gauge_atoms/stat_cell_gen.h"
 #include "components/gauge_atoms/stat_readout_gen.h"
 #include "components/gauge_atoms/thermal_alert_gen.h"
@@ -377,6 +409,7 @@ void ui_init_gen(const char * asset_path);
 #include "components/settings/set_pick_gen.h"
 #include "components/settings/set_stepper_gen.h"
 #include "components/settings/set_toggle_gen.h"
+#include "components/stats/stats_bms_gen.h"
 #include "components/stats/stats_live_gen.h"
 #include "components/stats/stats_session_gen.h"
 #include "screens/boot_gen.h"

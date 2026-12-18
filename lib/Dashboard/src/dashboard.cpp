@@ -63,6 +63,9 @@ Values compute(const Input& in, const Scales& s, const SessionStats& ses) noexce
   v.speedMs = std::round(kmh / 3.6f);
   v.speedMph = std::round(kmh * 0.621371f);
   v.speedPercent = percentOf(kmh, s.speedKmh);
+  v.speedWideMs = v.speedMs >= SPEED_WIDE ? 1 : 0;
+  v.speedWideKmh = v.speedKmh >= SPEED_WIDE ? 1 : 0;
+  v.speedWideMph = v.speedMph >= SPEED_WIDE ? 1 : 0;
   v.moving = kmh > MOVING_KMH ? 1 : 0;
 
   const float powerW = finite(in.batteryPowerW);

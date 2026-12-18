@@ -22,6 +22,7 @@ BASE=(
   trip_km=12.4 trip_wh=318 trip_wh_regen=41 trip_wh_km=22.3 esc_motor_a=86 esc_battery_a=29
   ses_time=0:23:41 ses_avg_kmh=31.4 ses_top_kmh=96 ses_peak_kw=11.6 ses_regen_kw=1.9 ses_max_motor=84 ses_max_fet=57 ses_min_volt=63.8
   vesc_uptime=0:31:07 vesc_km=18.5 vesc_wh=402 vesc_wh_regen=39 vesc_wh_km=19.6
+  speed_wide_ms=0 speed_wide_kmh=0 speed_wide_mph=0
 )
 
 # shot <name> <xml path relative to lib/ui> [subject=value ...]
@@ -60,7 +61,7 @@ shot pocket-link-lost  $DASH link_state=3
 shot pocket-mph        $DASH ui_speed_unit=2
 
 # The other gauge designs, rendered on their own.
-FULL=(speed_kmh=142 speed_ms=39 speed_mph=88 speed_percent=100 esc_power_watt=11800 esc_power_kw=11.8 esc_power_percent=98 esc_power_state=2)
+FULL=(speed_kmh=142 speed_ms=39 speed_mph=88 speed_wide_kmh=1 speed_percent=100 esc_power_watt=11800 esc_power_kw=11.8 esc_power_percent=98 esc_power_state=2)
 REGEN=(speed_kmh=54 speed_ms=15 speed_mph=34 speed_percent=67 esc_power_watt=-1600 esc_power_kw=-1.6 esc_power_percent=0 esc_regen_percent=70 esc_power_state=-1)
 for d in hud ring terminal; do
   shot "$d"       components/dashboards/dash_$d.xml
@@ -71,10 +72,28 @@ for d in hud ring terminal; do
   shot "$d-fault" components/dashboards/dash_$d.xml esc_fault=7 "${CUTOFF[@]}"
 done
 
+# Apex, the fifth gauge design: one or two digits at 290 px, three at 230 px, shift lights for power and regen.
+for d in apex; do
+  shot "$d"          components/dashboards/dash_$d.xml
+  shot "$d-full"     components/dashboards/dash_$d.xml "${FULL[@]}"
+  shot "$d-regen"    components/dashboards/dash_$d.xml "${REGEN[@]}"
+  shot "$d-derating" components/dashboards/dash_$d.xml "${DERATE[@]}"
+  shot "$d-hot"      components/dashboards/dash_$d.xml "${CUTOFF[@]}"
+  shot "$d-fault"    components/dashboards/dash_$d.xml esc_fault=7 "${CUTOFF[@]}"
+  shot "$d-low-bat"  components/dashboards/dash_$d.xml bat_soc_percent=9 bat_soc_state=0
+  shot "$d-mph"      components/dashboards/dash_$d.xml ui_speed_unit=2
+done
+
 # Technical stats (swipe up from the gauges): the screen on its live page, both pages on their own.
 shot stats             screens/stats.xml
 shot stats-hot         components/stats/stats_live.xml temp_motor=104 temp_motor_percent=100 temp_motor_state=2 esc_duty_percent=97 esc_duty_state=2 esc_fault=7 link_state=2
 shot stats-session     components/stats/stats_session.xml
+# The BMS page. The bars are drawn in code (src/ui_bindings/bms_bindings.h), so a CLI shot shows the texts but
+# not the bars: look at those in the simulator (docs/ui.md, Simulator).
+BMS=(bms_present=1 bms_t_pack=71.4 bms_t_amps=29.4 bms_t_soc=72 bms_t_soh=98 bms_t_min=3.570 bms_t_max=3.574 bms_t_delta=4
+  bms_t_hot=29° bms_t_bal=0 bms_t_cells=20 "bms_t_range=20 CELLS · 3570-3574 MV" "bms_t_temps=T 27° 28° 29° 28°" "bms_t_status=BMS 10 · OK")
+shot stats-bms         components/stats/stats_bms.xml "${BMS[@]}"
+shot stats-bms-weak    components/stats/stats_bms.xml "${BMS[@]}" bms_t_min=3.338 bms_t_delta=72 bms_t_bal=3 bms_min_state=2 bms_delta_state=1 bms_bal_state=3
 
 # Settings (swipe down from the gauges while standing): the menu, then each page through ui_set_page.
 SET=(veh_moving=0 vesc_prof_active=2 set_prof_default=1)

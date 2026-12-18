@@ -1,0 +1,54 @@
+<component>
+	<!-- Stats page 2: the VESC BMS. Pack voltage and current, state of charge and health, the lowest and highest
+	     cell, the spread, the hottest cell and the cells balancing, then one bar per cell (cyan while balancing,
+	     red for the weak one), the sensor temperatures and the BMS's own status line. The page and its dot exist
+	     only while a BMS answers (bms_present); the text comes from lib/Dashboard's computeBms and the bars are
+	     drawn by src/ui_bindings/bms_bindings.h into the object called cell_bars. -->
+	<view width="480" height="480" scrollable="false">
+		<style name="bare" />
+		<style name="page" />
+		<bind_flag_if_eq subject="bms_present" flag="hidden" ref_value="0" />
+
+		<lv_obj width="content" height="content" align="top_mid" y="40" flex_flow="row" style_pad_column="10" style_flex_cross_place="center" scrollable="false">
+			<style name="bare" />
+			<lv_obj width="6" height="24"><style name="accent_bar" /></lv_obj>
+			<lv_label text="BMS"><style name="txt_label" /></lv_label>
+		</lv_obj>
+
+		<lv_obj width="360" height="content" align="top_left" x="60" y="88" flex_flow="row_wrap" style_pad_column="6" style_pad_row="4" scrollable="false">
+			<style name="bare" />
+			<stat_cell caption="PACK V" value_subject="bms_t_pack" fmt="%s" />
+			<stat_cell caption="BATT A" value_subject="bms_t_amps" fmt="%s" />
+			<stat_cell caption="SOC %" value_subject="bms_t_soc" fmt="%s" />
+			<stat_cell_flag caption="CELL MIN" value_subject="bms_t_min" flag_subject="bms_min_state" />
+			<stat_cell caption="CELL MAX" value_subject="bms_t_max" fmt="%s" />
+			<stat_cell_flag caption="DELTA MV" value_subject="bms_t_delta" flag_subject="bms_delta_state" />
+			<stat_cell caption="HOT CELL" value_subject="bms_t_hot" fmt="%s" />
+			<stat_cell caption="SOH %" value_subject="bms_t_soh" fmt="%s" />
+			<stat_cell_flag caption="BAL" value_subject="bms_t_bal" flag_subject="bms_bal_state" />
+		</lv_obj>
+
+		<!-- the cell bars: 80 px of track and a 2 px baseline, drawn in code -->
+		<lv_obj name="cell_bars" width="356" height="84" align="top_left" x="62" y="292" clickable="false" scrollable="false">
+			<style name="bare" />
+		</lv_obj>
+		<lv_label text="1" align="top_left" x="62" y="380"><style name="txt_mono_sm" /></lv_label>
+		<lv_label bind_text="bms_t_cells" bind_text-fmt="%s" align="top_right" x="-62" y="380" width="60" style_text_align="right">
+			<style name="txt_mono_sm" />
+		</lv_label>
+		<lv_label bind_text="bms_t_range" bind_text-fmt="%s" align="top_mid" y="380" width="260" style_text_align="center">
+			<style name="txt_mono_sm" />
+		</lv_label>
+
+		<lv_label bind_text="bms_t_temps" bind_text-fmt="%s" align="top_mid" y="400" width="300" style_text_align="center">
+			<style name="txt_mono_dim" />
+		</lv_label>
+		<lv_label bind_text="bms_t_status" bind_text-fmt="%s" align="top_mid" y="430" width="300" style_text_align="center">
+			<style name="txt_mono_sm" />
+		</lv_label>
+	</view>
+
+	<previews>
+		<preview width="480" height="480" style_radius="240" style_bg_color="0x000" />
+	</previews>
+</component>

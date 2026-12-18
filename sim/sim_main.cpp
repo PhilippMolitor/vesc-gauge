@@ -12,12 +12,16 @@
 #include <dashboard.h>
 
 #include "sim_subjects.h"
+#include "ui_bindings/bms_bindings.h"
 #include "ui_bindings/navigation.h"
 #include "ui_bindings/publish_values.h"
 
 static dash::Input s_in {};
 static dash::Scales s_scales {};
 static dash::Values s_shown {};
+static dash::BmsInput s_bms_in {};
+static dash::BmsView s_bms_shown {};
+static bool s_bms_published = false;
 static dash::Session s_session {};
 static bool s_live = true;
 static bool s_dirty = true;
@@ -102,6 +106,80 @@ EMSCRIPTEN_KEEPALIVE int sim_input_set(const char* field, double value)
   else
     return 0;
   s_dirty = true;
+  return 1;
+}
+
+// Sets one BMS input (the BMS stats page). Returns 0 for an unknown field. Cells, temperatures and the
+// status text have their own calls.
+EMSCRIPTEN_KEEPALIVE int sim_bms_set(const char* field, double value)
+{
+  if (!field)
+    return 0;
+  const float v = static_cast<float>(value);
+  if (!std::strcmp(field, "present"))
+    s_bms_in.present = value != 0;
+  else if (!std::strcmp(field, "pack_v"))
+    s_bms_in.packV = v;
+  else if (!std::strcmp(field, "current_a"))
+    s_bms_in.currentA = v;
+  else if (!std::strcmp(field, "has_soc"))
+    s_bms_in.hasSoc = value != 0;
+  else if (!std::strcmp(field, "soc"))
+    s_bms_in.soc = v;
+  else if (!std::strcmp(field, "soh"))
+    s_bms_in.soh = v;
+  else if (!std::strcmp(field, "cell_count"))
+    s_bms_in.cellCount = value <= 0 ? 0 : (value >= 255 ? 255 : static_cast<uint8_t>(value));
+  else if (!std::strcmp(field, "temp_count"))
+    s_bms_in.tempCount = value <= 0 ? 0 : (value >= 255 ? 255 : static_cast<uint8_t>(value));
+  else if (!std::strcmp(field, "temp_max_cell"))
+    s_bms_in.tempMaxCell = v;
+  else if (!std::strcmp(field, "can_id"))
+    s_bms_in.canId = value <= 0 ? 0 : (value >= 255 ? 255 : static_cast<uint8_t>(value));
+  else if (!std::strcmp(field, "balancing_lo"))
+    s_bms_in.balancing = (s_bms_in.balancing & 0xFFFFFFFF00000000ull) | static_cast<uint32_t>(value);
+  else if (!std::strcmp(field, "balancing_hi"))
+    s_bms_in.balancing = (s_bms_in.balancing & 0xFFFFFFFFull) | (static_cast<uint64_t>(static_cast<uint32_t>(value)) << 32);
+  else
+    return 0;
+  return 1;
+}
+
+// Sets the voltage of cell i, in V. Returns 0 for an index out of range.
+EMSCRIPTEN_KEEPALIVE int sim_bms_cell(int i, double volts)
+{
+  if (i < 0 || i >= static_cast<int>(dash::BMS_VIEW_MAX_CELLS))
+    return 0;
+  s_bms_in.cellV[i] = static_cast<float>(volts);
+  return 1;
+}
+
+// Sets the temperature of sensor i, in °C. Returns 0 for an index out of range.
+EMSCRIPTEN_KEEPALIVE int sim_bms_temp(int i, double celsius)
+{
+  if (i < 0 || i >= static_cast<int>(dash::BMS_VIEW_MAX_TEMPS))
+    return 0;
+  s_bms_in.temps[i] = static_cast<float>(celsius);
+  return 1;
+}
+
+// Sets the BMS's status text.
+EMSCRIPTEN_KEEPALIVE void sim_bms_status(const char* text)
+{
+  std::memset(s_bms_in.status, 0, sizeof s_bms_in.status);
+  if (text)
+    std::strncpy(s_bms_in.status, text, sizeof s_bms_in.status - 1);
+}
+
+// Scrolls the stats pager to a page without animation and writes ui_stats_page. 0 for a page that is not there.
+EMSCRIPTEN_KEEPALIVE int sim_show_stats_page(int page)
+{
+  lv_obj_t* pager = stats ? lv_obj_find_by_name(stats, "stats_pager") : nullptr;
+  if (!pager || page < 0 || page >= static_cast<int>(lv_obj_get_child_count(pager)))
+    return 0;
+  lv_obj_update_layout(stats);
+  lv_obj_scroll_to_view(lv_obj_get_child(pager, page), LV_ANIM_OFF);
+  lv_subject_set_int(&ui_stats_page, page);
   return 1;
 }
 
@@ -212,6 +290,11 @@ static void frame()
     s_published = true;
     s_dirty = false;
   }
+  // The BMS page: from the inputs, through the same computeBms the firmware uses.
+  const dash::BmsView bms = dash::computeBms(s_bms_in);
+  ui_publish_bms(bms, s_bms_shown, !s_bms_published);
+  s_bms_shown = bms;
+  s_bms_published = true;
   lv_timer_handler();
 }
 
@@ -223,6 +306,7 @@ int main()
   ui_init(nullptr);
 
   ui_nav_begin();
+  ui_bms_begin();
 
   // A rider on the move with a healthy link, so the first frame shows a populated dashboard.
   s_in.link = dash::Link::OK;

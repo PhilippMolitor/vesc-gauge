@@ -9,11 +9,34 @@
 		<int name="bat_soc_percent" value="0" min_value="0" max_value="100" />
 		<int name="bat_soc_state" value="0" help="0=low 1=mid 2=high" />
 
+		<!-- BMS page (docs/ui.md, BMS page): text and colour states made by lib/Dashboard's computeBms.
+		     Colour states: 0 normal, 1 amber, 2 red, 3 cyan -->
+		<int name="bms_present" value="0" min_value="0" max_value="1" help="1 while a VESC BMS answers: the BMS stats page and its dot show" />
+		<int name="bms_min_state" value="0" min_value="0" max_value="3" help="Colour of the lowest cell: red while the cells are uneven" />
+		<int name="bms_delta_state" value="0" min_value="0" max_value="3" help="Colour of the spread: amber while the cells are uneven" />
+		<int name="bms_bal_state" value="0" min_value="0" max_value="3" help="Colour of the balancing count: cyan while any cell balances" />
+		<string name="bms_t_pack" value="--" help="Pack voltage in V" />
+		<string name="bms_t_amps" value="--" help="Pack current in A, negative while charging" />
+		<string name="bms_t_soc" value="--" help="State of charge in percent, or --" />
+		<string name="bms_t_soh" value="--" help="State of health in percent, or --" />
+		<string name="bms_t_min" value="--" help="Lowest cell in V" />
+		<string name="bms_t_max" value="--" help="Highest cell in V" />
+		<string name="bms_t_delta" value="--" help="Spread between the highest and the lowest cell in mV" />
+		<string name="bms_t_hot" value="--" help="Hottest cell in degrees" />
+		<string name="bms_t_bal" value="0" help="Cells that balance now" />
+		<string name="bms_t_cells" value="0" help="Number of cells" />
+		<string name="bms_t_range" value="--" help="Cell count and the cell voltage range, under the bars" />
+		<string name="bms_t_temps" value="" help="The BMS's sensor temperatures on one line" />
+		<string name="bms_t_status" value="" help="The BMS's CAN id and its own status text" />
+
 		<!-- ESC live stats -->
 		<float name="speed_ms" value="0" />
 		<float name="speed_kmh" value="0" />
 		<float name="speed_mph" value="0" />
 		<int name="speed_percent" value="0" min_value="0" max_value="100" help="Speed as percent of the speed scale" />
+		<int name="speed_wide_ms" value="0" min_value="0" max_value="1" help="1 when the rounded speed in m/s has three digits (from 100)" />
+		<int name="speed_wide_kmh" value="0" min_value="0" max_value="1" help="1 when the rounded speed in km/h has three digits (from 100)" />
+		<int name="speed_wide_mph" value="0" min_value="0" max_value="1" help="1 when the rounded speed in mph has three digits (from 100)" />
 
 		<int name="esc_power_watt" value="0" help="Battery power in W, negative while regenerating" />
 		<float name="esc_power_kw" value="0" help="Battery power in kW, one decimal, negative while regenerating" />
@@ -81,8 +104,8 @@
 
 		<!-- ui settings -->
 		<int name="ui_speed_unit" value="1" help="0=m/s 1=km/h 2=mph" />
-		<int name="ui_page" value="0" min_value="0" max_value="3" help="Shown dashboard page" />
-		<int name="ui_stats_page" value="0" min_value="0" max_value="1" help="Shown stats page: 0 live, 1 session. Not stored" />
+		<int name="ui_page" value="0" min_value="0" max_value="4" help="Shown dashboard page" />
+		<int name="ui_stats_page" value="0" min_value="0" max_value="2" help="Shown stats page: 0 live, 1 session, 2 BMS. Not stored" />
 		<!-- settings screen (docs/settings.md, Screen): written by the screen, stored by the firmware -->
 		<int name="ui_set_page" value="0" min_value="0" max_value="5" help="Settings page shown: 0 menu, 1 WLED, 2 automations, 3 looks, 4 scales, 5 VESC. Not stored" />
 		<int name="ui_set_look" value="0" min_value="0" max_value="6" help="Automation look shown on the looks page, in wled_state order. Not stored" />
@@ -202,6 +225,15 @@
 		<tiny_ttf name="mono_lg" size="26" src_path="fonts/share-tech-mono.ttf" />
 		<tiny_ttf name="mono_md" size="20" src_path="fonts/share-tech-mono.ttf" />
 
+		<!-- Apex design: Exo 2 Black Italic for the numbers, Bold Italic for the captions -->
+		<tiny_ttf name="exo2_black_30" size="30" src_path="fonts/exo2-black-italic.ttf" />
+		<tiny_ttf name="exo2_black_28" size="28" src_path="fonts/exo2-black-italic.ttf" />
+		<tiny_ttf name="exo2_bold_18" size="18" src_path="fonts/exo2-bold-italic.ttf" />
+		<tiny_ttf name="exo2_bold_16" size="16" src_path="fonts/exo2-bold-italic.ttf" />
+		<tiny_ttf name="exo2_bold_13" size="13" src_path="fonts/exo2-bold-italic.ttf" />
+		<!-- BMS page: the smallest monospaced line -->
+		<tiny_ttf name="mono_sm" size="16" src_path="fonts/share-tech-mono.ttf" />
+
 		<!-- Japanese labels: DotGothic16, subset by scripts/fonts-subset.sh -->
 		<tiny_ttf name="jp_md" size="16" src_path="fonts/dotgothic16-jp.ttf" />
 		<tiny_ttf name="jp_lg" size="32" src_path="fonts/dotgothic16-jp.ttf" />
@@ -211,6 +243,9 @@
 		<bin as_file="false" name="hero_chakra" size="176" bpp="4" range="0x30-0x39" src_path="fonts/chakra-petch-bold-italic.ttf" />
 		<bin as_file="false" name="hero_michroma" size="114" bpp="4" range="0x30-0x39" src_path="fonts/michroma.ttf" />
 		<bin as_file="false" name="hero_mono" size="150" bpp="4" range="0x30-0x39" src_path="fonts/share-tech-mono.ttf" />
+		<!-- Apex: 290 for one or two digits, 230 for three -->
+		<bin as_file="false" name="hero_exo_xl" size="290" bpp="4" range="0x30-0x39" src_path="fonts/exo2-black-italic.ttf" />
+		<bin as_file="false" name="hero_exo" size="230" bpp="4" range="0x30-0x39" src_path="fonts/exo2-black-italic.ttf" />
 		<!-- heavy Japanese stamps: Dela Gothic One, subset by scripts/fonts-subset.sh -->
 		<bin as_file="false" name="stamp_md" size="22" bpp="4" range="0x20" symbols="速度出力回生電池過熱制限遮断警告異常" src_path="fonts/dela-gothic-jp.ttf" />
 	</fonts>
@@ -284,6 +319,10 @@
 		<style name="alert_band_cut" bg_color="#hot" text_color="#fg_main" />
 		<style name="alert_ring" bg_opa="0" border_width="9" border_color="#alert" border_opa="255" radius="240" pad_all="0" />
 		<style name="alert_ring_cut" border_color="#hot" />
+
+		<!-- BMS page: the line under the bars and the sensor temperatures -->
+		<style name="txt_mono_sm" text_color="#fg_muted" text_font="mono_sm" />
+		<style name="txt_mono_dim" text_color="#fg_dimmed" text_font="mono_md" />
 
 		<!-- thin rule and HUD bracket pieces -->
 		<style name="rule" bg_color="#fg_muted" bg_opa="255" border_width="0" radius="0" />

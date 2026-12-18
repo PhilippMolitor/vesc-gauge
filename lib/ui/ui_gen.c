@@ -85,6 +85,16 @@ extern uint8_t share_tech_mono_ttf_data[];
 extern size_t share_tech_mono_ttf_data_size;
 lv_font_t * mono_lg;
 lv_font_t * mono_md;
+lv_font_t * exo2_black_30;
+extern uint8_t exo2_black_italic_ttf_data[];
+extern size_t exo2_black_italic_ttf_data_size;
+lv_font_t * exo2_black_28;
+lv_font_t * exo2_bold_18;
+extern uint8_t exo2_bold_italic_ttf_data[];
+extern size_t exo2_bold_italic_ttf_data_size;
+lv_font_t * exo2_bold_16;
+lv_font_t * exo2_bold_13;
+lv_font_t * mono_sm;
 lv_font_t * jp_md;
 extern uint8_t dotgothic16_jp_ttf_data[];
 extern size_t dotgothic16_jp_ttf_data_size;
@@ -97,6 +107,10 @@ lv_font_t * hero_michroma;
 extern lv_font_t hero_michroma_data;
 lv_font_t * hero_mono;
 extern lv_font_t hero_mono_data;
+lv_font_t * hero_exo_xl;
+extern lv_font_t hero_exo_xl_data;
+lv_font_t * hero_exo;
+extern lv_font_t hero_exo_data;
 lv_font_t * stamp_md;
 extern lv_font_t stamp_md_data;
 
@@ -153,6 +167,8 @@ lv_style_t alert_band;
 lv_style_t alert_band_cut;
 lv_style_t alert_ring;
 lv_style_t alert_ring_cut;
+lv_style_t txt_mono_sm;
+lv_style_t txt_mono_dim;
 lv_style_t rule;
 lv_style_t set_bare;
 lv_style_t set_rule;
@@ -184,10 +200,30 @@ lv_subject_t bat_cell_voltage_max;
 lv_subject_t bat_cell_voltage_diff;
 lv_subject_t bat_soc_percent;
 lv_subject_t bat_soc_state;
+lv_subject_t bms_present;
+lv_subject_t bms_min_state;
+lv_subject_t bms_delta_state;
+lv_subject_t bms_bal_state;
+lv_subject_t bms_t_pack;
+lv_subject_t bms_t_amps;
+lv_subject_t bms_t_soc;
+lv_subject_t bms_t_soh;
+lv_subject_t bms_t_min;
+lv_subject_t bms_t_max;
+lv_subject_t bms_t_delta;
+lv_subject_t bms_t_hot;
+lv_subject_t bms_t_bal;
+lv_subject_t bms_t_cells;
+lv_subject_t bms_t_range;
+lv_subject_t bms_t_temps;
+lv_subject_t bms_t_status;
 lv_subject_t speed_ms;
 lv_subject_t speed_kmh;
 lv_subject_t speed_mph;
 lv_subject_t speed_percent;
+lv_subject_t speed_wide_ms;
+lv_subject_t speed_wide_kmh;
+lv_subject_t speed_wide_mph;
 lv_subject_t esc_power_watt;
 lv_subject_t esc_power_kw;
 lv_subject_t esc_power_percent;
@@ -423,6 +459,42 @@ void ui_init_gen(const char * asset_path)
             mono_md = lv_tiny_ttf_create_data(share_tech_mono_ttf_data, share_tech_mono_ttf_data_size, 20);
 
         }
+        if (!exo2_black_30) {
+            /* exo2_black_30 */
+            /* create tiny ttf font 'exo2_black_30' from C array */
+            exo2_black_30 = lv_tiny_ttf_create_data(exo2_black_italic_ttf_data, exo2_black_italic_ttf_data_size, 30);
+
+        }
+        if (!exo2_black_28) {
+            /* exo2_black_28 */
+            /* create tiny ttf font 'exo2_black_28' from C array */
+            exo2_black_28 = lv_tiny_ttf_create_data(exo2_black_italic_ttf_data, exo2_black_italic_ttf_data_size, 28);
+
+        }
+        if (!exo2_bold_18) {
+            /* exo2_bold_18 */
+            /* create tiny ttf font 'exo2_bold_18' from C array */
+            exo2_bold_18 = lv_tiny_ttf_create_data(exo2_bold_italic_ttf_data, exo2_bold_italic_ttf_data_size, 18);
+
+        }
+        if (!exo2_bold_16) {
+            /* exo2_bold_16 */
+            /* create tiny ttf font 'exo2_bold_16' from C array */
+            exo2_bold_16 = lv_tiny_ttf_create_data(exo2_bold_italic_ttf_data, exo2_bold_italic_ttf_data_size, 16);
+
+        }
+        if (!exo2_bold_13) {
+            /* exo2_bold_13 */
+            /* create tiny ttf font 'exo2_bold_13' from C array */
+            exo2_bold_13 = lv_tiny_ttf_create_data(exo2_bold_italic_ttf_data, exo2_bold_italic_ttf_data_size, 13);
+
+        }
+        if (!mono_sm) {
+            /* mono_sm */
+            /* create tiny ttf font 'mono_sm' from C array */
+            mono_sm = lv_tiny_ttf_create_data(share_tech_mono_ttf_data, share_tech_mono_ttf_data_size, 16);
+
+        }
         if (!jp_md) {
             /* jp_md */
             /* create tiny ttf font 'jp_md' from C array */
@@ -457,6 +529,18 @@ void ui_init_gen(const char * asset_path)
             /* hero_mono */
             /* get font 'hero_mono' from a C array */
             hero_mono = &hero_mono_data;
+
+        }
+        if (!hero_exo_xl) {
+            /* hero_exo_xl */
+            /* get font 'hero_exo_xl' from a C array */
+            hero_exo_xl = &hero_exo_xl_data;
+
+        }
+        if (!hero_exo) {
+            /* hero_exo */
+            /* get font 'hero_exo' from a C array */
+            hero_exo = &hero_exo_data;
 
         }
         if (!stamp_md) {
@@ -535,6 +619,8 @@ void ui_init_gen(const char * asset_path)
         lv_style_init(&alert_band_cut);
         lv_style_init(&alert_ring);
         lv_style_init(&alert_ring_cut);
+        lv_style_init(&txt_mono_sm);
+        lv_style_init(&txt_mono_dim);
         lv_style_init(&rule);
         lv_style_init(&set_bare);
         lv_style_init(&set_rule);
@@ -629,6 +715,10 @@ void ui_init_gen(const char * asset_path)
         lv_style_set_radius(&alert_ring, 240);
         lv_style_set_pad_all(&alert_ring, 0);
         lv_style_set_border_color(&alert_ring_cut, HOT);
+        lv_style_set_text_color(&txt_mono_sm, FG_MUTED);
+        lv_style_set_text_font(&txt_mono_sm, mono_sm);
+        lv_style_set_text_color(&txt_mono_dim, FG_DIMMED);
+        lv_style_set_text_font(&txt_mono_dim, mono_md);
         lv_style_set_bg_color(&rule, FG_MUTED);
         lv_style_set_bg_opa(&rule, 255);
         lv_style_set_border_width(&rule, 0);
@@ -709,12 +799,85 @@ void ui_init_gen(const char * asset_path)
     lv_subject_set_min_value_int(&bat_soc_percent, 0);
     lv_subject_set_max_value_int(&bat_soc_percent, 100);
     lv_subject_init_int(&bat_soc_state, 0);
+    lv_subject_init_int(&bms_present, 0);
+    lv_subject_set_min_value_int(&bms_present, 0);
+    lv_subject_set_max_value_int(&bms_present, 1);
+    lv_subject_init_int(&bms_min_state, 0);
+    lv_subject_set_min_value_int(&bms_min_state, 0);
+    lv_subject_set_max_value_int(&bms_min_state, 3);
+    lv_subject_init_int(&bms_delta_state, 0);
+    lv_subject_set_min_value_int(&bms_delta_state, 0);
+    lv_subject_set_max_value_int(&bms_delta_state, 3);
+    lv_subject_init_int(&bms_bal_state, 0);
+    lv_subject_set_min_value_int(&bms_bal_state, 0);
+    lv_subject_set_max_value_int(&bms_bal_state, 3);
+    static char bms_t_pack_buf[UI_SUBJECT_STRING_LENGTH];
+    static char bms_t_pack_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&bms_t_pack, bms_t_pack_buf, bms_t_pack_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "--");
+    static char bms_t_amps_buf[UI_SUBJECT_STRING_LENGTH];
+    static char bms_t_amps_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&bms_t_amps, bms_t_amps_buf, bms_t_amps_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "--");
+    static char bms_t_soc_buf[UI_SUBJECT_STRING_LENGTH];
+    static char bms_t_soc_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&bms_t_soc, bms_t_soc_buf, bms_t_soc_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "--");
+    static char bms_t_soh_buf[UI_SUBJECT_STRING_LENGTH];
+    static char bms_t_soh_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&bms_t_soh, bms_t_soh_buf, bms_t_soh_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "--");
+    static char bms_t_min_buf[UI_SUBJECT_STRING_LENGTH];
+    static char bms_t_min_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&bms_t_min, bms_t_min_buf, bms_t_min_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "--");
+    static char bms_t_max_buf[UI_SUBJECT_STRING_LENGTH];
+    static char bms_t_max_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&bms_t_max, bms_t_max_buf, bms_t_max_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "--");
+    static char bms_t_delta_buf[UI_SUBJECT_STRING_LENGTH];
+    static char bms_t_delta_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&bms_t_delta, bms_t_delta_buf, bms_t_delta_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "--");
+    static char bms_t_hot_buf[UI_SUBJECT_STRING_LENGTH];
+    static char bms_t_hot_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&bms_t_hot, bms_t_hot_buf, bms_t_hot_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "--");
+    static char bms_t_bal_buf[UI_SUBJECT_STRING_LENGTH];
+    static char bms_t_bal_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&bms_t_bal, bms_t_bal_buf, bms_t_bal_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "0");
+    static char bms_t_cells_buf[UI_SUBJECT_STRING_LENGTH];
+    static char bms_t_cells_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&bms_t_cells, bms_t_cells_buf, bms_t_cells_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "0");
+    static char bms_t_range_buf[UI_SUBJECT_STRING_LENGTH];
+    static char bms_t_range_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&bms_t_range, bms_t_range_buf, bms_t_range_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "--");
+    static char bms_t_temps_buf[UI_SUBJECT_STRING_LENGTH];
+    static char bms_t_temps_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&bms_t_temps, bms_t_temps_buf, bms_t_temps_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "");
+    static char bms_t_status_buf[UI_SUBJECT_STRING_LENGTH];
+    static char bms_t_status_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    lv_subject_init_string(&bms_t_status, bms_t_status_buf, bms_t_status_prev_buf,
+                           UI_SUBJECT_STRING_LENGTH, "");
     lv_subject_init_float(&speed_ms, 0);
     lv_subject_init_float(&speed_kmh, 0);
     lv_subject_init_float(&speed_mph, 0);
     lv_subject_init_int(&speed_percent, 0);
     lv_subject_set_min_value_int(&speed_percent, 0);
     lv_subject_set_max_value_int(&speed_percent, 100);
+    lv_subject_init_int(&speed_wide_ms, 0);
+    lv_subject_set_min_value_int(&speed_wide_ms, 0);
+    lv_subject_set_max_value_int(&speed_wide_ms, 1);
+    lv_subject_init_int(&speed_wide_kmh, 0);
+    lv_subject_set_min_value_int(&speed_wide_kmh, 0);
+    lv_subject_set_max_value_int(&speed_wide_kmh, 1);
+    lv_subject_init_int(&speed_wide_mph, 0);
+    lv_subject_set_min_value_int(&speed_wide_mph, 0);
+    lv_subject_set_max_value_int(&speed_wide_mph, 1);
     lv_subject_init_int(&esc_power_watt, 0);
     lv_subject_init_float(&esc_power_kw, 0);
     lv_subject_init_int(&esc_power_percent, 0);
@@ -817,10 +980,10 @@ void ui_init_gen(const char * asset_path)
     lv_subject_init_int(&ui_speed_unit, 1);
     lv_subject_init_int(&ui_page, 0);
     lv_subject_set_min_value_int(&ui_page, 0);
-    lv_subject_set_max_value_int(&ui_page, 3);
+    lv_subject_set_max_value_int(&ui_page, 4);
     lv_subject_init_int(&ui_stats_page, 0);
     lv_subject_set_min_value_int(&ui_stats_page, 0);
-    lv_subject_set_max_value_int(&ui_stats_page, 1);
+    lv_subject_set_max_value_int(&ui_stats_page, 2);
     lv_subject_init_int(&ui_set_page, 0);
     lv_subject_set_min_value_int(&ui_set_page, 0);
     lv_subject_set_max_value_int(&ui_set_page, 5);
@@ -1021,12 +1184,20 @@ void ui_init_gen(const char * asset_path)
     check_font(&mono_xl, "mono_xl");
     check_font(&mono_lg, "mono_lg");
     check_font(&mono_md, "mono_md");
+    check_font(&exo2_black_30, "exo2_black_30");
+    check_font(&exo2_black_28, "exo2_black_28");
+    check_font(&exo2_bold_18, "exo2_bold_18");
+    check_font(&exo2_bold_16, "exo2_bold_16");
+    check_font(&exo2_bold_13, "exo2_bold_13");
+    check_font(&mono_sm, "mono_sm");
     check_font(&jp_md, "jp_md");
     check_font(&jp_lg, "jp_lg");
     check_font(&hero_crixus, "hero_crixus");
     check_font(&hero_chakra, "hero_chakra");
     check_font(&hero_michroma, "hero_michroma");
     check_font(&hero_mono, "hero_mono");
+    check_font(&hero_exo_xl, "hero_exo_xl");
+    check_font(&hero_exo, "hero_exo");
     check_font(&stamp_md, "stamp_md");
 
     /* Register fonts */
@@ -1048,12 +1219,20 @@ void ui_init_gen(const char * asset_path)
     lv_xml_register_font(NULL, "mono_xl", mono_xl);
     lv_xml_register_font(NULL, "mono_lg", mono_lg);
     lv_xml_register_font(NULL, "mono_md", mono_md);
+    lv_xml_register_font(NULL, "exo2_black_30", exo2_black_30);
+    lv_xml_register_font(NULL, "exo2_black_28", exo2_black_28);
+    lv_xml_register_font(NULL, "exo2_bold_18", exo2_bold_18);
+    lv_xml_register_font(NULL, "exo2_bold_16", exo2_bold_16);
+    lv_xml_register_font(NULL, "exo2_bold_13", exo2_bold_13);
+    lv_xml_register_font(NULL, "mono_sm", mono_sm);
     lv_xml_register_font(NULL, "jp_md", jp_md);
     lv_xml_register_font(NULL, "jp_lg", jp_lg);
     lv_xml_register_font(NULL, "hero_crixus", hero_crixus);
     lv_xml_register_font(NULL, "hero_chakra", hero_chakra);
     lv_xml_register_font(NULL, "hero_michroma", hero_michroma);
     lv_xml_register_font(NULL, "hero_mono", hero_mono);
+    lv_xml_register_font(NULL, "hero_exo_xl", hero_exo_xl);
+    lv_xml_register_font(NULL, "hero_exo", hero_exo);
     lv_xml_register_font(NULL, "stamp_md", stamp_md);
 
     /* Register subjects */
@@ -1064,10 +1243,30 @@ void ui_init_gen(const char * asset_path)
     lv_xml_register_subject(NULL, "bat_cell_voltage_diff", &bat_cell_voltage_diff);
     lv_xml_register_subject(NULL, "bat_soc_percent", &bat_soc_percent);
     lv_xml_register_subject(NULL, "bat_soc_state", &bat_soc_state);
+    lv_xml_register_subject(NULL, "bms_present", &bms_present);
+    lv_xml_register_subject(NULL, "bms_min_state", &bms_min_state);
+    lv_xml_register_subject(NULL, "bms_delta_state", &bms_delta_state);
+    lv_xml_register_subject(NULL, "bms_bal_state", &bms_bal_state);
+    lv_xml_register_subject(NULL, "bms_t_pack", &bms_t_pack);
+    lv_xml_register_subject(NULL, "bms_t_amps", &bms_t_amps);
+    lv_xml_register_subject(NULL, "bms_t_soc", &bms_t_soc);
+    lv_xml_register_subject(NULL, "bms_t_soh", &bms_t_soh);
+    lv_xml_register_subject(NULL, "bms_t_min", &bms_t_min);
+    lv_xml_register_subject(NULL, "bms_t_max", &bms_t_max);
+    lv_xml_register_subject(NULL, "bms_t_delta", &bms_t_delta);
+    lv_xml_register_subject(NULL, "bms_t_hot", &bms_t_hot);
+    lv_xml_register_subject(NULL, "bms_t_bal", &bms_t_bal);
+    lv_xml_register_subject(NULL, "bms_t_cells", &bms_t_cells);
+    lv_xml_register_subject(NULL, "bms_t_range", &bms_t_range);
+    lv_xml_register_subject(NULL, "bms_t_temps", &bms_t_temps);
+    lv_xml_register_subject(NULL, "bms_t_status", &bms_t_status);
     lv_xml_register_subject(NULL, "speed_ms", &speed_ms);
     lv_xml_register_subject(NULL, "speed_kmh", &speed_kmh);
     lv_xml_register_subject(NULL, "speed_mph", &speed_mph);
     lv_xml_register_subject(NULL, "speed_percent", &speed_percent);
+    lv_xml_register_subject(NULL, "speed_wide_ms", &speed_wide_ms);
+    lv_xml_register_subject(NULL, "speed_wide_kmh", &speed_wide_kmh);
+    lv_xml_register_subject(NULL, "speed_wide_mph", &speed_wide_mph);
     lv_xml_register_subject(NULL, "esc_power_watt", &esc_power_watt);
     lv_xml_register_subject(NULL, "esc_power_kw", &esc_power_kw);
     lv_xml_register_subject(NULL, "esc_power_percent", &esc_power_percent);

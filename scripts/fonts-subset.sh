@@ -24,6 +24,13 @@ for w in "Light 300" "Regular 400" "SemiBold 600"; do
   [[ -f "$SRC/Manrope-$1.ttf" ]] || uvx --quiet --from fonttools fonttools varLib.instancer "$SRC/Manrope-VF.ttf" "wght=$2" -o "$SRC/Manrope-$1.ttf" >/dev/null
 done
 
+# Exo 2 (Apex) is one variable italic font; the design uses two weights cut from it.
+[[ -f "$SRC/Exo2-Italic-VF.ttf" ]] || curl -sSfL "$BASE/exo2/Exo2-Italic%5Bwght%5D.ttf" -o "$SRC/Exo2-Italic-VF.ttf"
+for w in "BlackItalic 900" "BoldItalic 700"; do
+  set -- $w
+  [[ -f "$SRC/Exo2-$1.ttf" ]] || uvx --quiet --from fonttools fonttools varLib.instancer "$SRC/Exo2-Italic-VF.ttf" "wght=$2" -o "$SRC/Exo2-$1.ttf" >/dev/null
+done
+
 # Latin: printable ASCII plus degree, plus-minus, middle dot.
 LATIN="U+0020-007E,U+00B0,U+00B1,U+00B7"
 # The settings screen's text adds a real minus, single angle quotes and an ellipsis.
@@ -50,3 +57,5 @@ subset DelaGothicOne-Regular.ttf dela-gothic-jp.ttf --unicodes="U+0020" --text="
 subset Manrope-Light.ttf manrope-light.ttf --unicodes="$LATIN,$SETTINGS_EXTRA"
 subset Manrope-Regular.ttf manrope-regular.ttf --unicodes="$LATIN,$SETTINGS_EXTRA"
 subset Manrope-SemiBold.ttf manrope-semibold.ttf --unicodes="$LATIN,$SETTINGS_EXTRA"
+subset Exo2-BlackItalic.ttf exo2-black-italic.ttf --unicodes="$LATIN"
+subset Exo2-BoldItalic.ttf exo2-bold-italic.ttf --unicodes="$LATIN"

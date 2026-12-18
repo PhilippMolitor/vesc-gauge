@@ -1,0 +1,154 @@
+<component>
+	<!-- Apex: a race-dash look. Speed in huge Exo 2 Black Italic digits, a row of ten shift lights for power out
+	     (green, amber, red) and regen (cyan, from the right), kW above, a red rule with the unit under the speed, and
+	     motor, battery and ESC in a row of three. The bottom row is the alert slot: the thermal alert covers it,
+	     then a fault. -->
+	<consts>
+		<string name="format" value="%0.f" />
+	</consts>
+	<styles>
+		<style name="apex_hero_xl" text_color="#fg_main" text_font="hero_exo_xl" pad_right="14" />
+		<style name="apex_hero" text_color="#fg_main" text_font="hero_exo" pad_right="14" />
+		<style name="apex_kw" text_color="#fg_main" text_font="exo2_black_30" pad_right="8" />
+		<style name="apex_kw_unit" text_color="#fg_dimmed" text_font="exo2_bold_16" text_letter_space="1" pad_bottom="3" />
+		<style name="apex_unit" text_color="#fg_dimmed" text_font="exo2_bold_18" text_letter_space="1" />
+		<style name="apex_cap" text_color="#fg_soft" text_font="exo2_bold_13" text_letter_space="1" />
+		<style name="apex_val" text_color="#fg_main" text_font="exo2_black_28" pad_right="6" />
+		<style name="apex_blk_off" bg_color="#bg_content" bg_opa="255" border_width="0" radius="0" />
+		<style name="apex_blk_g" bg_color="#power_low" bg_opa="255" border_width="0" radius="0" />
+		<style name="apex_blk_a" bg_color="#power_mid" bg_opa="255" border_width="0" radius="0" />
+		<style name="apex_blk_r" bg_color="#power_high" bg_opa="255" border_width="0" radius="0" />
+		<style name="apex_blk_c" bg_color="#regen" bg_opa="255" border_width="0" radius="0" />
+	</styles>
+
+	<view width="480" height="480" scrollable="false">
+		<style name="bare" />
+		<style name="page" />
+
+		<!-- top: power in kW, amber from mid output, red at high output, cyan while regenerating -->
+		<lv_obj width="480" height="44" align="top_left" y="38" scrollable="false" clickable="false" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="end">
+			<style name="bare" />
+			<lv_label bind_text="esc_power_kw" bind_text-fmt="%+.1f">
+				<style name="apex_kw" />
+				<bind_style name="txt_warm" subject="esc_power_state" ref_value="1" />
+				<bind_style name="txt_hot" subject="esc_power_state" ref_value="2" />
+				<bind_style name="tc_regen" subject="esc_power_state" ref_value="-1" />
+			</lv_label>
+			<lv_label text="KW">
+				<style name="apex_kw_unit" />
+				<bind_flag_if_eq subject="esc_power_state" flag="hidden" ref_value="-1" />
+			</lv_label>
+			<lv_label text="KW REGEN">
+				<style name="apex_kw_unit" />
+				<style name="tc_regen" />
+				<bind_flag_if_not_eq subject="esc_power_state" flag="hidden" ref_value="-1" />
+			</lv_label>
+		</lv_obj>
+
+		<!-- shift lights: ten blocks. Dark ones are always there; lit power blocks (green, amber, red by position) show from
+		     5 % of the power scale per block step, lit regen blocks (cyan) fill from the right. -->
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="93" y="92"><style name="apex_blk_off" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="123" y="92"><style name="apex_blk_off" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="153" y="92"><style name="apex_blk_off" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="183" y="92"><style name="apex_blk_off" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="213" y="92"><style name="apex_blk_off" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="243" y="92"><style name="apex_blk_off" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="273" y="92"><style name="apex_blk_off" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="303" y="92"><style name="apex_blk_off" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="333" y="92"><style name="apex_blk_off" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="363" y="92"><style name="apex_blk_off" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="93" y="92"><style name="apex_blk_g" /><bind_flag_if_lt subject="esc_power_percent" flag="hidden" ref_value="5" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="123" y="92"><style name="apex_blk_g" /><bind_flag_if_lt subject="esc_power_percent" flag="hidden" ref_value="15" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="153" y="92"><style name="apex_blk_g" /><bind_flag_if_lt subject="esc_power_percent" flag="hidden" ref_value="25" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="183" y="92"><style name="apex_blk_g" /><bind_flag_if_lt subject="esc_power_percent" flag="hidden" ref_value="35" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="213" y="92"><style name="apex_blk_g" /><bind_flag_if_lt subject="esc_power_percent" flag="hidden" ref_value="45" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="243" y="92"><style name="apex_blk_a" /><bind_flag_if_lt subject="esc_power_percent" flag="hidden" ref_value="55" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="273" y="92"><style name="apex_blk_a" /><bind_flag_if_lt subject="esc_power_percent" flag="hidden" ref_value="65" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="303" y="92"><style name="apex_blk_a" /><bind_flag_if_lt subject="esc_power_percent" flag="hidden" ref_value="75" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="333" y="92"><style name="apex_blk_r" /><bind_flag_if_lt subject="esc_power_percent" flag="hidden" ref_value="85" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="363" y="92"><style name="apex_blk_r" /><bind_flag_if_lt subject="esc_power_percent" flag="hidden" ref_value="95" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="93" y="92"><style name="apex_blk_c" /><bind_flag_if_lt subject="esc_regen_percent" flag="hidden" ref_value="95" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="123" y="92"><style name="apex_blk_c" /><bind_flag_if_lt subject="esc_regen_percent" flag="hidden" ref_value="85" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="153" y="92"><style name="apex_blk_c" /><bind_flag_if_lt subject="esc_regen_percent" flag="hidden" ref_value="75" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="183" y="92"><style name="apex_blk_c" /><bind_flag_if_lt subject="esc_regen_percent" flag="hidden" ref_value="65" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="213" y="92"><style name="apex_blk_c" /><bind_flag_if_lt subject="esc_regen_percent" flag="hidden" ref_value="55" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="243" y="92"><style name="apex_blk_c" /><bind_flag_if_lt subject="esc_regen_percent" flag="hidden" ref_value="45" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="273" y="92"><style name="apex_blk_c" /><bind_flag_if_lt subject="esc_regen_percent" flag="hidden" ref_value="35" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="303" y="92"><style name="apex_blk_c" /><bind_flag_if_lt subject="esc_regen_percent" flag="hidden" ref_value="25" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="333" y="92"><style name="apex_blk_c" /><bind_flag_if_lt subject="esc_regen_percent" flag="hidden" ref_value="15" /></lv_obj>
+		<lv_obj width="24" height="16" scrollable="false" clickable="false" align="top_left" x="363" y="92"><style name="apex_blk_c" /><bind_flag_if_lt subject="esc_regen_percent" flag="hidden" ref_value="5" /></lv_obj>
+
+		<!-- hero speed: 290 px for one or two digits, 230 px for three; one pair per unit -->
+		<lv_obj width="480" height="340" align="top_left" y="40" scrollable="false" clickable="false">
+			<style name="bare" />
+			<bind_flag_if_not_eq subject="ui_speed_unit" flag="hidden" ref_value="0" />
+			<lv_label bind_text="speed_ms" bind_text-fmt="#format" align="top_mid" y="89" width="440" style_text_align="center">
+				<style name="apex_hero_xl" />
+				<bind_flag_if_eq subject="speed_wide_ms" flag="hidden" ref_value="1" />
+			</lv_label>
+			<lv_label bind_text="speed_ms" bind_text-fmt="#format" align="top_mid" y="112" width="440" style_text_align="center">
+				<style name="apex_hero" />
+				<bind_flag_if_eq subject="speed_wide_ms" flag="hidden" ref_value="0" />
+			</lv_label>
+		</lv_obj>
+		<lv_obj width="480" height="340" align="top_left" y="40" scrollable="false" clickable="false">
+			<style name="bare" />
+			<bind_flag_if_not_eq subject="ui_speed_unit" flag="hidden" ref_value="1" />
+			<lv_label bind_text="speed_kmh" bind_text-fmt="#format" align="top_mid" y="89" width="440" style_text_align="center">
+				<style name="apex_hero_xl" />
+				<bind_flag_if_eq subject="speed_wide_kmh" flag="hidden" ref_value="1" />
+			</lv_label>
+			<lv_label bind_text="speed_kmh" bind_text-fmt="#format" align="top_mid" y="112" width="440" style_text_align="center">
+				<style name="apex_hero" />
+				<bind_flag_if_eq subject="speed_wide_kmh" flag="hidden" ref_value="0" />
+			</lv_label>
+		</lv_obj>
+		<lv_obj width="480" height="340" align="top_left" y="40" scrollable="false" clickable="false">
+			<style name="bare" />
+			<bind_flag_if_not_eq subject="ui_speed_unit" flag="hidden" ref_value="2" />
+			<lv_label bind_text="speed_mph" bind_text-fmt="#format" align="top_mid" y="89" width="440" style_text_align="center">
+				<style name="apex_hero_xl" />
+				<bind_flag_if_eq subject="speed_wide_mph" flag="hidden" ref_value="1" />
+			</lv_label>
+			<lv_label bind_text="speed_mph" bind_text-fmt="#format" align="top_mid" y="112" width="440" style_text_align="center">
+				<style name="apex_hero" />
+				<bind_flag_if_eq subject="speed_wide_mph" flag="hidden" ref_value="0" />
+			</lv_label>
+		</lv_obj>
+
+		<!-- the rule and the unit -->
+		<lv_obj width="200" height="2" align="top_left" x="100" y="348"><style name="accent_bar" /></lv_obj>
+		<speed_unit_label align="top_right" x="-100" y="339">
+			<style name="apex_unit" />
+		</speed_unit_label>
+
+		<!-- motor, battery and ESC. The alert slot covers this row. -->
+		<lv_obj width="4" height="46" align="top_left" x="112" y="374"><style name="accent_bar" /></lv_obj>
+		<lv_label text="MOT" align="top_left" x="124" y="376"><style name="apex_cap" /></lv_label>
+		<lv_label bind_text="temp_motor" bind_text-fmt="%d°" align="top_left" x="124" y="390" width="84" style_text_align="left">
+			<style name="apex_val" />
+			<bind_style name="txt_warm" subject="temp_motor_state" ref_value="1" />
+			<bind_style name="txt_hot" subject="temp_motor_state" ref_value="2" />
+		</lv_label>
+		<lv_obj width="4" height="46" align="top_left" x="208" y="374"><style name="accent_bar" /></lv_obj>
+		<lv_label text="BAT" align="top_left" x="220" y="376"><style name="apex_cap" /></lv_label>
+		<lv_label bind_text="bat_soc_percent" bind_text-fmt="%d%%" align="top_left" x="220" y="390" width="84" style_text_align="left">
+			<style name="apex_val" />
+			<bind_style name="txt_warm" subject="bat_soc_state" ref_value="1" />
+			<bind_style name="txt_hot" subject="bat_soc_state" ref_value="0" />
+		</lv_label>
+		<lv_obj width="4" height="46" align="top_left" x="304" y="374"><style name="accent_bar" /></lv_obj>
+		<lv_label text="ESC" align="top_left" x="316" y="376"><style name="apex_cap" /></lv_label>
+		<lv_label bind_text="temp_fet" bind_text-fmt="%d°" align="top_left" x="316" y="390" width="84" style_text_align="left">
+			<style name="apex_val" />
+			<bind_style name="txt_warm" subject="temp_fet_state" ref_value="1" />
+			<bind_style name="txt_hot" subject="temp_fet_state" ref_value="2" />
+		</lv_label>
+		<thermal_alert align="top_mid" y="372" width="296" />
+		<fault_banner align="top_mid" y="376" width="296" height="50" />
+	</view>
+
+	<previews>
+		<preview width="480" height="480" style_radius="240" style_bg_color="0x000" />
+	</previews>
+</component>

@@ -1,9 +1,12 @@
 #include "ui_bindings.h"
 
+#include <cstring>
+
 #include <esp_log.h>
 
 #include "ui.h"
 
+#include "bms_bindings.h"
 #include "lvgl_lock.h"
 #include "navigation.h"
 #include "publish_values.h"
@@ -13,6 +16,7 @@ static const char* LOG_TAG = "ui";
 
 static dash::Scales s_scales {};
 static dash::Values s_shown {};
+static dash::BmsView s_bms_shown {};
 static dash::Session s_session {};
 static bool s_published = false;
 static uint32_t s_sequence = UINT32_MAX;
@@ -23,6 +27,7 @@ void ui_bindings_begin()
   lvgl_locked([] {
     if (!ui_nav_begin())
       ESP_LOGE(LOG_TAG, "dashboards screen or pager missing");
+    ui_bms_begin();
   });
 }
 
@@ -62,6 +67,33 @@ static dash::Input input_from(const vesc::Telemetry& t, float smoothed_kmh)
   return in;
 }
 
+// The BMS page's input: empty while no BMS answers with fresh values (docs/vesc.md, BMS).
+static dash::BmsInput bms_input_from(const vesc::Telemetry& t)
+{
+  dash::BmsInput in;
+  if (!t.bmsActive())
+    return in;
+  const auto& b = t.bms();
+  in.present = true;
+  in.packV = b.vTot;
+  in.currentA = b.iIn;
+  in.hasSoc = b.hasSoc();
+  in.soc = b.soc;
+  in.soh = b.soh;
+  in.cellCount = b.cellCount;
+  for (size_t i = 0; i < b.cellCount && i < dash::BMS_VIEW_MAX_CELLS; i++)
+    in.cellV[i] = b.cellV[i];
+  in.balancing = b.balancing;
+  in.tempCount = b.tempCount;
+  for (size_t i = 0; i < b.tempCount && i < dash::BMS_VIEW_MAX_TEMPS; i++)
+    in.temps[i] = b.temps[i];
+  in.tempMaxCell = b.tempMaxCell;
+  in.canId = b.canId;
+  if (b.hasStatus)
+    std::strncpy(in.status, b.status, sizeof(in.status) - 1);
+  return in;
+}
+
 // The VESC's own ramps replace the settings' fallback once it reported them (docs/vesc.md, Thermal limits).
 static dash::Scales effective_scales(const vesc::Telemetry& t)
 {
@@ -93,8 +125,15 @@ void ui_bindings_publish(const vesc::Telemetry& t)
   const dash::Values& old = s_shown;
   const bool all = !s_published;
 
-  lvgl_locked([&] { ui_publish_values(v, old, all); });
+  const dash::BmsView bms = dash::computeBms(bms_input_from(t));
+  const dash::BmsView& bms_old = s_bms_shown;
+
+  lvgl_locked([&] {
+    ui_publish_values(v, old, all);
+    ui_publish_bms(bms, bms_old, all);
+  });
 
   s_shown = v;
+  s_bms_shown = bms;
   s_published = true;
 }

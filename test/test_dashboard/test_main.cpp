@@ -46,6 +46,23 @@ void test_speed_percent_follows_the_speed_scale()
   TEST_ASSERT_EQUAL(0, compute(in, s).speedPercent);
 }
 
+void test_three_digit_speeds_are_flagged_per_unit()
+{
+  auto in = riding();
+  in.speedKmh = 99.4f; // 99 km/h, 28 m/s, 62 mph
+  auto v = compute(in, Scales {});
+  TEST_ASSERT_EQUAL(0, v.speedWideKmh);
+  TEST_ASSERT_EQUAL(0, v.speedWideMs);
+  TEST_ASSERT_EQUAL(0, v.speedWideMph);
+  in.speedKmh = 99.6f; // rounds to 100
+  TEST_ASSERT_EQUAL(1, compute(in, Scales {}).speedWideKmh);
+  in.speedKmh = 165; // 165 km/h, 46 m/s, 103 mph
+  v = compute(in, Scales {});
+  TEST_ASSERT_EQUAL(1, v.speedWideKmh);
+  TEST_ASSERT_EQUAL(0, v.speedWideMs);
+  TEST_ASSERT_EQUAL(1, v.speedWideMph);
+}
+
 void test_rolling_backwards_shows_positive_speed()
 {
   auto in = riding();
@@ -462,6 +479,7 @@ int main()
   UNITY_BEGIN();
   RUN_TEST(test_speed_is_rounded_in_every_unit);
   RUN_TEST(test_speed_percent_follows_the_speed_scale);
+  RUN_TEST(test_three_digit_speeds_are_flagged_per_unit);
   RUN_TEST(test_rolling_backwards_shows_positive_speed);
   RUN_TEST(test_standing_still_is_not_moving);
   RUN_TEST(test_power_bands_follow_the_power_scale);

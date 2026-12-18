@@ -1,0 +1,27 @@
+<component>
+	<!-- A key over a value, like stat_cell, whose value takes a colour from a state subject:
+	     1 amber, 2 red, 3 cyan, anything else white. For the BMS page, where one weak cell turns the numbers. -->
+	<api>
+		<prop name="caption" type="string" default="KEY" />
+		<prop name="value_subject" type="subject" />
+		<prop name="fmt" type="string" default="%s" />
+		<prop name="flag_subject" type="subject" />
+	</api>
+
+	<view extends="lv_obj" width="116" height="56" flex_flow="column" style_pad_row="0" scrollable="false">
+		<style name="bare" />
+		<lv_label text="$caption">
+			<style name="txt_mono_key" />
+		</lv_label>
+		<lv_label bind_text="$value_subject" bind_text-fmt="$fmt" width="100%">
+			<style name="txt_mono_val" />
+			<bind_style name="txt_warm" subject="$flag_subject" ref_value="1" />
+			<bind_style name="txt_hot" subject="$flag_subject" ref_value="2" />
+			<bind_style name="tc_regen" subject="$flag_subject" ref_value="3" />
+		</lv_label>
+	</view>
+
+	<previews>
+		<preview width="140" height="70" style_bg_color="0x000" />
+	</previews>
+</component>

@@ -27,7 +27,7 @@
   <button data-screen="dashboards">Dashboards</button>
       <button data-screen="settings_screen">Settings</button>
   <button data-screen="boot_red">Boot</button>
-  <button data-page="0">Page 1</button><button data-page="1">2</button><button data-page="2">3</button><button data-page="3">4</button>
+  <button data-page="0">Page 1</button><button data-page="1">2</button><button data-page="2">3</button><button data-page="3">4</button><button data-page="4">5</button>
   <label style="grid-template-columns: 110px 1fr"><span>Round mask</span><input id="mask" type="checkbox" checked></label>
 
   <h2>Presets</h2>
@@ -123,6 +123,19 @@ const sim = {
   live(on) { Module.ccall("sim_inputs_live", null, ["number"], [on ? 1 : 0]); },
   screen(name) { if (!Module.ccall("sim_load_screen", "number", ["string"], [name])) throw new Error("unknown screen " + name); },
   page(n) { if (!Module.ccall("sim_show_page", "number", ["number"], [n])) throw new Error("no page " + n); },
+  // sim.statsPage(2): the stats page shown, without animation (2 is the BMS page, there while a BMS answers)
+  statsPage(n) { if (!Module.ccall("sim_show_stats_page", "number", ["number"], [n])) throw new Error("no stats page " + n); },
+  // sim.bms({ present: 1, pack_v: 71.4, current_a: 29.4, soc: 0.72, soh: 0.98, has_soc: 1, temp_max_cell: 29, can_id: 10,
+  //           balancing_lo: 0x2040, cells: [3.57, ...], temps: [27, 28], status: "OK" }); sim.bms("off") removes the BMS
+  bms(values) {
+    if (values === "off") values = { present: 0 };
+    const { cells, temps, status, ...fields } = values;
+    if (cells) { fields.cell_count = cells.length; cells.forEach((v, i) => Module.ccall("sim_bms_cell", "number", ["number", "number"], [i, v])); }
+    if (temps) { fields.temp_count = temps.length; temps.forEach((v, i) => Module.ccall("sim_bms_temp", "number", ["number", "number"], [i, v])); }
+    if (status !== undefined) Module.ccall("sim_bms_status", null, ["string"], [status]);
+    for (const [k, v] of Object.entries(fields))
+      if (!Module.ccall("sim_bms_set", "number", ["string", "number"], [k, +v])) throw new Error("unknown bms field " + k);
+  },
 };
 window.sim = sim;
 

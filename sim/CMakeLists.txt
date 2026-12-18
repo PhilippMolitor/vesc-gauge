@@ -26,6 +26,7 @@ add_executable(vescgauge_sim
   ${CMAKE_CURRENT_LIST_DIR}/sim_main.cpp
   ${SIM_GEN_DIR}/sim_subjects.c
   ${REPO}/lib/Dashboard/src/dashboard.cpp
+  ${REPO}/lib/Dashboard/src/bms_view.cpp
   ${UI_SOURCES}
 )
 target_include_directories(vescgauge_sim PRIVATE

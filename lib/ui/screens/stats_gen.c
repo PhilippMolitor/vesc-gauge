@@ -89,6 +89,8 @@ lv_obj_t * stats_create(void)
 
         stats_session_create(stats_pager);
 
+        stats_bms_create(stats_pager);
+
         lv_obj_t * lv_obj_1 = lv_obj_create(lv_obj_0);
         lv_obj_set_width(lv_obj_1, LV_SIZE_CONTENT);
         lv_obj_set_height(lv_obj_1, LV_SIZE_CONTENT);
@@ -108,6 +110,12 @@ lv_obj_t * stats_create(void)
         lv_obj_set_flag(lv_obj_3, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_add_style(lv_obj_3, &sdot, 0);
         lv_obj_bind_style(lv_obj_3, &sdot_active, 0, &ui_stats_page, 1);
+
+        lv_obj_t * lv_obj_4 = lv_obj_create(lv_obj_1);
+        lv_obj_set_flag(lv_obj_4, LV_OBJ_FLAG_CLICKABLE, false);
+        lv_obj_add_style(lv_obj_4, &sdot, 0);
+        lv_obj_bind_style(lv_obj_4, &sdot_active, 0, &ui_stats_page, 2);
+        lv_obj_bind_flag_if_eq(lv_obj_4, &bms_present, LV_OBJ_FLAG_HIDDEN, 0);
 
         the_root = lv_obj_0;
     }

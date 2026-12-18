@@ -37,6 +37,8 @@ constexpr int DUTY_LIMIT_PERCENT = 95;
 // Battery colour bands.
 constexpr int SOC_LOW_PERCENT = 20;
 constexpr int SOC_MID_PERCENT = 50;
+// From this speed (rounded, in the unit shown) a speed has three digits: the Apex design then sets it smaller.
+constexpr float SPEED_WIDE = 100.0f;
 // Below this distance energy per km is not shown (it would be noise).
 constexpr float WH_KM_MIN_KM = 0.1f;
 
@@ -110,6 +112,9 @@ struct Values {
   float speedMs { 0 };
   float speedMph { 0 };
   int speedPercent { 0 };
+  int speedWideMs { 0 }; // 1 from 100, per unit: the speed has three digits
+  int speedWideKmh { 0 };
+  int speedWideMph { 0 };
   int powerW { 0 };
   float powerKw { 0 };
   int powerPercent { 0 };
