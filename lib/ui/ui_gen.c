@@ -95,10 +95,6 @@ extern size_t exo2_bold_italic_ttf_data_size;
 lv_font_t * exo2_bold_16;
 lv_font_t * exo2_bold_13;
 lv_font_t * mono_sm;
-lv_font_t * jp_md;
-extern uint8_t dotgothic16_jp_ttf_data[];
-extern size_t dotgothic16_jp_ttf_data_size;
-lv_font_t * jp_lg;
 lv_font_t * hero_crixus;
 extern lv_font_t hero_crixus_data;
 lv_font_t * hero_chakra;
@@ -111,8 +107,6 @@ lv_font_t * hero_exo_xl;
 extern lv_font_t hero_exo_xl_data;
 lv_font_t * hero_exo;
 extern lv_font_t hero_exo_data;
-lv_font_t * stamp_md;
-extern lv_font_t stamp_md_data;
 
 /*----------------
  * Images
@@ -159,8 +153,6 @@ lv_style_t tc_main;
 lv_style_t bg_white;
 lv_style_t txt_mono_key;
 lv_style_t txt_mono_val;
-lv_style_t txt_jp;
-lv_style_t txt_stamp;
 lv_style_t tc_regen;
 lv_style_t tc_accent;
 lv_style_t alert_band;
@@ -495,18 +487,6 @@ void ui_init_gen(const char * asset_path)
             mono_sm = lv_tiny_ttf_create_data(share_tech_mono_ttf_data, share_tech_mono_ttf_data_size, 16);
 
         }
-        if (!jp_md) {
-            /* jp_md */
-            /* create tiny ttf font 'jp_md' from C array */
-            jp_md = lv_tiny_ttf_create_data(dotgothic16_jp_ttf_data, dotgothic16_jp_ttf_data_size, 16);
-
-        }
-        if (!jp_lg) {
-            /* jp_lg */
-            /* create tiny ttf font 'jp_lg' from C array */
-            jp_lg = lv_tiny_ttf_create_data(dotgothic16_jp_ttf_data, dotgothic16_jp_ttf_data_size, 32);
-
-        }
         if (!hero_crixus) {
             /* hero_crixus */
             /* get font 'hero_crixus' from a C array */
@@ -541,12 +521,6 @@ void ui_init_gen(const char * asset_path)
             /* hero_exo */
             /* get font 'hero_exo' from a C array */
             hero_exo = &hero_exo_data;
-
-        }
-        if (!stamp_md) {
-            /* stamp_md */
-            /* get font 'stamp_md' from a C array */
-            stamp_md = &stamp_md_data;
 
         }
     }
@@ -611,8 +585,6 @@ void ui_init_gen(const char * asset_path)
         lv_style_init(&bg_white);
         lv_style_init(&txt_mono_key);
         lv_style_init(&txt_mono_val);
-        lv_style_init(&txt_jp);
-        lv_style_init(&txt_stamp);
         lv_style_init(&tc_regen);
         lv_style_init(&tc_accent);
         lv_style_init(&alert_band);
@@ -694,10 +666,6 @@ void ui_init_gen(const char * asset_path)
         lv_style_set_text_font(&txt_mono_key, mono_md);
         lv_style_set_text_color(&txt_mono_val, FG_MAIN);
         lv_style_set_text_font(&txt_mono_val, mono_lg);
-        lv_style_set_text_color(&txt_jp, FG_MUTED);
-        lv_style_set_text_font(&txt_jp, jp_md);
-        lv_style_set_text_color(&txt_stamp, FG_MUTED);
-        lv_style_set_text_font(&txt_stamp, stamp_md);
         lv_style_set_text_color(&tc_regen, REGEN);
         lv_style_set_text_color(&tc_accent, BG_ACCENT);
         lv_style_set_bg_color(&alert_band, ALERT);
@@ -1190,15 +1158,12 @@ void ui_init_gen(const char * asset_path)
     check_font(&exo2_bold_16, "exo2_bold_16");
     check_font(&exo2_bold_13, "exo2_bold_13");
     check_font(&mono_sm, "mono_sm");
-    check_font(&jp_md, "jp_md");
-    check_font(&jp_lg, "jp_lg");
     check_font(&hero_crixus, "hero_crixus");
     check_font(&hero_chakra, "hero_chakra");
     check_font(&hero_michroma, "hero_michroma");
     check_font(&hero_mono, "hero_mono");
     check_font(&hero_exo_xl, "hero_exo_xl");
     check_font(&hero_exo, "hero_exo");
-    check_font(&stamp_md, "stamp_md");
 
     /* Register fonts */
     lv_xml_register_font(NULL, "manrope_l40", manrope_l40);
@@ -1225,15 +1190,12 @@ void ui_init_gen(const char * asset_path)
     lv_xml_register_font(NULL, "exo2_bold_16", exo2_bold_16);
     lv_xml_register_font(NULL, "exo2_bold_13", exo2_bold_13);
     lv_xml_register_font(NULL, "mono_sm", mono_sm);
-    lv_xml_register_font(NULL, "jp_md", jp_md);
-    lv_xml_register_font(NULL, "jp_lg", jp_lg);
     lv_xml_register_font(NULL, "hero_crixus", hero_crixus);
     lv_xml_register_font(NULL, "hero_chakra", hero_chakra);
     lv_xml_register_font(NULL, "hero_michroma", hero_michroma);
     lv_xml_register_font(NULL, "hero_mono", hero_mono);
     lv_xml_register_font(NULL, "hero_exo_xl", hero_exo_xl);
     lv_xml_register_font(NULL, "hero_exo", hero_exo);
-    lv_xml_register_font(NULL, "stamp_md", stamp_md);
 
     /* Register subjects */
     lv_xml_register_subject(NULL, "bat_voltage", &bat_voltage);

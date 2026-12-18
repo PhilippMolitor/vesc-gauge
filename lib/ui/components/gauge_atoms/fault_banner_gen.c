@@ -55,11 +55,6 @@ lv_obj_t * fault_banner_create(lv_obj_t * parent)
         lv_label_bind_text(lv_label_0, &esc_fault, "FAULT %02d");
         lv_obj_add_style(lv_label_0, &txt_value, 0);
 
-        lv_obj_t * lv_label_1 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_1, "異常");
-        lv_obj_set_style_text_color(lv_label_1, FG_MAIN, 0);
-        lv_obj_add_style(lv_label_1, &txt_jp, 0);
-
         the_root = lv_obj_0;
     }
     #endif

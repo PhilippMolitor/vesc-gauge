@@ -17,22 +17,16 @@
 		<!-- title bar -->
 		<lv_obj width="100%" height="50" align="top_mid" y="34" scrollable="false">
 			<style name="accent_bar" />
-			<lv_label text="YAIBA//TELEMETRY" align="center" x="-22" y="4" style_text_color="#bg_main">
+			<lv_label text="YAIBA//TELEMETRY" align="center" y="4" style_text_color="#bg_main">
 				<style name="term_key" />
-			</lv_label>
-			<lv_label text="計器" align="center" x="102" y="4" style_text_color="#bg_main">
-				<style name="txt_jp" />
 			</lv_label>
 		</lv_obj>
 
 		<!-- speed -->
 		<lv_obj width="316" height="120" align="center" y="-78" scrollable="false">
 			<style name="bare" />
-			<lv_label text="SPD" align="left_mid" y="-14">
+			<lv_label text="SPD" align="left_mid">
 				<style name="term_key" />
-			</lv_label>
-			<lv_label text="速度" align="left_mid" y="14">
-				<style name="txt_stamp" />
 			</lv_label>
 			<speed_label align="right_mid" width="250" style_text_align="right">
 				<style name="term_hero" />

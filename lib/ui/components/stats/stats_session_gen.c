@@ -66,10 +66,6 @@ lv_obj_t * stats_session_create(lv_obj_t * parent)
         lv_label_set_text(lv_label_0, "SESSION");
         lv_obj_add_style(lv_label_0, &txt_label, 0);
 
-        lv_obj_t * lv_label_1 = lv_label_create(lv_obj_1);
-        lv_label_set_text(lv_label_1, "走行");
-        lv_obj_add_style(lv_label_1, &txt_jp, 0);
-
         lv_obj_t * lv_obj_3 = lv_obj_create(lv_obj_0);
         lv_obj_set_width(lv_obj_3, 360);
         lv_obj_set_height(lv_obj_3, LV_SIZE_CONTENT);
@@ -104,11 +100,11 @@ lv_obj_t * stats_session_create(lv_obj_t * parent)
 
         stat_cell_create(lv_obj_3, "MAX ESC °C", &ses_max_fet, "%d");
 
-        lv_obj_t * lv_label_2 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_2, "SINCE POWER-ON");
-        lv_obj_set_align(lv_label_2, LV_ALIGN_CENTER);
-        lv_obj_set_y(lv_label_2, 146);
-        lv_obj_add_style(lv_label_2, &txt_mono_key, 0);
+        lv_obj_t * lv_label_1 = lv_label_create(lv_obj_0);
+        lv_label_set_text(lv_label_1, "SINCE POWER-ON");
+        lv_obj_set_align(lv_label_1, LV_ALIGN_CENTER);
+        lv_obj_set_y(lv_label_1, 146);
+        lv_obj_add_style(lv_label_1, &txt_mono_key, 0);
 
         the_root = lv_obj_0;
     }

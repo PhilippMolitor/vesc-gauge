@@ -91,18 +91,9 @@ lv_obj_t * dash_terminal_create(lv_obj_t * parent)
         lv_obj_t * lv_label_0 = lv_label_create(lv_obj_1);
         lv_label_set_text(lv_label_0, "YAIBA//TELEMETRY");
         lv_obj_set_align(lv_label_0, LV_ALIGN_CENTER);
-        lv_obj_set_x(lv_label_0, -22);
         lv_obj_set_y(lv_label_0, 4);
         lv_obj_set_style_text_color(lv_label_0, BG_MAIN, 0);
         lv_obj_add_style(lv_label_0, &term_key, 0);
-
-        lv_obj_t * lv_label_1 = lv_label_create(lv_obj_1);
-        lv_label_set_text(lv_label_1, "計器");
-        lv_obj_set_align(lv_label_1, LV_ALIGN_CENTER);
-        lv_obj_set_x(lv_label_1, 102);
-        lv_obj_set_y(lv_label_1, 4);
-        lv_obj_set_style_text_color(lv_label_1, BG_MAIN, 0);
-        lv_obj_add_style(lv_label_1, &txt_jp, 0);
 
         lv_obj_t * lv_obj_2 = lv_obj_create(lv_obj_0);
         lv_obj_set_width(lv_obj_2, 316);
@@ -111,17 +102,10 @@ lv_obj_t * dash_terminal_create(lv_obj_t * parent)
         lv_obj_set_y(lv_obj_2, -78);
         lv_obj_set_flag(lv_obj_2, LV_OBJ_FLAG_SCROLLABLE, false);
         lv_obj_add_style(lv_obj_2, &bare, 0);
-        lv_obj_t * lv_label_2 = lv_label_create(lv_obj_2);
-        lv_label_set_text(lv_label_2, "SPD");
-        lv_obj_set_align(lv_label_2, LV_ALIGN_LEFT_MID);
-        lv_obj_set_y(lv_label_2, -14);
-        lv_obj_add_style(lv_label_2, &term_key, 0);
-
-        lv_obj_t * lv_label_3 = lv_label_create(lv_obj_2);
-        lv_label_set_text(lv_label_3, "速度");
-        lv_obj_set_align(lv_label_3, LV_ALIGN_LEFT_MID);
-        lv_obj_set_y(lv_label_3, 14);
-        lv_obj_add_style(lv_label_3, &txt_stamp, 0);
+        lv_obj_t * lv_label_1 = lv_label_create(lv_obj_2);
+        lv_label_set_text(lv_label_1, "SPD");
+        lv_obj_set_align(lv_label_1, LV_ALIGN_LEFT_MID);
+        lv_obj_add_style(lv_label_1, &term_key, 0);
 
         lv_obj_t * speed_label_0 = speed_label_create(lv_obj_2);
         lv_obj_set_align(speed_label_0, LV_ALIGN_RIGHT_MID);
@@ -140,25 +124,25 @@ lv_obj_t * dash_terminal_create(lv_obj_t * parent)
         lv_obj_add_style(lv_obj_3, &bare, 0);
         lv_obj_t * lv_obj_4 = lv_obj_create(lv_obj_3);
         lv_obj_add_style(lv_obj_4, &term_row, 0);
+        lv_obj_t * lv_label_2 = lv_label_create(lv_obj_4);
+        lv_label_set_text(lv_label_2, "PWR");
+        lv_obj_set_align(lv_label_2, LV_ALIGN_LEFT_MID);
+        lv_obj_add_style(lv_label_2, &term_key, 0);
+
+        lv_obj_t * lv_label_3 = lv_label_create(lv_obj_4);
+        lv_label_bind_text(lv_label_3, &esc_power_kw, "%+05.1f");
+        lv_obj_set_align(lv_label_3, LV_ALIGN_LEFT_MID);
+        lv_obj_set_x(lv_label_3, 50);
+        lv_obj_set_width(lv_label_3, 100);
+        lv_obj_add_style(lv_label_3, &term_val, 0);
+        lv_obj_bind_style(lv_label_3, &txt_hot, 0, &esc_power_state, 2);
+        lv_obj_bind_style(lv_label_3, &tc_regen, 0, &esc_power_state, -1);
+
         lv_obj_t * lv_label_4 = lv_label_create(lv_obj_4);
-        lv_label_set_text(lv_label_4, "PWR");
+        lv_label_set_text(lv_label_4, "KW");
         lv_obj_set_align(lv_label_4, LV_ALIGN_LEFT_MID);
-        lv_obj_add_style(lv_label_4, &term_key, 0);
-
-        lv_obj_t * lv_label_5 = lv_label_create(lv_obj_4);
-        lv_label_bind_text(lv_label_5, &esc_power_kw, "%+05.1f");
-        lv_obj_set_align(lv_label_5, LV_ALIGN_LEFT_MID);
-        lv_obj_set_x(lv_label_5, 50);
-        lv_obj_set_width(lv_label_5, 100);
-        lv_obj_add_style(lv_label_5, &term_val, 0);
-        lv_obj_bind_style(lv_label_5, &txt_hot, 0, &esc_power_state, 2);
-        lv_obj_bind_style(lv_label_5, &tc_regen, 0, &esc_power_state, -1);
-
-        lv_obj_t * lv_label_6 = lv_label_create(lv_obj_4);
-        lv_label_set_text(lv_label_6, "KW");
-        lv_obj_set_align(lv_label_6, LV_ALIGN_LEFT_MID);
-        lv_obj_set_x(lv_label_6, 152);
-        lv_obj_add_style(lv_label_6, &term_unit, 0);
+        lv_obj_set_x(lv_label_4, 152);
+        lv_obj_add_style(lv_label_4, &term_unit, 0);
 
         lv_obj_t * lv_bar_0 = lv_bar_create(lv_obj_4);
         lv_obj_set_width(lv_bar_0, 120);
@@ -187,56 +171,56 @@ lv_obj_t * dash_terminal_create(lv_obj_t * parent)
 
         lv_obj_t * lv_obj_5 = lv_obj_create(lv_obj_3);
         lv_obj_add_style(lv_obj_5, &term_row, 0);
+        lv_obj_t * lv_label_5 = lv_label_create(lv_obj_5);
+        lv_label_set_text(lv_label_5, "MOT");
+        lv_obj_set_align(lv_label_5, LV_ALIGN_LEFT_MID);
+        lv_obj_add_style(lv_label_5, &term_key, 0);
+
+        lv_obj_t * lv_label_6 = lv_label_create(lv_obj_5);
+        lv_label_bind_text(lv_label_6, &temp_motor, "%03d°");
+        lv_obj_set_align(lv_label_6, LV_ALIGN_LEFT_MID);
+        lv_obj_set_x(lv_label_6, 50);
+        lv_obj_set_width(lv_label_6, 84);
+        lv_obj_add_style(lv_label_6, &term_val, 0);
+        lv_obj_bind_style(lv_label_6, &txt_warm, 0, &temp_motor_state, 1);
+        lv_obj_bind_style(lv_label_6, &txt_hot, 0, &temp_motor_state, 2);
+
         lv_obj_t * lv_label_7 = lv_label_create(lv_obj_5);
-        lv_label_set_text(lv_label_7, "MOT");
+        lv_label_set_text(lv_label_7, "ESC");
         lv_obj_set_align(lv_label_7, LV_ALIGN_LEFT_MID);
+        lv_obj_set_x(lv_label_7, 182);
         lv_obj_add_style(lv_label_7, &term_key, 0);
 
         lv_obj_t * lv_label_8 = lv_label_create(lv_obj_5);
-        lv_label_bind_text(lv_label_8, &temp_motor, "%03d°");
-        lv_obj_set_align(lv_label_8, LV_ALIGN_LEFT_MID);
-        lv_obj_set_x(lv_label_8, 50);
+        lv_label_bind_text(lv_label_8, &temp_fet, "%03d°");
+        lv_obj_set_align(lv_label_8, LV_ALIGN_RIGHT_MID);
         lv_obj_set_width(lv_label_8, 84);
+        lv_obj_set_style_text_align(lv_label_8, LV_TEXT_ALIGN_RIGHT, 0);
         lv_obj_add_style(lv_label_8, &term_val, 0);
-        lv_obj_bind_style(lv_label_8, &txt_warm, 0, &temp_motor_state, 1);
-        lv_obj_bind_style(lv_label_8, &txt_hot, 0, &temp_motor_state, 2);
-
-        lv_obj_t * lv_label_9 = lv_label_create(lv_obj_5);
-        lv_label_set_text(lv_label_9, "ESC");
-        lv_obj_set_align(lv_label_9, LV_ALIGN_LEFT_MID);
-        lv_obj_set_x(lv_label_9, 182);
-        lv_obj_add_style(lv_label_9, &term_key, 0);
-
-        lv_obj_t * lv_label_10 = lv_label_create(lv_obj_5);
-        lv_label_bind_text(lv_label_10, &temp_fet, "%03d°");
-        lv_obj_set_align(lv_label_10, LV_ALIGN_RIGHT_MID);
-        lv_obj_set_width(lv_label_10, 84);
-        lv_obj_set_style_text_align(lv_label_10, LV_TEXT_ALIGN_RIGHT, 0);
-        lv_obj_add_style(lv_label_10, &term_val, 0);
-        lv_obj_bind_style(lv_label_10, &txt_warm, 0, &temp_fet_state, 1);
-        lv_obj_bind_style(lv_label_10, &txt_hot, 0, &temp_fet_state, 2);
+        lv_obj_bind_style(lv_label_8, &txt_warm, 0, &temp_fet_state, 1);
+        lv_obj_bind_style(lv_label_8, &txt_hot, 0, &temp_fet_state, 2);
 
         lv_obj_t * lv_obj_6 = lv_obj_create(lv_obj_3);
         lv_obj_add_style(lv_obj_6, &term_row, 0);
+        lv_obj_t * lv_label_9 = lv_label_create(lv_obj_6);
+        lv_label_set_text(lv_label_9, "LIM");
+        lv_obj_set_align(lv_label_9, LV_ALIGN_LEFT_MID);
+        lv_obj_add_style(lv_label_9, &term_key, 0);
+
+        lv_obj_t * lv_label_10 = lv_label_create(lv_obj_6);
+        lv_label_bind_text(lv_label_10, &thermal_power_percent, "%03d");
+        lv_obj_set_align(lv_label_10, LV_ALIGN_LEFT_MID);
+        lv_obj_set_x(lv_label_10, 50);
+        lv_obj_set_width(lv_label_10, 56);
+        lv_obj_add_style(lv_label_10, &term_val, 0);
+        lv_obj_bind_style(lv_label_10, &txt_warm, 0, &thermal_state, 1);
+        lv_obj_bind_style(lv_label_10, &txt_hot, 0, &thermal_state, 2);
+
         lv_obj_t * lv_label_11 = lv_label_create(lv_obj_6);
-        lv_label_set_text(lv_label_11, "LIM");
+        lv_label_set_text(lv_label_11, "%");
         lv_obj_set_align(lv_label_11, LV_ALIGN_LEFT_MID);
-        lv_obj_add_style(lv_label_11, &term_key, 0);
-
-        lv_obj_t * lv_label_12 = lv_label_create(lv_obj_6);
-        lv_label_bind_text(lv_label_12, &thermal_power_percent, "%03d");
-        lv_obj_set_align(lv_label_12, LV_ALIGN_LEFT_MID);
-        lv_obj_set_x(lv_label_12, 50);
-        lv_obj_set_width(lv_label_12, 56);
-        lv_obj_add_style(lv_label_12, &term_val, 0);
-        lv_obj_bind_style(lv_label_12, &txt_warm, 0, &thermal_state, 1);
-        lv_obj_bind_style(lv_label_12, &txt_hot, 0, &thermal_state, 2);
-
-        lv_obj_t * lv_label_13 = lv_label_create(lv_obj_6);
-        lv_label_set_text(lv_label_13, "%");
-        lv_obj_set_align(lv_label_13, LV_ALIGN_LEFT_MID);
-        lv_obj_set_x(lv_label_13, 108);
-        lv_obj_add_style(lv_label_13, &term_unit, 0);
+        lv_obj_set_x(lv_label_11, 108);
+        lv_obj_add_style(lv_label_11, &term_unit, 0);
 
         lv_obj_t * lv_bar_2 = lv_bar_create(lv_obj_6);
         lv_obj_set_width(lv_bar_2, 164);
@@ -252,33 +236,33 @@ lv_obj_t * dash_terminal_create(lv_obj_t * parent)
 
         lv_obj_t * lv_obj_7 = lv_obj_create(lv_obj_3);
         lv_obj_add_style(lv_obj_7, &term_row, 0);
+        lv_obj_t * lv_label_12 = lv_label_create(lv_obj_7);
+        lv_label_set_text(lv_label_12, "BAT");
+        lv_obj_set_align(lv_label_12, LV_ALIGN_LEFT_MID);
+        lv_obj_add_style(lv_label_12, &term_key, 0);
+
+        lv_obj_t * lv_label_13 = lv_label_create(lv_obj_7);
+        lv_label_bind_text(lv_label_13, &bat_soc_percent, "%03d");
+        lv_obj_set_align(lv_label_13, LV_ALIGN_LEFT_MID);
+        lv_obj_set_x(lv_label_13, 50);
+        lv_obj_set_width(lv_label_13, 56);
+        lv_obj_add_style(lv_label_13, &term_val, 0);
+        lv_obj_bind_style(lv_label_13, &txt_warm, 0, &bat_soc_state, 1);
+        lv_obj_bind_style(lv_label_13, &txt_hot, 0, &bat_soc_state, 0);
+
         lv_obj_t * lv_label_14 = lv_label_create(lv_obj_7);
-        lv_label_set_text(lv_label_14, "BAT");
+        lv_label_set_text(lv_label_14, "%");
         lv_obj_set_align(lv_label_14, LV_ALIGN_LEFT_MID);
-        lv_obj_add_style(lv_label_14, &term_key, 0);
+        lv_obj_set_x(lv_label_14, 108);
+        lv_obj_add_style(lv_label_14, &term_unit, 0);
 
         lv_obj_t * lv_label_15 = lv_label_create(lv_obj_7);
-        lv_label_bind_text(lv_label_15, &bat_soc_percent, "%03d");
-        lv_obj_set_align(lv_label_15, LV_ALIGN_LEFT_MID);
-        lv_obj_set_x(lv_label_15, 50);
-        lv_obj_set_width(lv_label_15, 56);
+        lv_label_bind_text(lv_label_15, &bat_voltage, "%04.1fV");
+        lv_obj_set_align(lv_label_15, LV_ALIGN_RIGHT_MID);
+        lv_obj_set_width(lv_label_15, 100);
+        lv_obj_set_style_text_align(lv_label_15, LV_TEXT_ALIGN_RIGHT, 0);
         lv_obj_add_style(lv_label_15, &term_val, 0);
-        lv_obj_bind_style(lv_label_15, &txt_warm, 0, &bat_soc_state, 1);
-        lv_obj_bind_style(lv_label_15, &txt_hot, 0, &bat_soc_state, 0);
-
-        lv_obj_t * lv_label_16 = lv_label_create(lv_obj_7);
-        lv_label_set_text(lv_label_16, "%");
-        lv_obj_set_align(lv_label_16, LV_ALIGN_LEFT_MID);
-        lv_obj_set_x(lv_label_16, 108);
-        lv_obj_add_style(lv_label_16, &term_unit, 0);
-
-        lv_obj_t * lv_label_17 = lv_label_create(lv_obj_7);
-        lv_label_bind_text(lv_label_17, &bat_voltage, "%04.1fV");
-        lv_obj_set_align(lv_label_17, LV_ALIGN_RIGHT_MID);
-        lv_obj_set_width(lv_label_17, 100);
-        lv_obj_set_style_text_align(lv_label_17, LV_TEXT_ALIGN_RIGHT, 0);
-        lv_obj_add_style(lv_label_17, &term_val, 0);
-        lv_obj_add_style(lv_label_17, &tc_muted, 0);
+        lv_obj_add_style(lv_label_15, &tc_muted, 0);
 
         lv_obj_t * thermal_alert_0 = thermal_alert_create(lv_obj_0);
         lv_obj_set_align(thermal_alert_0, LV_ALIGN_TOP_MID);

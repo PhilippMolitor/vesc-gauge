@@ -129,10 +129,10 @@ lv_obj_t * dash_ring_create(lv_obj_t * parent)
         lv_obj_add_style(lv_arc_2, &gauge_arc_knob, LV_PART_KNOB);
 
         lv_obj_t * lv_label_0 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_0, "速度");
+        lv_label_set_text(lv_label_0, "SPEED");
         lv_obj_set_align(lv_label_0, LV_ALIGN_CENTER);
         lv_obj_set_y(lv_label_0, -92);
-        lv_obj_add_style(lv_label_0, &txt_stamp, 0);
+        lv_obj_add_style(lv_label_0, &txt_muted, 0);
 
         lv_obj_t * speed_label_0 = speed_label_create(lv_obj_0);
         lv_obj_set_align(speed_label_0, LV_ALIGN_CENTER);

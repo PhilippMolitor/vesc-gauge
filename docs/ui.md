@@ -118,13 +118,13 @@ Settings subjects are listed in `docs/settings.md`.
 
 The `dashboards` screen is a horizontal pager: a row of 480 by 480 pages in an object with `scroll_snap_x="center"` and `scroll_one="true"`, so a swipe moves exactly one page. (LVGL Pro XML has no tileview; a snapping row does the same.)
 Each page is a complete gauge design, a component in `components/dashboards/` with its own black ground: the rider picks the one they like, the last one comes back after a reboot. All five show the same essentials (speed, power out and regen, battery, motor and ESC temperature, the thermal alert, fault) in their own type.
-The pages are made to be read at a glance on a 2.4 inch screen while riding: one hero number per page, every other value at 26 px or more, Japanese words as heavy stamps (Dela Gothic One) beside their English captions.
+The pages are made to be read at a glance on a 2.4 inch screen while riding: one hero number per page, every other value at 26 px or more. Every word on screen is English.
 
 | Page | Component | Design | Type | Alert slot |
 | --- | --- | --- | --- | --- |
 | 0 | `dash_pocket` | The pocket bike face: kW on top, speed hero between two 26 px side arcs (power out and regen on the left, green to amber to red, regen cyan growing the other way; battery on the right), temperatures flanking the unit, voltage at the bottom | Crixus Expanded Italic | The voltage |
 | 1 | `dash_hud` | Fighter cockpit: kW on top, speed in red corner brackets, a centre-zero power bar cut into blocks (regen grows left, output right), temperatures and battery on one line | Chakra Petch Bold Italic and SemiBold | The kW line |
-| 2 | `dash_ring` | A classic speedometer made modern: a 26 px 270° speed ring against the speed scale, power and regen on an inner ring, kW under the speed, temperatures and battery in the open bottom | Michroma | The 速度 stamp above the speed |
+| 2 | `dash_ring` | A classic speedometer made modern: a 26 px 270° speed ring against the speed scale, power and regen on an inner ring, kW under the speed, temperatures and battery in the open bottom | Michroma | A SPEED tag above the speed |
 | 3 | `dash_terminal` | A corporate data terminal: red title bar, zero-padded monospaced rows for power, temperatures, the thermal limit (`LIM`, drive power left, with a bar) and battery | Share Tech Mono | The title bar |
 | 4 | `dash_apex` | A race dash: huge speed digits, ten shift-light blocks above them for power out (five green, three amber, two red) and regen (cyan, filling from the right), kW on top, a red rule with the unit, motor, battery and ESC in a row of three | Exo 2 Black and Bold Italic | The bottom row of three |
 
@@ -139,8 +139,8 @@ The rider must notice at once when heat makes the VESC cut power. The gauge read
 | `thermal_state` | Shows |
 | --- | --- |
 | 0 normal | Nothing. Temperatures are white |
-| 1 derating | An amber (`alert`) band with hazard stripes in the page's alert slot: 過熱, what limits power (`MOTOR` or `ESC`, from `thermal_source`) and the drive power left (`thermal_power_percent`). A 9 px amber ring around the rim of the screen. The hot temperature turns amber |
-| 2 cut off | The same band and ring in red, with 遮断 and `0%`. The temperature turns red |
+| 1 derating | An amber (`alert`) band with hazard stripes in the page's alert slot: HOT, what limits power (`MOTOR` or `ESC`, from `thermal_source`) and the drive power left (`thermal_power_percent`). A 9 px amber ring around the rim of the screen. The hot temperature turns amber |
+| 2 cut off | The same band and ring in red, with CUT and `0%`. The temperature turns red |
 
 The band is `thermal_alert` (`components/gauge_atoms/`), the rim ring is in `screens/dashboards.xml` over the pager, so it shows on every page and during swipes. Pages keep their outer 12 px free for it. The ring draws only its border, no fill, so it costs a thin outline and no blending (docs/rendering.md, rule 3). Terminal also shows the drive power left all the time, in its `LIM` row.
 Temperature colours follow `temp_motor_state` and `temp_fet_state` on their own, so a warm ESC stays amber while the motor alone limits power.
@@ -183,13 +183,13 @@ The text and colour states come from the headless `dash::computeBms` (`lib/Dashb
 | `warn`, `hot` | `0xd39111`, `0xd02626` | Warm and hot values and bars |
 | `alert` | `0xffb000` | The thermal alert band and rim while derating; brighter than `warn`, so it reads as a signal |
 
-Shared styles in `globals.xml`: `bare` (an invisible container), `page`, `txt_value`, `txt_label`, `txt_muted`, `txt_warm`, `txt_hot`, `txt_stamp`, `tc_regen`, `accent_bar`, `alert_band`, `alert_ring`, `gauge_arc_*`, `arc_*`, `gauge_bar_*`, `bar_*`. Pages use these instead of local colours. The settings screen has its own `set_*` styles (rules, rows, caps, buttons, segments, switches).
+Shared styles in `globals.xml`: `bare` (an invisible container), `page`, `txt_value`, `txt_label`, `txt_muted`, `txt_warm`, `txt_hot`, `tc_regen`, `accent_bar`, `alert_band`, `alert_ring`, `gauge_arc_*`, `arc_*`, `gauge_bar_*`, `bar_*`. Pages use these instead of local colours. The settings screen has its own `set_*` styles (rules, rows, caps, buttons, segments, switches).
 Generated colour constants become upper-case macros (`regen` is `#define REGEN`), so C++ code that includes `ui.h` must not use those names as identifiers.
 
 Type: Crixus Expanded Italic for numbers, labels and headlines (`crixus_italic_md` 16, `lg` 24, `xxl` 32, `3xl` 56), Manrope on the settings screen (below). Labels on the gauges are written upper case; Crixus draws some capitals (E, S, C, D) in its own lower-case style, which is part of the look.
-Each other design has its own face, all from Google Fonts under the OFL (licences in `lib/ui/fonts/licenses/`): Chakra Petch (`chakra_bi_xl` 38, `chakra_bi_lg` 28, `chakra_sb_md` 18), Michroma (`michroma_lg` 26, `michroma_md` 16), Share Tech Mono (`mono_xl` 32, `mono_lg` 26, `mono_md` 20). Apex uses Exo 2 Black Italic (`exo2_black_30`, `exo2_black_28`) and Bold Italic (`exo2_bold_18`, `exo2_bold_16`, `exo2_bold_13`). The BMS page adds `mono_sm` (16) to Share Tech Mono. Japanese secondary labels use DotGothic16 (`jp_md` 16, `jp_lg` 32); the stamps on the gauge pages (速度, 出力, 回生, 電池, 過熱, 遮断) use Dela Gothic One (`stamp_md` 22).
+Each other design has its own face, all from Google Fonts under the OFL (licences in `lib/ui/fonts/licenses/`): Chakra Petch (`chakra_bi_xl` 38, `chakra_bi_lg` 28, `chakra_sb_md` 18), Michroma (`michroma_lg` 26, `michroma_md` 16), Share Tech Mono (`mono_xl` 32, `mono_lg` 26, `mono_md` 20). Apex uses Exo 2 Black Italic (`exo2_black_30`, `exo2_black_28`) and Bold Italic (`exo2_bold_18`, `exo2_bold_16`, `exo2_bold_13`). The BMS page adds `mono_sm` (16) to Share Tech Mono.
 The speed digits are bitmap fonts with the digits 0 to 9 only (`<bin as_file="false">`, converted at generation): `hero_crixus` 162, `hero_chakra` 176, `hero_michroma` 114, `hero_mono` 150, `hero_exo_xl` 290 and `hero_exo` 230. They cost flash (about 50 to 150 KB each) instead of LVGL heap and rasterising (docs/rendering.md, rule 5). A speed label shows only digits, so nothing else is needed.
-`scripts/fonts-subset.sh` downloads the originals (Exo 2 is a variable font, cut to the two weights like Manrope) and cuts each to the glyphs used (printable ASCII and °, ±, ·; for DotGothic16 and Dela Gothic One only the Japanese words in the script), about 6 to 17 KB each. A new Japanese word needs a line in that script and a rerun; a new stamp word also goes into `stamp_md`'s `symbols` in `globals.xml`.
+`scripts/fonts-subset.sh` downloads the originals (Exo 2 is a variable font, cut to the two weights like Manrope) and cuts each to the glyphs used (printable ASCII and °, ±, ·), about 6 to 17 KB each. The screens use English only: a new glyph outside that set needs a line in the script and a rerun.
 Italic values clip at their right edge unless the label has a few pixels of right padding (`style_pad_right="8"`).
 Shapes: no radius, square arc ends, thin 2 px rules. Accent bars sit on the left of a block, like the boot screen's brand bar.
 Motion: linear fades and slides of 150 to 500 ms. No easing that overshoots.

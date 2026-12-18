@@ -88,10 +88,6 @@ lv_obj_t * stats_live_create(lv_obj_t * parent)
         lv_label_set_text(lv_label_0, "LIVE");
         lv_obj_add_style(lv_label_0, &txt_label, 0);
 
-        lv_obj_t * lv_label_1 = lv_label_create(lv_obj_1);
-        lv_label_set_text(lv_label_1, "技術詳細");
-        lv_obj_add_style(lv_label_1, &txt_jp, 0);
-
         lv_obj_t * lv_obj_3 = lv_obj_create(lv_obj_0);
         lv_obj_set_width(lv_obj_3, 360);
         lv_obj_set_height(lv_obj_3, LV_SIZE_CONTENT);
@@ -168,42 +164,42 @@ lv_obj_t * stats_live_create(lv_obj_t * parent)
         lv_obj_bind_style(lv_bar_2, &bar_warm, LV_PART_INDICATOR, &esc_duty_state, 1);
         lv_obj_bind_style(lv_bar_2, &bar_hot, LV_PART_INDICATOR, &esc_duty_state, 2);
 
+        lv_obj_t * lv_label_1 = lv_label_create(lv_obj_0);
+        lv_label_set_text(lv_label_1, "MOT · ESC · DUTY");
+        lv_obj_set_align(lv_label_1, LV_ALIGN_CENTER);
+        lv_obj_set_y(lv_label_1, 168);
+        lv_obj_add_style(lv_label_1, &txt_mono_key, 0);
+
         lv_obj_t * lv_label_2 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_2, "MOT · ESC · DUTY");
+        lv_label_set_text(lv_label_2, "LINK OK");
         lv_obj_set_align(lv_label_2, LV_ALIGN_CENTER);
-        lv_obj_set_y(lv_label_2, 168);
+        lv_obj_set_y(lv_label_2, 192);
         lv_obj_add_style(lv_label_2, &txt_mono_key, 0);
+        lv_obj_bind_flag_if_not_eq(lv_label_2, &link_state, LV_OBJ_FLAG_HIDDEN, 1);
 
         lv_obj_t * lv_label_3 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_3, "LINK OK");
+        lv_label_set_text(lv_label_3, "WAITING");
         lv_obj_set_align(lv_label_3, LV_ALIGN_CENTER);
         lv_obj_set_y(lv_label_3, 192);
         lv_obj_add_style(lv_label_3, &txt_mono_key, 0);
-        lv_obj_bind_flag_if_not_eq(lv_label_3, &link_state, LV_OBJ_FLAG_HIDDEN, 1);
+        lv_obj_add_style(lv_label_3, &txt_warm, 0);
+        lv_obj_bind_flag_if_not_eq(lv_label_3, &link_state, LV_OBJ_FLAG_HIDDEN, 0);
 
         lv_obj_t * lv_label_4 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_4, "WAITING");
+        lv_label_set_text(lv_label_4, "LINK STALE");
         lv_obj_set_align(lv_label_4, LV_ALIGN_CENTER);
         lv_obj_set_y(lv_label_4, 192);
         lv_obj_add_style(lv_label_4, &txt_mono_key, 0);
         lv_obj_add_style(lv_label_4, &txt_warm, 0);
-        lv_obj_bind_flag_if_not_eq(lv_label_4, &link_state, LV_OBJ_FLAG_HIDDEN, 0);
+        lv_obj_bind_flag_if_not_eq(lv_label_4, &link_state, LV_OBJ_FLAG_HIDDEN, 2);
 
         lv_obj_t * lv_label_5 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_5, "LINK STALE");
+        lv_label_set_text(lv_label_5, "LINK LOST");
         lv_obj_set_align(lv_label_5, LV_ALIGN_CENTER);
         lv_obj_set_y(lv_label_5, 192);
         lv_obj_add_style(lv_label_5, &txt_mono_key, 0);
-        lv_obj_add_style(lv_label_5, &txt_warm, 0);
-        lv_obj_bind_flag_if_not_eq(lv_label_5, &link_state, LV_OBJ_FLAG_HIDDEN, 2);
-
-        lv_obj_t * lv_label_6 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_6, "LINK LOST");
-        lv_obj_set_align(lv_label_6, LV_ALIGN_CENTER);
-        lv_obj_set_y(lv_label_6, 192);
-        lv_obj_add_style(lv_label_6, &txt_mono_key, 0);
-        lv_obj_add_style(lv_label_6, &txt_hot, 0);
-        lv_obj_bind_flag_if_not_eq(lv_label_6, &link_state, LV_OBJ_FLAG_HIDDEN, 3);
+        lv_obj_add_style(lv_label_5, &txt_hot, 0);
+        lv_obj_bind_flag_if_not_eq(lv_label_5, &link_state, LV_OBJ_FLAG_HIDDEN, 3);
 
         the_root = lv_obj_0;
     }

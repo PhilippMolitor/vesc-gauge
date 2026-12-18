@@ -43,8 +43,8 @@
 		</lv_arc>
 
 		<!-- centre -->
-		<lv_label text="速度" align="center" y="-92">
-			<style name="txt_stamp" />
+		<lv_label text="SPEED" align="center" y="-92">
+			<style name="txt_muted" />
 		</lv_label>
 		<speed_label align="center" y="-12" width="364" style_text_align="center">
 			<style name="ring_hero" />

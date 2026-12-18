@@ -135,8 +135,6 @@ extern lv_style_t tc_main;
 extern lv_style_t bg_white;
 extern lv_style_t txt_mono_key;
 extern lv_style_t txt_mono_val;
-extern lv_style_t txt_jp;
-extern lv_style_t txt_stamp;
 extern lv_style_t tc_regen;
 extern lv_style_t tc_accent;
 extern lv_style_t alert_band;
@@ -194,15 +192,12 @@ extern lv_font_t * exo2_bold_18;
 extern lv_font_t * exo2_bold_16;
 extern lv_font_t * exo2_bold_13;
 extern lv_font_t * mono_sm;
-extern lv_font_t * jp_md;
-extern lv_font_t * jp_lg;
 extern lv_font_t * hero_crixus;
 extern lv_font_t * hero_chakra;
 extern lv_font_t * hero_michroma;
 extern lv_font_t * hero_mono;
 extern lv_font_t * hero_exo_xl;
 extern lv_font_t * hero_exo;
-extern lv_font_t * stamp_md;
 
 
 /*----------------

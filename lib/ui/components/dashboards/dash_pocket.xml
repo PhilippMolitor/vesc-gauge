@@ -45,12 +45,12 @@
 		</lv_arc>
 
 		<!-- top: power in kW -->
-		<lv_label text="出力" align="center" x="-104" y="-150">
-			<style name="txt_stamp" />
+		<lv_label text="OUT" align="center" x="-98" y="-150">
+			<style name="txt_muted" />
 			<bind_flag_if_eq subject="esc_power_state" flag="hidden" ref_value="-1" />
 		</lv_label>
-		<lv_label text="回生" align="center" x="-104" y="-150">
-			<style name="txt_stamp" />
+		<lv_label text="REGEN" align="center" x="-98" y="-150">
+			<style name="txt_muted" />
 			<style name="tc_regen" />
 			<bind_flag_if_not_eq subject="esc_power_state" flag="hidden" ref_value="-1" />
 		</lv_label>

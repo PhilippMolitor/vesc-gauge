@@ -7,9 +7,6 @@
 		<lv_label bind_text="esc_fault" bind_text-fmt="FAULT %02d">
 			<style name="txt_value" />
 		</lv_label>
-		<lv_label text="異常" style_text_color="#fg_main">
-			<style name="txt_jp" />
-		</lv_label>
 	</view>
 
 	<previews>

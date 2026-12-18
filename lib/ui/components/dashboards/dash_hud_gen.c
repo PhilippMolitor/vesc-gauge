@@ -84,19 +84,19 @@ lv_obj_t * dash_hud_create(lv_obj_t * parent)
         lv_obj_add_style(lv_obj_0, &bare, 0);
         lv_obj_add_style(lv_obj_0, &page, 0);
         lv_obj_t * lv_label_0 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_0, "出力");
+        lv_label_set_text(lv_label_0, "OUT");
         lv_obj_set_align(lv_label_0, LV_ALIGN_CENTER);
         lv_obj_set_x(lv_label_0, -104);
         lv_obj_set_y(lv_label_0, -152);
-        lv_obj_add_style(lv_label_0, &txt_stamp, 0);
+        lv_obj_add_style(lv_label_0, &txt_muted, 0);
         lv_obj_bind_flag_if_eq(lv_label_0, &esc_power_state, LV_OBJ_FLAG_HIDDEN, -1);
 
         lv_obj_t * lv_label_1 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_1, "回生");
+        lv_label_set_text(lv_label_1, "REGEN");
         lv_obj_set_align(lv_label_1, LV_ALIGN_CENTER);
         lv_obj_set_x(lv_label_1, -104);
         lv_obj_set_y(lv_label_1, -152);
-        lv_obj_add_style(lv_label_1, &txt_stamp, 0);
+        lv_obj_add_style(lv_label_1, &txt_muted, 0);
         lv_obj_add_style(lv_label_1, &tc_regen, 0);
         lv_obj_bind_flag_if_not_eq(lv_label_1, &esc_power_state, LV_OBJ_FLAG_HIDDEN, -1);
 

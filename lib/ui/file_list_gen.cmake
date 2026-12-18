@@ -36,8 +36,6 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/crixus_expanded_italic_ttf_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/fonts/dotgothic16_jp_ttf_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/fonts/dotgothic16_jp_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/exo2_black_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/exo2_black_italic_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/exo2_bold_italic_ttf_data.c
@@ -61,7 +59,6 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/share_tech_mono_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/share_tech_mono_ttf_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/share_tech_mono_ttf_data.c
-  ${CMAKE_CURRENT_LIST_DIR}/fonts/stamp_md_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/hazard_stripe_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/yaiba_logo_black_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/yaiba_logo_data.c

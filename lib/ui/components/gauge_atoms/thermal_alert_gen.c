@@ -61,30 +61,30 @@ lv_obj_t * thermal_alert_create(lv_obj_t * parent)
         lv_obj_set_flag(lv_obj_1, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_add_style(lv_obj_1, &bare, 0);
         lv_obj_t * lv_label_0 = lv_label_create(lv_obj_1);
-        lv_label_set_text(lv_label_0, "過熱");
+        lv_label_set_text(lv_label_0, "HOT");
         lv_obj_set_align(lv_label_0, LV_ALIGN_LEFT_MID);
         lv_obj_set_x(lv_label_0, 4);
-        lv_obj_set_style_text_font(lv_label_0, stamp_md, 0);
+        lv_obj_set_style_text_font(lv_label_0, chakra_bi_lg, 0);
         lv_obj_bind_flag_if_eq(lv_label_0, &thermal_state, LV_OBJ_FLAG_HIDDEN, 2);
 
         lv_obj_t * lv_label_1 = lv_label_create(lv_obj_1);
-        lv_label_set_text(lv_label_1, "遮断");
+        lv_label_set_text(lv_label_1, "CUT");
         lv_obj_set_align(lv_label_1, LV_ALIGN_LEFT_MID);
         lv_obj_set_x(lv_label_1, 4);
-        lv_obj_set_style_text_font(lv_label_1, stamp_md, 0);
+        lv_obj_set_style_text_font(lv_label_1, chakra_bi_lg, 0);
         lv_obj_bind_flag_if_not_eq(lv_label_1, &thermal_state, LV_OBJ_FLAG_HIDDEN, 2);
 
         lv_obj_t * lv_label_2 = lv_label_create(lv_obj_1);
         lv_label_set_text(lv_label_2, "MOTOR");
         lv_obj_set_align(lv_label_2, LV_ALIGN_LEFT_MID);
-        lv_obj_set_x(lv_label_2, 56);
+        lv_obj_set_x(lv_label_2, 69);
         lv_obj_set_style_text_font(lv_label_2, chakra_bi_lg, 0);
         lv_obj_bind_flag_if_not_eq(lv_label_2, &thermal_source, LV_OBJ_FLAG_HIDDEN, 1);
 
         lv_obj_t * lv_label_3 = lv_label_create(lv_obj_1);
         lv_label_set_text(lv_label_3, "ESC");
         lv_obj_set_align(lv_label_3, LV_ALIGN_LEFT_MID);
-        lv_obj_set_x(lv_label_3, 56);
+        lv_obj_set_x(lv_label_3, 69);
         lv_obj_set_style_text_font(lv_label_3, chakra_bi_lg, 0);
         lv_obj_bind_flag_if_not_eq(lv_label_3, &thermal_source, LV_OBJ_FLAG_HIDDEN, 2);
 
