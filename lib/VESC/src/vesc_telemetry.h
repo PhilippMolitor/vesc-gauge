@@ -37,6 +37,19 @@ struct TelemetryConfig {
   uint32_t staleMs { 500 };
   uint32_t lostMs { 2000 };
   uint32_t setupMask { TELEMETRY_SETUP_MASK };
+  // VESC BMS data through the same link (docs/vesc.md, BMS). Asked only while the VESC answers.
+  uint32_t bmsPollMs { 100 }; // while a BMS answers
+  uint32_t bmsProbeMinMs { 1000 }; // between looks while none does; doubles after each empty look
+  uint32_t bmsProbeMaxMs { 15000 };
+  uint32_t bmsStaleMs { 1000 }; // without a reply the BMS values stop counting
+  // The VESC keeps the last BMS values when the BMS goes quiet and says nothing about their age. A pack that
+  // reports a byte-identical reply for this long is taken as gone.
+  uint32_t bmsFrozenMs { 5000 };
+};
+
+enum class BatterySource : uint8_t {
+  VESC = 0, // the VESC's own input voltage, current and battery level
+  BMS = 1, // a VESC BMS on the VESC's CAN bus
 };
 
 // Values the screens and automations use, derived once from the raw reply.
@@ -44,6 +57,10 @@ struct Derived {
   float speedMs { 0 }; // m/s, signed: negative when rolling backwards
   float speedKmh { 0 };
   float speedAbsKmh { 0 };
+  // Battery figures. From the BMS while one answers (batterySource), else from the VESC.
+  BatterySource batterySource { BatterySource::VESC };
+  float batteryVoltageV { 0 }; // pack voltage
+  float batteryCurrentA { 0 }; // positive while discharging, negative while regenerating
   float batteryPowerW { 0 }; // voltage × battery current; negative while regenerating
   float batteryPercent { 0 }; // 0 to 100
   float tempMotor { 0 };
@@ -55,7 +72,12 @@ struct Derived {
   float tripKm { 0 };
 };
 
-Derived derive(const SetupValues& values) noexcept;
+// Fills the battery fields of `d` (docs/vesc.md, BMS): from `bms` when it is not null, else from the VESC's values.
+// Pass a BMS only when its values are current. The state of charge falls back to the VESC's battery level when
+// the BMS has not reported one.
+void applyBattery(Derived& d, const SetupValues& values, const BmsValues* bms) noexcept;
+
+Derived derive(const SetupValues& values, const BmsValues* bms = nullptr) noexcept;
 
 class Telemetry {
   public:
@@ -77,6 +99,11 @@ class Telemetry {
   // layout is unknown.
   bool hasLimits() const noexcept { return m_hasLimits; }
   const ThermalLimits& limits() const noexcept { return m_limits; }
+  // True while a VESC BMS answers with fresh values: the battery fields of derived() come from it. False without
+  // a BMS, while none answers, and when its values stop changing.
+  bool bmsActive() const noexcept;
+  // The last BMS reply that showed a BMS; all zero until then. Use only while bmsActive().
+  const BmsValues& bms() const noexcept { return m_bms; }
   // Increments on every new values reply: compare to know whether anything changed.
   uint32_t sequence() const noexcept { return m_sequence; }
   // Milliseconds since the last values reply, or since begin() when none came.
@@ -87,6 +114,9 @@ class Telemetry {
   void onFirmware(const Packet& packet) noexcept;
   void askLimits(uint32_t now) noexcept;
   void onLimits(const Packet& packet) noexcept;
+  void onBms(const Packet& packet) noexcept;
+  void askBms(uint32_t now) noexcept;
+  void refreshBattery() noexcept;
   void updateLink() noexcept;
 
   Client* m_client { nullptr };
@@ -110,6 +140,15 @@ class Telemetry {
   bool m_limitsRefused { false }; // a reply came that this firmware's layout cannot be read from
   uint32_t m_lastLimitsAskMs { 0 };
   uint32_t m_limitsReadMs { 0 };
+  BmsValues m_bms {};
+  bool m_bmsSeen { false }; // a reply showed a BMS since the link came up
+  bool m_bmsActive { false };
+  uint32_t m_bmsReplyMs { 0 };
+  uint32_t m_bmsChangeMs { 0 }; // when the reply last differed from the one before
+  uint32_t m_bmsHash { 0 };
+  uint32_t m_bmsWaitMs { 0 };
+  uint32_t m_lastBmsAskMs { 0 };
+  bool m_askedBms { false };
   // Trip baselines: the VESC's counters at the first reply.
   bool m_haveBaseline { false };
   float m_baseWh { 0 };

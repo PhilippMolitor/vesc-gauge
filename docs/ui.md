@@ -86,8 +86,8 @@ Live values, written by the UI publish task at 30 Hz, only when changed:
 | `thermal_power_percent` | int | Drive power temperature still allows, the lower of motor and FET |
 | `thermal_source` | int | What limits power: 0 nothing, 1 motor, 2 FET |
 | `temp_limits_vesc` | int | 1 when the ramps are the VESC's own (docs/vesc.md, Thermal limits), 0 for the settings' fallback |
-| `bat_voltage` | float | V |
-| `bat_soc_percent`, `bat_soc_state` | int | Battery percent from the VESC; 0 low (below 20), 1 mid (below 50), 2 high |
+| `bat_voltage` | float | V, the BMS pack voltage when one answers, else the VESC input voltage |
+| `bat_soc_percent`, `bat_soc_state` | int | Battery percent from the BMS when one answers, else from the VESC; 0 low (below 20), 1 mid (below 50), 2 high |
 | `trip_km`, `trip_wh`, `trip_wh_regen` | float | Since boot |
 | `trip_wh_km` | float | Net energy (used minus regenerated) per km since boot; 0 below 0.1 km |
 | `esc_motor_a`, `esc_battery_a` | int | Motor and battery current in A; battery current is negative while regenerating |

@@ -41,6 +41,7 @@ Ids are `vesc::Command` (the full list from `datatypes.h`). Encoders and parsers
 | `GET_VALUES_SETUP_SELECTIVE` | 51 | The same, only the fields of a mask: what telemetry polls | `SetupValues` (with its mask) |
 | `GET_MCCONF_TEMP` | 91 | The temporary motor limits a profile changes: current and brake scale, ERPM, duty, power and input current limits, then poles, gear ratio, wheel diameter | `McconfTemp` |
 | `SET_MCCONF_TEMP` | 48 | Writes those limits; the reply is a bare acknowledgement | ack only |
+| `BMS_GET_VALUES` | 96 | What the VESC knows of a VESC BMS on its CAN bus: pack voltage and current, cells, temperatures, state of charge | `BmsValues` |
 | `ALIVE` | 30 | Keep-alive for control commands | no reply |
 | `PING_CAN` | 62 | Which CAN ids answer | list of ids |
 | `PRINT`, `LISP_PRINT` | 21, 135 | Text the VESC sends on its own | the text |
@@ -107,7 +108,23 @@ Telemetry does not need it on a multi-VESC vehicle: `GET_VALUES_SETUP` already s
 
 - On link-up and every minute it asks `GET_MCCONF` for the thermal limits (below).
 
-Derived values the screens and automations need are computed from it, not by each consumer: battery power in W (`voltage × input current`, negative while regenerating), motor power, speed in the rider's unit, battery percent.
+- While the VESC answers it also reads the BMS (next section).
+
+Derived values the screens and automations need are computed from it, not by each consumer: battery voltage, battery current, battery power in W (`voltage × current`, negative while regenerating), speed in the rider's unit, battery percent. The battery figures come from the BMS while one answers, else from the VESC (`Derived::batterySource`).
+
+## BMS
+
+The gauge never talks to a BMS. A VESC BMS sends its values on the CAN bus, the VESC keeps the latest, and `BMS_GET_VALUES` reads them from the VESC over the same UART. Polling only, no script on the VESC.
+
+- **The VESC always answers**, with or without a BMS. Without one the CAN id is 255 and every value is zero. `BmsValues::present()` tells the two apart: a CAN id other than 255 and a pack voltage of at least 1 V.
+- **Asked only while the VESC link is ok.** While a BMS answers, every 100 ms (`bmsPollMs`). While none does, after 1 s, then 2, 4 and so on up to 15 s, so a build without a BMS pays almost nothing and one that powers up late is found within seconds. A link loss starts the search over: the VESC may have been swapped.
+- **Fresh or not.** The reply carries no age, and the VESC keeps the last values when the BMS goes quiet. Values count only while a reply came within 1 s (`bmsStaleMs`) and the reply changed within 5 s (`bmsFrozenMs`). A byte-identical reply for 5 s means the pack stopped updating; a live BMS always moves in the last digits of its voltage and current. When values stop counting nothing is shown or logged as an error: the VESC's figures take over again.
+- **What the BMS wins.** Pack voltage (`vTot`), battery current (`iIn`, positive while discharging, the VESC's own sign), and so battery power, and the state of charge (`soc`). Everything else stays the VESC's: speed, motor figures, temperatures, fault, and the energy and distance counters (the trip baselines are built on the VESC's counters).
+- **State of charge not yet known.** Until the BMS's SoC frame arrives the VESC sends 0 for SoC and for SoH. Then the voltage and current come from the BMS and the percent still from the VESC's battery level.
+- **Also parsed, not shown yet:** every cell voltage with min, max and spread, balancing cells, the temperature sensors, the hottest cell, humidity and pressure, the status text. `telemetry_get().bms()` holds them while `bmsActive()` (backlog UI-5).
+- **Unsolicited BMS packets.** With the VESC's BMS forwarding set to any interface it sends `BMS_FWD_CAN_RX` frames to the last interface that talked to it. The gauge counts and drops them (`Stats::unsolicited`).
+- The reply layout is read from `bms_process_cmd` in `bms.c`: six floats, cells and balancing, temperatures, humidity, hottest cell, SoC and SoH, CAN id, then totals, pressure, data version and status text on newer firmware. A reply that ends after the CAN id still parses.
+- Not checked against a real BMS: the sign of `iIn` (the VESC's Lisp docs say the IC current is negative while charging, so positive is discharge, like the VESC's input current), and the reply timing with the motor running. Check both on the bench (backlog VESC-3).
 
 ## Thermal limits
 

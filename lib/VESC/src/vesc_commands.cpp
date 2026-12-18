@@ -374,6 +374,88 @@ bool parseSetupValues(const Packet& packet, SetupValues& out) noexcept
   return walkFields(r, c == Command::GET_VALUES_SETUP_SELECTIVE, SETUP_FIELDS, SETUP_SIZES, 17, readSetupField, out);
 }
 
+unsigned BmsValues::balancingCount() const noexcept
+{
+  unsigned n = 0;
+  for (uint64_t m = balancing; m != 0; m &= m - 1)
+    n++;
+  return n;
+}
+
+bool parseBmsValues(const Packet& packet, BmsValues& out) noexcept
+{
+  if (packet.empty() || packet.command() != Command::BMS_GET_VALUES)
+    return false;
+  Reader r(packet.body(), packet.bodySize());
+  BmsValues b {};
+  b.vTot = r.f32(1e6f);
+  b.vCharge = r.f32(1e6f);
+  b.iIn = r.f32(1e6f);
+  b.iInIc = r.f32(1e6f);
+  b.ahCnt = r.f32(1e3f);
+  b.whCnt = r.f32(1e3f);
+
+  const uint8_t cells = r.u8();
+  if (!r.ok() || cells > BMS_MAX_CELLS)
+    return false;
+  b.cellCount = cells;
+  for (uint8_t i = 0; i < cells; i++)
+    b.cellV[i] = r.f16(1e3f);
+  for (uint8_t i = 0; i < cells; i++)
+    if (r.u8() != 0)
+      b.balancing |= uint64_t { 1 } << i;
+
+  const uint8_t temps = r.u8();
+  if (!r.ok() || temps > BMS_MAX_TEMPS)
+    return false;
+  b.tempCount = temps;
+  for (uint8_t i = 0; i < temps; i++)
+    b.temps[i] = r.f16(1e2f);
+  b.tempIc = r.f16(1e2f);
+  b.tempHum = r.f16(1e2f);
+  b.hum = r.f16(1e2f);
+  b.tempMaxCell = r.f16(1e2f);
+  b.soc = r.f16(1e3f);
+  b.soh = r.f16(1e3f);
+  b.canId = r.u8();
+  if (!r.ok())
+    return false;
+
+  // Optional tail, in the order the firmware appends it: four charge and discharge totals (not used here, 4 bytes
+  // each), the pressure, then the data version and the status text. Older firmware stops earlier.
+  if (r.remaining() >= 16)
+    r.skip(16);
+  if (r.remaining() >= 2) {
+    b.pressurePa = r.f16(0.1f);
+    b.hasPressure = true;
+  }
+  if (!r.ok())
+    return false;
+  if (r.remaining() >= 1) {
+    b.dataVersion = r.u8();
+    // A status text without its terminator is dropped, not a reason to refuse the numbers before it.
+    b.hasStatus = r.cstring(b.status, sizeof(b.status));
+  }
+
+  if (cells > 0) {
+    b.cellMinV = b.cellMaxV = b.cellV[0];
+    for (uint8_t i = 1; i < cells; i++) {
+      if (b.cellV[i] < b.cellMinV)
+        b.cellMinV = b.cellV[i];
+      if (b.cellV[i] > b.cellMaxV)
+        b.cellMaxV = b.cellV[i];
+    }
+  }
+
+  const float all[] = { b.vTot, b.vCharge, b.iIn, b.iInIc, b.ahCnt, b.whCnt, b.tempIc, b.tempHum, b.hum,
+    b.tempMaxCell, b.soc, b.soh, b.pressurePa };
+  for (float v : all)
+    if (!std::isfinite(v))
+      return false;
+  out = b;
+  return true;
+}
+
 bool parsePingCan(const Packet& packet, uint8_t* ids, size_t capacity, size_t& count) noexcept
 {
   count = 0;

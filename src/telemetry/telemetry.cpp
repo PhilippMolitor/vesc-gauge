@@ -41,6 +41,7 @@ void telemetry_begin(Stream& stream)
 void telemetry_tick()
 {
   static vesc::Link last = vesc::Link::WAITING;
+  static vesc::BatterySource source = vesc::BatterySource::VESC;
 
   client.poll();
   telemetry.tick();
@@ -56,6 +57,16 @@ void telemetry_tick()
   if (telemetry.link() != last) {
     ESP_LOGI(LOG_TAG, "link %s -> %s", vesc::linkName(last), vesc::linkName(telemetry.link()));
     last = telemetry.link();
+  }
+
+  if (telemetry.derived().batterySource != source) {
+    source = telemetry.derived().batterySource;
+    if (source == vesc::BatterySource::BMS) {
+      const auto& b = telemetry.bms();
+      ESP_LOGI(LOG_TAG, "battery data from BMS %u: %u cells, %.1f V", b.canId, b.cellCount, b.vTot);
+    } else {
+      ESP_LOGI(LOG_TAG, "battery data from the VESC");
+    }
   }
 }
 

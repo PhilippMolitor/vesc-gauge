@@ -45,7 +45,7 @@ static dash::Input input_from(const vesc::Telemetry& t, float smoothed_kmh)
   in.speedKmh = smoothed_kmh;
   in.batteryPowerW = d.batteryPowerW;
   in.batteryPercent = d.batteryPercent;
-  in.voltage = t.values().voltageIn;
+  in.voltage = d.batteryVoltageV; // the BMS's when one answers (docs/vesc.md, BMS)
   in.tempMotorC = d.tempMotor;
   in.tempFetC = d.tempFet;
   in.duty = t.values().duty;
@@ -54,7 +54,7 @@ static dash::Input input_from(const vesc::Telemetry& t, float smoothed_kmh)
   in.tripWh = d.tripWh;
   in.tripWhRegen = d.tripWhRegen;
   in.motorCurrentA = t.values().currentMotor;
-  in.batteryCurrentA = t.values().currentIn;
+  in.batteryCurrentA = d.batteryCurrentA;
   in.vescUptimeMs = t.values().uptimeMs;
   in.vescKm = t.values().distanceAbs / 1000.0f;
   in.vescWh = t.values().wh;

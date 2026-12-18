@@ -143,6 +143,51 @@ struct SetupValues {
   bool has(uint32_t bit) const noexcept { return (mask & bit) != 0; }
 };
 
+// BMS_GET_VALUES: what the VESC knows of a VESC BMS on its CAN bus (docs/vesc.md, BMS). The VESC answers
+// even when it has no BMS: then the CAN id is 255 and every value is zero, which parseBmsValues still
+// accepts, so a caller decides with `present()`. Nothing in the reply tells how old it is.
+constexpr size_t BMS_MAX_CELLS = 50; // the VESC's own limits
+constexpr size_t BMS_MAX_TEMPS = 50;
+constexpr size_t BMS_STATUS_LEN = 42; // 41 characters and the terminator
+
+struct BmsValues {
+  float vTot { 0 }; // V, pack
+  float vCharge { 0 }; // V, charge input
+  float iIn { 0 }; // A, positive while discharging, negative while charging
+  float iInIc { 0 }; // A, the same as measured by the balancer IC
+  float ahCnt { 0 };
+  float whCnt { 0 };
+  uint8_t cellCount { 0 };
+  float cellV[BMS_MAX_CELLS] {}; // V, the first cellCount are valid
+  uint64_t balancing { 0 }; // bit n set: cell n is balancing
+  uint8_t tempCount { 0 };
+  float temps[BMS_MAX_TEMPS] {}; // °C, the first tempCount are valid
+  float tempIc { 0 };
+  float tempHum { 0 };
+  float hum { 0 };
+  float tempMaxCell { 0 }; // °C
+  float soc { 0 }; // 0 to 1
+  float soh { 0 }; // 0 to 1
+  uint8_t canId { 255 }; // of the BMS; 255 when the VESC has none
+  // Absent from older firmware.
+  bool hasPressure { false };
+  float pressurePa { 0 };
+  bool hasStatus { false };
+  uint8_t dataVersion { 0 };
+  char status[BMS_STATUS_LEN] {};
+  // From the cell voltages.
+  float cellMinV { 0 };
+  float cellMaxV { 0 };
+
+  // A BMS is on the bus: it has a CAN id and reports a pack voltage. A VESC without one sends 255 and zeros.
+  bool present() const noexcept { return canId != 255 && vTot >= 1.0f && vTot <= 1000.0f; }
+  // The SoC and SoH frame came in: the VESC sends zeros for both until then. A pack that really is at 0 % with
+  // no health figure reads as not known, and the VESC's own battery level is shown instead.
+  bool hasSoc() const noexcept { return soc > 0.0f || soh > 0.0f; }
+  float cellSpreadV() const noexcept { return cellCount > 0 ? cellMaxV - cellMinV : 0.0f; }
+  unsigned balancingCount() const noexcept;
+};
+
 // Request bodies. Each returns the body size written to out (0 when it does not fit).
 size_t encodeSelectiveMask(uint32_t mask, uint8_t* out, size_t capacity) noexcept;
 size_t encodeCurrent(float amps, uint8_t* out, size_t capacity) noexcept; // SET_CURRENT, SET_CURRENT_BRAKE
@@ -206,6 +251,9 @@ size_t encodeSetMcconfTemp(const McconfTemp& limits, bool store, bool forwardCan
 bool parseValues(const Packet& packet, Values& out) noexcept;
 // GET_VALUES_SETUP or GET_VALUES_SETUP_SELECTIVE.
 bool parseSetupValues(const Packet& packet, SetupValues& out) noexcept;
+// BMS_GET_VALUES. Refuses a reply that is short before the CAN id, holds more cells or sensors than the VESC
+// supports, or carries a value that is not a number. The fields after the CAN id are optional.
+bool parseBmsValues(const Packet& packet, BmsValues& out) noexcept;
 // PING_CAN: the CAN ids that answered. Returns how many were written to ids (at most capacity).
 bool parsePingCan(const Packet& packet, uint8_t* ids, size_t capacity, size_t& count) noexcept;
 // PRINT and LISP_PRINT: copies the text (terminated, truncated to fit).

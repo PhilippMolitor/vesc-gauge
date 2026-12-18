@@ -146,6 +146,77 @@ Bytes valuesPayload(float tempFet, float tempMotor, float currentMotor, float cu
   return Bytes(buf, buf + i);
 }
 
+struct BmsSample {
+  float vTot = 84.12f; // 20 cells
+  float vCharge = 0.0f;
+  float iIn = 45.5f;
+  float iInIc = 45.3f;
+  float ah = 3.25f;
+  float wh = 250.5f;
+  std::vector<float> cells = { 4.201f, 4.198f, 4.187f, 4.205f };
+  std::vector<uint8_t> balancing = { 0, 1, 0, 1 };
+  std::vector<float> temps = { 31.5f, 33.25f, 29.0f };
+  float soc = 0.874f;
+  float soh = 1.0f;
+  uint8_t canId = 10;
+  bool tail = true; // totals, pressure, data version and status
+  const char* status = "OK";
+};
+
+// BMS_GET_VALUES exactly as bms_process_cmd in bms.c builds it.
+Bytes bmsPayload(const BmsSample& b)
+{
+  uint8_t buf[300];
+  int32_t i = 0;
+  buf[i++] = static_cast<uint8_t>(Command::BMS_GET_VALUES);
+  buffer_append_float32(buf, b.vTot, 1e6, &i);
+  buffer_append_float32(buf, b.vCharge, 1e6, &i);
+  buffer_append_float32(buf, b.iIn, 1e6, &i);
+  buffer_append_float32(buf, b.iInIc, 1e6, &i);
+  buffer_append_float32(buf, b.ah, 1e3, &i);
+  buffer_append_float32(buf, b.wh, 1e3, &i);
+  buf[i++] = static_cast<uint8_t>(b.cells.size());
+  for (float c : b.cells)
+    buffer_append_float16(buf, c, 1e3, &i);
+  for (size_t n = 0; n < b.cells.size(); n++)
+    buf[i++] = n < b.balancing.size() ? b.balancing[n] : 0;
+  buf[i++] = static_cast<uint8_t>(b.temps.size());
+  for (float t : b.temps)
+    buffer_append_float16(buf, t, 1e2, &i);
+  buffer_append_float16(buf, 35.0f, 1e2, &i); // balancer IC
+  buffer_append_float16(buf, 22.0f, 1e2, &i); // humidity sensor temperature
+  buffer_append_float16(buf, 41.5f, 1e2, &i); // humidity
+  buffer_append_float16(buf, 33.25f, 1e2, &i); // hottest cell
+  buffer_append_float16(buf, b.soc, 1e3, &i);
+  buffer_append_float16(buf, b.soh, 1e3, &i);
+  buf[i++] = b.canId;
+  if (b.tail) {
+    buffer_append_float32_auto(buf, 120.5f, &i);
+    buffer_append_float32_auto(buf, 9000.0f, &i);
+    buffer_append_float32_auto(buf, 118.25f, &i);
+    buffer_append_float32_auto(buf, 8800.0f, &i);
+    buffer_append_float16(buf, 101325.0f, 1e-1, &i);
+    buf[i++] = 3; // data version
+    std::strcpy(reinterpret_cast<char*>(buf + i), b.status);
+    i += static_cast<int32_t>(std::strlen(b.status)) + 1;
+  }
+  return Bytes(buf, buf + i);
+}
+
+// What a VESC with no BMS sends: no cells, no sensors, CAN id 255 (-1 as a byte), zeros.
+Bytes noBmsPayload()
+{
+  BmsSample b;
+  b.vTot = b.iIn = b.iInIc = b.ah = b.wh = 0;
+  b.cells.clear();
+  b.balancing.clear();
+  b.temps.clear();
+  b.soc = b.soh = 0;
+  b.canId = 255;
+  b.status = "";
+  return bmsPayload(b);
+}
+
 struct Rig {
   TestStream stream;
   Client client;
@@ -1078,6 +1149,243 @@ void test_telemetry_refreshes_limits_and_takes_unasked_config()
   TEST_ASSERT_EQUAL_FLOAT(140, t.limits().motorEndC);
 }
 
+// ---------- BMS ----------
+
+void test_parse_bms_full_reply()
+{
+  const Bytes p = bmsPayload(BmsSample {});
+  BmsValues b;
+  TEST_ASSERT_TRUE(parseBmsValues(Packet { p.data(), p.size() }, b));
+  TEST_ASSERT_TRUE(b.present());
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 84.12f, b.vTot);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 45.5f, b.iIn);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 45.3f, b.iInIc);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 250.5f, b.whCnt);
+  TEST_ASSERT_EQUAL_UINT8(4, b.cellCount);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 4.187f, b.cellMinV);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 4.205f, b.cellMaxV);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.018f, b.cellSpreadV());
+  TEST_ASSERT_EQUAL_UINT64(0b1010, b.balancing);
+  TEST_ASSERT_EQUAL_UINT(2, b.balancingCount());
+  TEST_ASSERT_EQUAL_UINT8(3, b.tempCount);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 33.25f, b.temps[1]);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 33.25f, b.tempMaxCell);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.874f, b.soc);
+  TEST_ASSERT_TRUE(b.hasSoc());
+  TEST_ASSERT_EQUAL_UINT8(10, b.canId);
+  TEST_ASSERT_TRUE(b.hasPressure);
+  TEST_ASSERT_FLOAT_WITHIN(20.0f, 101325.0f, b.pressurePa);
+  TEST_ASSERT_TRUE(b.hasStatus);
+  TEST_ASSERT_EQUAL_UINT8(3, b.dataVersion);
+  TEST_ASSERT_EQUAL_STRING("OK", b.status);
+}
+
+void test_parse_bms_reply_of_a_vesc_without_bms_is_not_present()
+{
+  const Bytes p = noBmsPayload();
+  BmsValues b;
+  TEST_ASSERT_TRUE(parseBmsValues(Packet { p.data(), p.size() }, b));
+  TEST_ASSERT_FALSE(b.present());
+  TEST_ASSERT_EQUAL_UINT8(255, b.canId);
+  TEST_ASSERT_EQUAL_UINT8(0, b.cellCount);
+  TEST_ASSERT_EQUAL_FLOAT(0, b.cellSpreadV());
+
+  // A BMS id with no voltage yet (its first frames have not come) is not present either.
+  BmsSample s;
+  s.vTot = 0;
+  const Bytes q = bmsPayload(s);
+  TEST_ASSERT_TRUE(parseBmsValues(Packet { q.data(), q.size() }, b));
+  TEST_ASSERT_FALSE(b.present());
+}
+
+void test_parse_bms_old_firmware_without_tail_and_without_soc()
+{
+  BmsSample s;
+  s.tail = false;
+  s.soc = 0;
+  s.soh = 0;
+  const Bytes p = bmsPayload(s);
+  BmsValues b;
+  TEST_ASSERT_TRUE(parseBmsValues(Packet { p.data(), p.size() }, b));
+  TEST_ASSERT_TRUE(b.present());
+  TEST_ASSERT_FALSE(b.hasSoc()); // the SoC frame has not come: the VESC sends zeros
+  TEST_ASSERT_FALSE(b.hasPressure);
+  TEST_ASSERT_FALSE(b.hasStatus);
+}
+
+void test_parse_bms_status_without_terminator_keeps_the_numbers()
+{
+  Bytes p = bmsPayload(BmsSample {});
+  p.pop_back(); // "OK" without its NUL
+  BmsValues b;
+  TEST_ASSERT_TRUE(parseBmsValues(Packet { p.data(), p.size() }, b));
+  TEST_ASSERT_FALSE(b.hasStatus);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 84.12f, b.vTot);
+}
+
+void test_parse_bms_refuses_short_oversized_and_wrong_replies()
+{
+  const Bytes full = bmsPayload(BmsSample {});
+  BmsValues b;
+  // Cut anywhere before the CAN id: refused, never read past the end.
+  const size_t canIdEnd = full.size() - (4 * 4 + 2 + 1 + 3);
+  for (size_t cut = 0; cut < canIdEnd; cut++)
+    TEST_ASSERT_FALSE(parseBmsValues(Packet { full.data(), cut }, b));
+
+  BmsSample many;
+  many.cells.assign(51, 4.0f);
+  many.balancing.clear();
+  const Bytes tooMany = bmsPayload(many);
+  TEST_ASSERT_FALSE(parseBmsValues(Packet { tooMany.data(), tooMany.size() }, b));
+
+  Bytes wrong = full;
+  wrong[0] = static_cast<uint8_t>(Command::GET_VALUES);
+  TEST_ASSERT_FALSE(parseBmsValues(Packet { wrong.data(), wrong.size() }, b));
+
+  BmsSample fifty;
+  fifty.cells.assign(50, 4.0f);
+  fifty.balancing.assign(50, 1);
+  const Bytes max = bmsPayload(fifty);
+  TEST_ASSERT_TRUE(parseBmsValues(Packet { max.data(), max.size() }, b));
+  TEST_ASSERT_EQUAL_UINT(50, b.balancingCount());
+}
+
+namespace {
+// Runs the loop for ms, feeding VESC values every tick (so the link stays up) and BMS values when given.
+struct BmsRig {
+  Rig rig;
+  Telemetry t;
+  int bmsAsks = 0;
+  explicit BmsRig(const TelemetryConfig& cfg = {})
+  {
+    t.begin(rig.client, cfg);
+  }
+  void run(uint32_t ms, const Bytes* bms, bool vescAnswers = true)
+  {
+    const uint32_t end = g_now + ms;
+    while (g_now < end) {
+      if (vescAnswers)
+        rig.feed(frame(setupPayload(SetupSample {}, TELEMETRY_SETUP_MASK, true)));
+      if (bms)
+        rig.feed(frame(*bms));
+      rig.client.poll();
+      t.tick();
+      bmsAsks += countCommand(rig.written(), Command::BMS_GET_VALUES);
+      g_now += 10;
+    }
+  }
+};
+}
+
+void test_telemetry_prefers_bms_values_and_falls_back_silently()
+{
+  BmsRig r;
+  r.run(300, nullptr);
+  TEST_ASSERT_EQUAL(Link::OK, r.t.link());
+  TEST_ASSERT_FALSE(r.t.bmsActive());
+  // The VESC's own figures: 71.3 V, -12.5 A, 73.4 %.
+  TEST_ASSERT_EQUAL(BatterySource::VESC, r.t.derived().batterySource);
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 71.3f, r.t.derived().batteryVoltageV);
+  TEST_ASSERT_FLOAT_WITHIN(0.1f, 73.4f, r.t.derived().batteryPercent);
+
+  const Bytes bms = bmsPayload(BmsSample {});
+  r.run(200, &bms);
+  TEST_ASSERT_TRUE(r.t.bmsActive());
+  const Derived& d = r.t.derived();
+  TEST_ASSERT_EQUAL(BatterySource::BMS, d.batterySource);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 84.12f, d.batteryVoltageV);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 45.5f, d.batteryCurrentA);
+  TEST_ASSERT_FLOAT_WITHIN(0.5f, 84.12f * 45.5f, d.batteryPowerW);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 87.4f, d.batteryPercent);
+  // Everything that is not battery data stays the VESC's.
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 50.0f, d.speedKmh);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 63.2f, d.tempMotor);
+
+  // The BMS goes quiet: after bmsStaleMs the VESC's figures are back, without any error state.
+  r.run(1200, nullptr);
+  TEST_ASSERT_FALSE(r.t.bmsActive());
+  TEST_ASSERT_EQUAL(BatterySource::VESC, r.t.derived().batterySource);
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 71.3f, r.t.derived().batteryVoltageV);
+  TEST_ASSERT_FLOAT_WITHIN(1.0f, 71.3f * -12.5f, r.t.derived().batteryPowerW);
+  TEST_ASSERT_EQUAL(Link::OK, r.t.link());
+}
+
+void test_telemetry_uses_vesc_soc_until_the_bms_reports_one()
+{
+  BmsRig r;
+  BmsSample s;
+  s.soc = 0;
+  s.soh = 0;
+  const Bytes bms = bmsPayload(s);
+  r.run(300, &bms);
+  TEST_ASSERT_TRUE(r.t.bmsActive());
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 84.12f, r.t.derived().batteryVoltageV); // voltage already from the BMS
+  TEST_ASSERT_FLOAT_WITHIN(0.1f, 73.4f, r.t.derived().batteryPercent); // level still the VESC's
+}
+
+void test_telemetry_does_not_ask_for_a_bms_before_the_vesc_answers()
+{
+  BmsRig r;
+  r.run(2000, nullptr, false);
+  TEST_ASSERT_EQUAL(0, r.bmsAsks);
+}
+
+void test_telemetry_backs_off_while_there_is_no_bms()
+{
+  BmsRig r;
+  const Bytes none = noBmsPayload();
+  r.run(61000, &none);
+  TEST_ASSERT_FALSE(r.t.bmsActive());
+  // The VESC answers a BMS request without a BMS too. Looks at about 0, 1, 3, 7, 15, 30, 45 and 60 s
+  // instead of 600 polls.
+  TEST_ASSERT_INT_WITHIN(1, 8, r.bmsAsks);
+  TEST_ASSERT_EQUAL(BatterySource::VESC, r.t.derived().batterySource);
+}
+
+void test_telemetry_polls_the_bms_at_its_own_rate_once_found()
+{
+  BmsRig r;
+  const Bytes bms = bmsPayload(BmsSample {});
+  r.run(500, &bms);
+  const int before = r.bmsAsks;
+  r.run(1000, &bms);
+  TEST_ASSERT_INT_WITHIN(1, 10, r.bmsAsks - before); // 100 ms
+}
+
+void test_telemetry_drops_a_bms_whose_values_freeze()
+{
+  BmsRig r;
+  const Bytes bms = bmsPayload(BmsSample {});
+  r.run(4000, &bms);
+  TEST_ASSERT_TRUE(r.t.bmsActive()); // identical replies for 4 s: not yet
+  r.run(2000, &bms);
+  TEST_ASSERT_FALSE(r.t.bmsActive()); // 6 s: the VESC is repeating a value the BMS no longer updates
+  TEST_ASSERT_EQUAL(BatterySource::VESC, r.t.derived().batterySource);
+
+  // A reply that differs brings it back.
+  BmsSample moved;
+  moved.vTot = 83.9f;
+  const Bytes next = bmsPayload(moved);
+  r.run(200, &next);
+  TEST_ASSERT_TRUE(r.t.bmsActive());
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 83.9f, r.t.derived().batteryVoltageV);
+}
+
+void test_telemetry_forgets_the_bms_when_the_vesc_is_lost()
+{
+  BmsRig r;
+  const Bytes bms = bmsPayload(BmsSample {});
+  r.run(300, &bms);
+  TEST_ASSERT_TRUE(r.t.bmsActive());
+  r.run(2600, nullptr, false); // the VESC goes silent
+  TEST_ASSERT_EQUAL(Link::LOST, r.t.link());
+  TEST_ASSERT_FALSE(r.t.bmsActive());
+  // The VESC comes back with no BMS (a swapped controller): the gauge looks again from the start.
+  const Bytes none = noBmsPayload();
+  r.run(300, &none);
+  TEST_ASSERT_EQUAL(BatterySource::VESC, r.t.derived().batterySource);
+}
+
 int main(int, char**)
 {
   UNITY_BEGIN();
@@ -1129,5 +1437,17 @@ int main(int, char**)
   RUN_TEST(test_telemetry_refreshes_limits_and_takes_unasked_config);
   RUN_TEST(test_telemetry_trip_survives_vesc_reboot);
   RUN_TEST(test_telemetry_ignores_malformed_values);
+  RUN_TEST(test_parse_bms_full_reply);
+  RUN_TEST(test_parse_bms_reply_of_a_vesc_without_bms_is_not_present);
+  RUN_TEST(test_parse_bms_old_firmware_without_tail_and_without_soc);
+  RUN_TEST(test_parse_bms_status_without_terminator_keeps_the_numbers);
+  RUN_TEST(test_parse_bms_refuses_short_oversized_and_wrong_replies);
+  RUN_TEST(test_telemetry_prefers_bms_values_and_falls_back_silently);
+  RUN_TEST(test_telemetry_uses_vesc_soc_until_the_bms_reports_one);
+  RUN_TEST(test_telemetry_does_not_ask_for_a_bms_before_the_vesc_answers);
+  RUN_TEST(test_telemetry_backs_off_while_there_is_no_bms);
+  RUN_TEST(test_telemetry_polls_the_bms_at_its_own_rate_once_found);
+  RUN_TEST(test_telemetry_drops_a_bms_whose_values_freeze);
+  RUN_TEST(test_telemetry_forgets_the_bms_when_the_vesc_is_lost);
   return UNITY_END();
 }
