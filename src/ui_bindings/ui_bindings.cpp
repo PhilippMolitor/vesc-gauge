@@ -10,6 +10,7 @@
 #include "lvgl_lock.h"
 #include "navigation.h"
 #include "publish_values.h"
+#include "swipe_cache.h"
 #include "utils/wmavg.h"
 
 static const char* LOG_TAG = "ui";
@@ -28,6 +29,9 @@ void ui_bindings_begin()
     if (!ui_nav_begin())
       ESP_LOGE(LOG_TAG, "dashboards screen or pager missing");
     ui_bms_begin();
+    swipe_cache_attach(ui_nav_pager());
+    if (stats)
+      swipe_cache_attach(lv_obj_find_by_name(stats, "stats_pager"));
   });
 }
 

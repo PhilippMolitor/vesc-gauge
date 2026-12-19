@@ -41,12 +41,14 @@ Complexity:
 | Id | Item | Why | Complexity |
 | --- | --- | --- | --- |
 | REN-2 | Tear-free mode: LVGL in direct mode on two PSRAM frame buffers, swapped at vsync, compared against today's partial mode for FPS | One frame buffer can tear; direct mode draws in PSRAM, so it may be slower | M |
-| REN-3 | Asynchronous flush: copy the draw buffer to the frame buffer with GDMA and draw into a second draw buffer meanwhile | The CPU copy of each area blocks drawing; costs 76.8 KB more internal RAM | M |
+| REN-3 | Asynchronous flush: copy the draw buffer to the frame buffer with GDMA and draw into a second draw buffer meanwhile | The CPU copy of each area blocks drawing; a first try broke the panel's scan-out (docs/rendering.md, Measured on the board), so it needs a lower pixel clock or paced copies | M |
 | REN-4 | Two LVGL draw units (`LV_USE_OS` FreeRTOS, `LV_DRAW_SW_DRAW_UNIT_CNT` 2) with the second draw thread pinned away from the bounce-buffer interrupt | Unpinned, a first try gave no gain in a swipe (docs/rendering.md, Measured on the board) | M |
 | REN-5 | Measure on the board in `release-with-perf`: FPS and CPU of a swipe and a steady page, internal heap, LVGL heap peak, unused `lvgl` stack; then size `LV_MEM_SIZE` and the stack | Today's sizes are estimates; only the board shows the real numbers | S |
 | REN-7 | Build the ESP-IDF libraries with a 64 KB data cache and 64 byte lines (`custom_sdkconfig`) | PSRAM-heavy drawing misses the 32 KB cache often; costs a full framework rebuild | M |
 | REN-8 | ESP32-S3 SIMD fill and blend routines for RGB565 (`LV_USE_DRAW_SW_ASM` custom, as in Espressif's LVGL port) | Fills and blends are most of the drawing time | M |
 | REN-9 | Loop code writes subjects without waiting for the frame being drawn (try the lock, or hand values to the LVGL task through a queue) | During a swipe each `lvgl_locked` on the loop waits up to a frame, about 70 ms, which delays telemetry and lights | M |
+| REN-10 | Find the one frame of about 120 ms in each swipe, where the snap animation starts: the first strip takes about 55 ms longer than in the other frames | Without it a swipe has one visible hitch; not yet checked whether it exists without the swipe cache | S |
+| REN-11 | Lower the panel pixel clock from 16 MHz to 12 MHz, check for flicker | Frees about 14 % of the PSRAM bus for drawing; the panel refresh falls to about 44 Hz | S |
 
 ## Logging
 

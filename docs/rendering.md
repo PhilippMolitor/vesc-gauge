@@ -57,7 +57,7 @@ Debug build with LVGL at `-O2`, December 2026, dashboards with four gauge pages,
 | Same at 16 MHz | 63 to 86 ms |
 | Of that, copying the frame into PSRAM | 21 to 25 ms |
 | A black screen with no pages | 26 to 38 ms |
-| The NO LINK overlay on top | about 15 to 20 ms more |
+| A full-screen NO LINK dim on top (replaced by a top-edge cap) | about 15 to 20 ms more |
 | Swipe between pages, LVGL at `-O0`, task on core 1 | 1.3 to 2.8 fps |
 | Swipe, LVGL at `-O2`, 16 MHz, task on core 1 | 75 to 98 ms a frame, 10 to 13 fps |
 | Same with the task on core 0 (flickers, not kept) | 52 to 74 ms a frame, 13 to 19 fps |
@@ -66,7 +66,22 @@ Debug build with LVGL at `-O2`, December 2026, dashboards with four gauge pages,
 
 LVGL reads its inputs once per pass of `lv_timer_handler`, and a frame in a swipe takes 75 to 100 ms. Touch is therefore sampled by its own task at 100 Hz (docs/architecture.md, Threads) and LVGL only takes the latest state. A read in the LVGL callback saw the finger about 10 times a second during a swipe.
 
-Tried and not kept: LVGL drawing straight into the PSRAM frame buffer (direct mode) was about 25 % faster on a still full redraw but no faster in a swipe, and it flickered visibly. The LVGL task on core 0 flickered too (LVGL task, above). Two LVGL draw units gave no gain in a swipe (docs/backlog.md, REN-4).
+### Where a swipe frame goes
+
+Every swipe frame redraws all 230400 pixels, and the frame buffer sits in PSRAM. Measured with `esp_timer` in a test build: the PSRAM bus moves about 50 MB/s in total (CPU copy of 460 KB from internal RAM 24 ms, GDMA 20 ms, PSRAM to PSRAM 41 ms) and the panel's scan-out takes about 27 MB/s of it. A frame therefore cannot be written faster than about 22 ms, and drawing from page images kept in PSRAM adds the same again for reading them.
+
+### Swipe cache
+
+`src/ui_bindings/swipe_cache.cpp`. A pager's pages are drawn once with `lv_snapshot_take_to_draw_buf` (`LV_USE_SNAPSHOT`), packed row by row with `lib/Modules/src/rle565.h` (a page takes 16 to 36 KB of the 192 KB a slot holds) and kept in PSRAM, one slot for the page under the finger and its two neighbours. While a swipe runs, an opaque hidden object (the ghost) sits right above the pager and holds one `lv_image` per slot. LVGL finds the ghost as the covering object of each strip and skips the real pages. A custom image decoder unpacks the rows of the strip being drawn into a 16-row internal RAM buffer, so a swipe frame reads almost nothing from PSRAM.
+
+- The image of the page under the finger is drawn when the finger goes down, unless one younger than 2 s exists. The pages beside it are drawn 120 ms after a swipe settles, one per 30 ms tick, so a swipe starts with nothing left to draw.
+- A page that does not fit its slot, or a page coming into view without an image, ends the ghost and the swipe falls back to plain LVGL.
+- The ghost shows what the pages looked like up to 2 s before: a live value can jump when the swipe ends.
+- All of it runs in the LVGL task on core 1.
+- The image needs a non-null data pointer to get past LVGL's source check before it asks the decoder: a null one drew nothing (a blank screen while swiping).
+- Swipe frames went from 75 to 100 ms to about 60 to 70 ms. Each swipe still has one frame of about 120 ms where the snap animation starts; the cause is not found (docs/backlog.md, REN-10).
+
+Tried and not kept: LVGL drawing straight into the PSRAM frame buffer (direct mode) was about 25 % faster on a still full redraw but no faster in a swipe, and it flickered visibly. The LVGL task on core 0 flickered too (LVGL task, above). Two LVGL draw units gave no gain in a swipe (docs/backlog.md, REN-4). Copying the strips with the GDMA into the frame buffer while LVGL drew into a second draw buffer cut the CPU time of the flush from 22 to 2 ms a frame but saved only about 10 ms, and the panel showed fine horizontal lines and a vertical shift: the copy takes the memory bus the scan-out needs.
 How these were measured: a temporary build timed `lv_refr_now` after invalidating the screen, scrolled the pager with `lv_obj_scroll_to_view` and counted `LV_EVENT_REFR_READY` until it arrived, and timed the touch read and the lock waits. It is not in the firmware; rebuild it from this description when the numbers need checking again.
 
 ## Designing fast screens
