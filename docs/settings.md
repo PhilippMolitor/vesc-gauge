@@ -34,7 +34,7 @@ It opens on a menu of five rows and a Done button: VESC, Gauge, WLED, Automation
 
 | Page | Holds |
 | --- | --- |
-| VESC | The profile picker (Eco, City, Sport, Max), what the VESC runs now and the stored default, the buttons Set until reboot and Set as default, motor and braking percent of the chosen profile, CAN id |
+| VESC | The profile picker (Eco, City, Sport, Max), what the VESC runs now and the stored default, the buttons Set until reboot and Set as default, motor and braking percent of the chosen profile, all shown only once the VESC's limits were read (until then the line "No profiles read from the VESC" stands in, and a link loss brings it back); CAN id, always |
 | Gauge | Speed unit as three buttons, speed, power and regen scales, and the fallback temperatures, marked as in use only while the VESC's own limits are unknown (`temp_limits_vesc`) |
 | WLED | Link on or off, ESP-NOW channel (Auto or 1 to 14), manual light on or off and brightness, the gauge's own MAC (`wled_mac`) to enter in WLED |
 | Automation | Automations on or off, the active state (`wled_state`), the fast, regen and idle thresholds, speed brightness |
