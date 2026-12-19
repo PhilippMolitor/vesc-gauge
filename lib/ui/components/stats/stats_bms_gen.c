@@ -47,7 +47,6 @@ lv_obj_t * stats_bms_create(lv_obj_t * parent)
 
         lv_obj_add_style(lv_obj_0, &bare, 0);
         lv_obj_add_style(lv_obj_0, &page, 0);
-        lv_obj_bind_flag_if_eq(lv_obj_0, &bms_present, LV_OBJ_FLAG_HIDDEN, 0);
         lv_obj_t * lv_obj_1 = lv_obj_create(lv_obj_0);
         lv_obj_set_width(lv_obj_1, LV_SIZE_CONTENT);
         lv_obj_set_height(lv_obj_1, LV_SIZE_CONTENT);
@@ -113,6 +112,7 @@ lv_obj_t * stats_bms_create(lv_obj_t * parent)
         lv_obj_set_x(lv_label_1, 62);
         lv_obj_set_y(lv_label_1, 380);
         lv_obj_add_style(lv_label_1, &txt_mono_sm, 0);
+        lv_obj_bind_flag_if_eq(lv_label_1, &bms_present, LV_OBJ_FLAG_HIDDEN, 0);
 
         lv_obj_t * lv_label_2 = lv_label_create(lv_obj_0);
         lv_label_bind_text(lv_label_2, &bms_t_cells, "%s");

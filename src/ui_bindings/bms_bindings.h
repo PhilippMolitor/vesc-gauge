@@ -9,7 +9,6 @@
 
 #include <bms_view.h>
 
-#include "navigation.h"
 #include "ui.h"
 
 // What the cell bars draw. Written by ui_publish_bms, read by the draw callback: both under the LVGL lock.
@@ -80,27 +79,7 @@ inline void ui_bms_on_draw(lv_event_t* e)
   }
 }
 
-// The BMS page sits left of live and is hidden while no BMS answers. It shifts the other pages by a page when it comes
-// and goes, so the pager is scrolled back to the page the rider was on (ui_stats_page). A rider who is on the BMS page
-// when the BMS goes quiet lands on live. Runs again from an async call: the hidden flag is set by another observer of
-// bms_present, which may run after this one.
-inline void ui_bms_keep_page()
-{
-  ui_stats_show(lv_subject_get_int(&ui_stats_page));
-}
-
-inline void ui_bms_keep_page_async(void*)
-{
-  ui_bms_keep_page();
-}
-
-inline void ui_bms_on_present(lv_observer_t*, lv_subject_t*)
-{
-  ui_bms_keep_page();
-  lv_async_call(ui_bms_keep_page_async, nullptr);
-}
-
-// Hooks the cell bars and the page hiding. Call once after ui_init, with the LVGL lock held.
+// Hooks the cell bars. Call once after ui_init, with the LVGL lock held.
 inline void ui_bms_begin()
 {
   if (!stats)
@@ -108,7 +87,6 @@ inline void ui_bms_begin()
   ui_bms_bars() = lv_obj_find_by_name(stats, "cell_bars");
   if (ui_bms_bars())
     lv_obj_add_event_cb(ui_bms_bars(), ui_bms_on_draw, LV_EVENT_DRAW_MAIN, nullptr);
-  lv_subject_add_observer(&bms_present, ui_bms_on_present, nullptr);
 }
 
 // Writes every subject whose value differs from old, or all of them when all is true, and redraws the bars when the

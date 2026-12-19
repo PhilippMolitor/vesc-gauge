@@ -49,8 +49,14 @@ void cleanStatus(const char* in, size_t inSize, char* out, size_t outSize) noexc
 BmsView computeBms(const BmsInput& in) noexcept
 {
   BmsView v;
-  if (!in.present)
+  if (!in.present) {
+    // The page is always there: with no BMS it shows dashes and a note
+    char* const tiles[] = { v.pack, v.amps, v.soc, v.soh, v.cellMin, v.cellMax, v.delta, v.hot, v.bal };
+    for (char* tile : tiles)
+      std::strcpy(tile, "--");
+    std::strcpy(v.status, "NO BMS");
     return v;
+  }
   v.present = true;
 
   const size_t n = in.cellCount > BMS_VIEW_MAX_CELLS ? BMS_VIEW_MAX_CELLS : in.cellCount;

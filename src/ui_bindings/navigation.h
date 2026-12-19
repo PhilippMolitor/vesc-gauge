@@ -31,15 +31,13 @@ inline void ui_nav_on_pager_scroll_end(lv_event_t* e)
     lv_subject_set_int(subject, page);
 }
 
-// The stats pager holds BMS, live and session in this order. ui_stats_page is the page id (dash::STATS_*), which stays
-// the same when the BMS page comes and goes; the pager position does not.
+// The stats pager holds BMS, live and session in this order. ui_stats_page is the page id (dash::STATS_*).
 inline void ui_nav_on_stats_scroll_end(lv_event_t* e)
 {
   auto* pager = lv_event_get_current_target_obj(e);
   if (!pager)
     return;
-  const int id = dash::statsPageForScroll(lv_obj_get_scroll_x(pager), lv_obj_get_content_width(pager),
-      lv_subject_get_int(&bms_present) != 0);
+  const int id = dash::statsPageForScroll(lv_obj_get_scroll_x(pager), lv_obj_get_content_width(pager));
   if (lv_subject_get_int(&ui_stats_page) != id)
     lv_subject_set_int(&ui_stats_page, id);
 }
@@ -53,15 +51,13 @@ inline lv_obj_t* ui_stats_child(lv_obj_t* pager, int id)
   return lv_obj_get_child(pager, static_cast<int32_t>(child));
 }
 
-// Scrolls the stats pager to a stats page id without animation and writes ui_stats_page. The BMS page without a BMS
-// shows live. Returns false when the page is not there. With the lock held.
+// Scrolls the stats pager to a stats page id without animation and writes ui_stats_page. Returns false when the page
+// is not there. With the lock held.
 inline bool ui_stats_show(int id)
 {
   lv_obj_t* pager = stats ? lv_obj_find_by_name(stats, "stats_pager") : nullptr;
   if (!pager || lv_obj_get_child_count(pager) < 3 || id < dash::STATS_LIVE || id > dash::STATS_BMS)
     return false;
-  if (id == dash::STATS_BMS && lv_subject_get_int(&bms_present) == 0)
-    id = dash::STATS_LIVE;
   lv_obj_update_layout(stats);
   lv_obj_scroll_to_view(ui_stats_child(pager, id), LV_ANIM_OFF);
   if (lv_subject_get_int(&ui_stats_page) != id)
@@ -180,6 +176,7 @@ inline bool ui_nav_begin()
       lv_obj_add_event_cb(stats_pager, ui_nav_on_stats_scroll_end, LV_EVENT_SCROLL_END, nullptr);
       ui_nav_hook_dots(stats_pager, lv_obj_find_by_name(stats, "stats_dots"));
     }
+    ui_stats_show(dash::STATS_LIVE); // the BMS page is on the left: open on live
   }
   if (settings_screen) {
     lv_obj_add_event_cb(settings_screen, ui_nav_on_gesture, LV_EVENT_GESTURE, nullptr);

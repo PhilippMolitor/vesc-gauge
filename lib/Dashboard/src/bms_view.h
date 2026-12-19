@@ -67,7 +67,8 @@ struct BmsView {
 };
 
 // Pure: same input, same output. Non-finite values count as 0, cell voltages are clamped to 0 to 10 V, and the
-// cell count to BMS_VIEW_MAX_CELLS. An input that is not present gives an empty view with present false.
+// cell count to BMS_VIEW_MAX_CELLS. An input that is not present gives a view with present false, dashes in the
+// tiles and "NO BMS" as the status: the page is always there.
 BmsView computeBms(const BmsInput& in) noexcept;
 
 // True when both views would draw and write the same.

@@ -123,7 +123,7 @@ const sim = {
   live(on) { Module.ccall("sim_inputs_live", null, ["number"], [on ? 1 : 0]); },
   screen(name) { if (!Module.ccall("sim_load_screen", "number", ["string"], [name])) throw new Error("unknown screen " + name); },
   page(n) { if (!Module.ccall("sim_show_page", "number", ["number"], [n])) throw new Error("no page " + n); },
-  // sim.statsPage(2): the stats page shown, without animation (0 live, 1 session, 2 BMS: left of live, there while a BMS answers)
+  // sim.statsPage(2): the stats page shown, without animation (0 live, 1 session, 2 BMS, which is left of live)
   statsPage(n) { if (!Module.ccall("sim_show_stats_page", "number", ["number"], [n])) throw new Error("no stats page " + n); },
   // sim.bms({ present: 1, pack_v: 71.4, current_a: 29.4, soc: 0.72, soh: 0.98, has_soc: 1, temp_max_cell: 29, can_id: 10,
   //           balancing_lo: 0x2040, cells: [3.57, ...], temps: [27, 28], status: "OK" }); sim.bms("off") removes the BMS

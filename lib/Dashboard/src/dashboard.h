@@ -174,12 +174,7 @@ constexpr int STATS_LIVE = 0;
 constexpr int STATS_SESSION = 1;
 constexpr int STATS_BMS = 2;
 
-// The stats pager shows BMS, live, session from the left; the BMS page is only there while a BMS answers.
-// Which stats page id an x scroll offset shows.
-int statsPageForScroll(int32_t scrollX, int32_t pageWidth, bool bmsPresent) noexcept;
-
-// The position in the pager (counting only the pages that are there) of a stats page id. The BMS page, when no BMS
-// answers, falls back to live. Unknown ids show live.
-int statsPosition(int pageId, bool bmsPresent) noexcept;
+// The stats pager always holds BMS, live, session from the left. Which stats page id an x scroll offset shows.
+int statsPageForScroll(int32_t scrollX, int32_t pageWidth) noexcept;
 
 }

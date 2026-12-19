@@ -11,7 +11,7 @@
 
 		<!-- BMS page (docs/ui.md, BMS page): text and colour states made by lib/Dashboard's computeBms.
 		     Colour states: 0 normal, 1 amber, 2 red, 3 cyan -->
-		<int name="bms_present" value="0" min_value="0" max_value="1" help="1 while a VESC BMS answers: the BMS stats page and its dot show" />
+		<int name="bms_present" value="0" min_value="0" max_value="1" help="1 while a VESC BMS answers; without one the BMS stats page shows dashes" />
 		<int name="bms_min_state" value="0" min_value="0" max_value="3" help="Colour of the lowest cell: red while the cells are uneven" />
 		<int name="bms_delta_state" value="0" min_value="0" max_value="3" help="Colour of the spread: amber while the cells are uneven" />
 		<int name="bms_bal_state" value="0" min_value="0" max_value="3" help="Colour of the balancing count: cyan while any cell balances" />

@@ -175,8 +175,6 @@ EMSCRIPTEN_KEEPALIVE void sim_bms_status(const char* text)
 // 0 for a page that is not there.
 EMSCRIPTEN_KEEPALIVE int sim_show_stats_page(int page)
 {
-  if (page == dash::STATS_BMS && lv_subject_get_int(&bms_present) == 0)
-    return 0;
   return ui_stats_show(page) ? 1 : 0;
 }
 

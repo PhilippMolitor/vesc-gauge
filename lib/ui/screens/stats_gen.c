@@ -107,7 +107,6 @@ lv_obj_t * stats_create(void)
         lv_obj_set_flag(lv_obj_1, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_add_style(lv_obj_1, &sdot, 0);
         lv_obj_bind_style(lv_obj_1, &sdot_active, 0, &ui_stats_page, 2);
-        lv_obj_bind_flag_if_eq(lv_obj_1, &bms_present, LV_OBJ_FLAG_HIDDEN, 0);
 
         lv_obj_t * lv_obj_2 = lv_obj_create(stats_dots);
         lv_obj_set_flag(lv_obj_2, LV_OBJ_FLAG_CLICKABLE, false);

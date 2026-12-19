@@ -34,14 +34,24 @@ static BmsInput pack20()
   return in;
 }
 
-void test_absent_bms_gives_an_empty_view()
+void test_absent_bms_shows_dashes_and_a_note()
 {
   BmsInput in = pack20();
   in.present = false;
   const BmsView v = computeBms(in);
   TEST_ASSERT_FALSE(v.present);
   TEST_ASSERT_EQUAL(0, v.cellCount);
-  TEST_ASSERT_EQUAL_STRING("", v.pack);
+  TEST_ASSERT_EQUAL_STRING("--", v.pack);
+  TEST_ASSERT_EQUAL_STRING("--", v.amps);
+  TEST_ASSERT_EQUAL_STRING("--", v.soc);
+  TEST_ASSERT_EQUAL_STRING("--", v.soh);
+  TEST_ASSERT_EQUAL_STRING("--", v.cellMin);
+  TEST_ASSERT_EQUAL_STRING("--", v.cellMax);
+  TEST_ASSERT_EQUAL_STRING("--", v.delta);
+  TEST_ASSERT_EQUAL_STRING("--", v.hot);
+  TEST_ASSERT_EQUAL_STRING("--", v.bal);
+  TEST_ASSERT_EQUAL_STRING("NO BMS", v.status);
+  TEST_ASSERT_EQUAL_STRING("", v.cells);
 }
 
 void test_tiles_are_formatted()
@@ -168,7 +178,7 @@ void test_bar_height_scale()
 int main(int, char**)
 {
   UNITY_BEGIN();
-  RUN_TEST(test_absent_bms_gives_an_empty_view);
+  RUN_TEST(test_absent_bms_shows_dashes_and_a_note);
   RUN_TEST(test_tiles_are_formatted);
   RUN_TEST(test_unknown_soc_shows_dashes);
   RUN_TEST(test_even_pack_has_no_warning_states);
