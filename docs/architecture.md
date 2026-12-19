@@ -68,7 +68,7 @@ Settings flow the other way: settings screens bind to subjects too, and the sett
 ## Link state
 
 The VESC link is one of: `waiting` (no reply since boot), `ok`, `stale` (no reply for 500 ms), `lost` (no reply for 2 s).
-The UI shows stale and lost without moving anything: values dim and a `NO LINK` tag shows over the dashboard.
+The UI shows stale and lost without moving anything: values dim and a red `NO LINK` cap shows at the top edge of the dashboard.
 Automations treat lost as its own state (docs/wled.md, Automations).
 
 ## Optional parts
