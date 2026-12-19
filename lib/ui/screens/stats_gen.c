@@ -85,11 +85,11 @@ lv_obj_t * stats_create(void)
         lv_obj_set_flag(stats_pager, LV_OBJ_FLAG_SCROLL_ONE, true);
         lv_obj_set_scrollbar_mode(stats_pager, LV_SCROLLBAR_MODE_OFF);
         lv_obj_add_style(stats_pager, &bare, 0);
+        stats_bms_create(stats_pager);
+
         stats_live_create(stats_pager);
 
         stats_session_create(stats_pager);
-
-        stats_bms_create(stats_pager);
 
         lv_obj_t * stats_dots = lv_obj_create(lv_obj_0);
         lv_obj_set_name(stats_dots, "stats_dots");
@@ -106,18 +106,18 @@ lv_obj_t * stats_create(void)
         lv_obj_t * lv_obj_1 = lv_obj_create(stats_dots);
         lv_obj_set_flag(lv_obj_1, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_add_style(lv_obj_1, &sdot, 0);
-        lv_obj_bind_style(lv_obj_1, &sdot_active, 0, &ui_stats_page, 0);
+        lv_obj_bind_style(lv_obj_1, &sdot_active, 0, &ui_stats_page, 2);
+        lv_obj_bind_flag_if_eq(lv_obj_1, &bms_present, LV_OBJ_FLAG_HIDDEN, 0);
 
         lv_obj_t * lv_obj_2 = lv_obj_create(stats_dots);
         lv_obj_set_flag(lv_obj_2, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_add_style(lv_obj_2, &sdot, 0);
-        lv_obj_bind_style(lv_obj_2, &sdot_active, 0, &ui_stats_page, 1);
+        lv_obj_bind_style(lv_obj_2, &sdot_active, 0, &ui_stats_page, 0);
 
         lv_obj_t * lv_obj_3 = lv_obj_create(stats_dots);
         lv_obj_set_flag(lv_obj_3, LV_OBJ_FLAG_CLICKABLE, false);
         lv_obj_add_style(lv_obj_3, &sdot, 0);
-        lv_obj_bind_style(lv_obj_3, &sdot_active, 0, &ui_stats_page, 2);
-        lv_obj_bind_flag_if_eq(lv_obj_3, &bms_present, LV_OBJ_FLAG_HIDDEN, 0);
+        lv_obj_bind_style(lv_obj_3, &sdot_active, 0, &ui_stats_page, 1);
 
         the_root = lv_obj_0;
     }

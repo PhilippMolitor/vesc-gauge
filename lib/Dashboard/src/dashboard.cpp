@@ -209,4 +209,23 @@ int pageForScroll(int32_t scrollX, int32_t pageWidth, int pageCount) noexcept
   return static_cast<int>(page);
 }
 
+int statsPageForScroll(int32_t scrollX, int32_t pageWidth, bool bmsPresent) noexcept
+{
+  const int pages = bmsPresent ? 3 : 2;
+  const int pos = pageForScroll(scrollX, pageWidth, pages);
+  if (!bmsPresent)
+    return pos == 0 ? STATS_LIVE : STATS_SESSION;
+  return pos == 0 ? STATS_BMS : (pos == 1 ? STATS_LIVE : STATS_SESSION);
+}
+
+int statsPosition(int pageId, bool bmsPresent) noexcept
+{
+  const int shift = bmsPresent ? 1 : 0;
+  if (pageId == STATS_BMS)
+    return bmsPresent ? 0 : 0; // without a BMS the page is live, the first one
+  if (pageId == STATS_SESSION)
+    return 1 + shift;
+  return shift;
+}
+
 }

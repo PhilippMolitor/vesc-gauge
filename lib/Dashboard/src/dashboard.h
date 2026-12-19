@@ -169,4 +169,17 @@ Values compute(const Input& in, const Scales& scales, const SessionStats& sessio
 // Which pager page an x scroll offset shows, clamped to 0..pageCount-1. pageWidth must be > 0.
 int pageForScroll(int32_t scrollX, int32_t pageWidth, int pageCount) noexcept;
 
+// Stats page ids, as written to ui_stats_page. They do not change when the BMS page comes and goes.
+constexpr int STATS_LIVE = 0;
+constexpr int STATS_SESSION = 1;
+constexpr int STATS_BMS = 2;
+
+// The stats pager shows BMS, live, session from the left; the BMS page is only there while a BMS answers.
+// Which stats page id an x scroll offset shows.
+int statsPageForScroll(int32_t scrollX, int32_t pageWidth, bool bmsPresent) noexcept;
+
+// The position in the pager (counting only the pages that are there) of a stats page id. The BMS page, when no BMS
+// answers, falls back to live. Unknown ids show live.
+int statsPosition(int pageId, bool bmsPresent) noexcept;
+
 }

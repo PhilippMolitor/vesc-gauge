@@ -171,16 +171,13 @@ EMSCRIPTEN_KEEPALIVE void sim_bms_status(const char* text)
     std::strncpy(s_bms_in.status, text, sizeof s_bms_in.status - 1);
 }
 
-// Scrolls the stats pager to a page without animation and writes ui_stats_page. 0 for a page that is not there.
+// Scrolls the stats pager to a stats page id (0 live, 1 session, 2 BMS) without animation and writes ui_stats_page.
+// 0 for a page that is not there.
 EMSCRIPTEN_KEEPALIVE int sim_show_stats_page(int page)
 {
-  lv_obj_t* pager = stats ? lv_obj_find_by_name(stats, "stats_pager") : nullptr;
-  if (!pager || page < 0 || page >= static_cast<int>(lv_obj_get_child_count(pager)))
+  if (page == dash::STATS_BMS && lv_subject_get_int(&bms_present) == 0)
     return 0;
-  lv_obj_update_layout(stats);
-  lv_obj_scroll_to_view(lv_obj_get_child(pager, page), LV_ANIM_OFF);
-  lv_subject_set_int(&ui_stats_page, page);
-  return 1;
+  return ui_stats_show(page) ? 1 : 0;
 }
 
 // Sets one gauge scale or limit. Returns 0 for an unknown field.

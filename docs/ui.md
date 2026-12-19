@@ -55,7 +55,7 @@ The page exposes `window.sim` for agents and scripts:
 | `sim.live(false)` | Stops `dash::compute` so subjects set by hand stay |
 | `sim.screen(name)` | `dashboards`, `stats`, `settings`, `boot_red`, `boot`; `Module.ccall('sim_screen','number',[],[])` reads the active screen back: 0 dashboards, 1 stats, 2 settings, 3 other |
 | `sim.page(n)` | Shows page n without animation |
-| `sim.statsPage(n)` | Shows stats page n without animation; 2 is the BMS page |
+| `sim.statsPage(n)` | Shows the stats page with id n (0 live, 1 session, 2 BMS) without animation |
 | `sim.bms({ present, pack_v, current_a, soc, soh, has_soc, temp_max_cell, can_id, balancing_lo, balancing_hi, cells: [V...], temps: [C...], status })` | Sets the BMS inputs of the BMS page; `sim.bms("off")` removes the BMS |
 
 URL parameters do the same at load: `?preset=hot&page=2&screen=boot_red&mask=0`.
@@ -104,7 +104,7 @@ Live values, written by the UI publish task at 30 Hz, only when changed:
 | `veh_moving` | int | 1 above 3 km/h: settings cannot be opened |
 | `periph_*` | int | Lights and turn signals (docs/hardware.md) |
 | `ui_page` | int | The gauge design shown, 0 to 4, written when a swipe ends |
-| `ui_stats_page` | int | The stats page shown: 0 live, 1 session, 2 BMS. Not stored |
+| `ui_stats_page` | int | The id of the stats page shown: 0 live, 1 session, 2 BMS. The ids do not change when the BMS page comes and goes. Not stored |
 | `speed_wide_ms`, `speed_wide_kmh`, `speed_wide_mph` | int | 1 when the rounded speed in that unit has three digits (from 100) |
 | `bms_present`, `bms_min_state`, `bms_delta_state`, `bms_bal_state`, `bms_t_*` | int, string | The BMS page: whether a BMS answers, the colour states (0 normal, 1 amber, 2 red, 3 cyan) and the text of every tile and line, all from `dash::computeBms` |
 | `ui_set_page`, `ui_set_look` | int | The settings page shown (0 menu, 1 WLED, 2 Automation, 3 Looks, 4 Gauge, 5 VESC) and the look shown on Looks. Not stored |
@@ -164,7 +164,7 @@ The `stats` screen is the technical view, up to three pages in a pager like the 
 
 ## BMS page
 
-`stats_bms` is the third stats page. It exists only while a VESC BMS answers with fresh values (`vesc::Telemetry::bmsActive`, docs/vesc.md, BMS): the page and its dot are hidden by `bms_present`, and a rider who is on it when the BMS goes quiet is moved back to the session page (`ui_bms_on_present`).
+`stats_bms` is the stats page left of live, so the pager reads BMS, live, session from the left and the screen opens on live. It exists only while a VESC BMS answers with fresh values (`vesc::Telemetry::bmsActive`, docs/vesc.md, BMS): the page and its dot are hidden by `bms_present`. The page ids in `ui_stats_page` stay fixed while the pager positions shift by one, so `dash::statsPageForScroll` and `dash::statsPosition` (`lib/Dashboard`, tested) map between them. When the BMS appears or goes quiet the pager is scrolled back to the page the rider was on (`ui_bms_on_present`), and a rider who is on the BMS page when it goes quiet lands on live.
 It shows nine tiles (pack V, battery A, SoC, lowest cell, highest cell, spread in mV, hottest cell, SoH, cells balancing), one bar per cell, the cell count and voltage range, the sensor temperatures and the BMS's CAN id with its own status text. While the spread is 50 mV or more the lowest cell turns red, the spread amber and the weak cell's bar red; balancing cells have cyan bars and a cyan count.
 The text and colour states come from the headless `dash::computeBms` (`lib/Dashboard/src/bms_view.cpp`, tested in `test/test_bms_view`), which bounds everything a BMS can send: cell counts, non-finite voltages, a status text with any bytes. `src/ui_bindings/bms_bindings.h`, shared with the simulator, writes the subjects and draws the bars into the object called `cell_bars` with a draw callback: 50 bars as objects would be 100 objects. A `lvglpro screenshot` shows the texts and not the bars; the simulator (`sim.bms(...)`, `sim.statsPage(2)`) shows both.
 

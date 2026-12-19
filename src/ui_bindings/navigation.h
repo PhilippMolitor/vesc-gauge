@@ -18,7 +18,7 @@ inline lv_obj_t*& ui_nav_pager()
   return pager;
 }
 
-// Writes the page a pager shows to the subject passed as user data (ui_page, ui_stats_page).
+// Writes the page a pager shows to the subject passed as user data (ui_page).
 inline void ui_nav_on_pager_scroll_end(lv_event_t* e)
 {
   auto* pager = lv_event_get_current_target_obj(e);
@@ -29,6 +29,44 @@ inline void ui_nav_on_pager_scroll_end(lv_event_t* e)
   const int page = dash::pageForScroll(lv_obj_get_scroll_x(pager), lv_obj_get_content_width(pager), pages);
   if (lv_subject_get_int(subject) != page)
     lv_subject_set_int(subject, page);
+}
+
+// The stats pager holds BMS, live and session in this order. ui_stats_page is the page id (dash::STATS_*), which stays
+// the same when the BMS page comes and goes; the pager position does not.
+inline void ui_nav_on_stats_scroll_end(lv_event_t* e)
+{
+  auto* pager = lv_event_get_current_target_obj(e);
+  if (!pager)
+    return;
+  const int id = dash::statsPageForScroll(lv_obj_get_scroll_x(pager), lv_obj_get_content_width(pager),
+      lv_subject_get_int(&bms_present) != 0);
+  if (lv_subject_get_int(&ui_stats_page) != id)
+    lv_subject_set_int(&ui_stats_page, id);
+}
+
+// The pager child of a stats page id. The pages are in the XML order: BMS, live, session.
+inline lv_obj_t* ui_stats_child(lv_obj_t* pager, int id)
+{
+  if (!pager)
+    return nullptr;
+  const uint32_t child = id == dash::STATS_BMS ? 0u : (id == dash::STATS_SESSION ? 2u : 1u);
+  return lv_obj_get_child(pager, static_cast<int32_t>(child));
+}
+
+// Scrolls the stats pager to a stats page id without animation and writes ui_stats_page. The BMS page without a BMS
+// shows live. Returns false when the page is not there. With the lock held.
+inline bool ui_stats_show(int id)
+{
+  lv_obj_t* pager = stats ? lv_obj_find_by_name(stats, "stats_pager") : nullptr;
+  if (!pager || lv_obj_get_child_count(pager) < 3 || id < dash::STATS_LIVE || id > dash::STATS_BMS)
+    return false;
+  if (id == dash::STATS_BMS && lv_subject_get_int(&bms_present) == 0)
+    id = dash::STATS_LIVE;
+  lv_obj_update_layout(stats);
+  lv_obj_scroll_to_view(ui_stats_child(pager, id), LV_ANIM_OFF);
+  if (lv_subject_get_int(&ui_stats_page) != id)
+    lv_subject_set_int(&ui_stats_page, id);
+  return true;
 }
 
 // The page dots show only while a pager is being swiped: they fade in when the scroll starts and out a moment after
@@ -139,7 +177,7 @@ inline bool ui_nav_begin()
   if (stats) {
     lv_obj_add_event_cb(stats, ui_nav_on_gesture, LV_EVENT_GESTURE, nullptr);
     if (lv_obj_t* stats_pager = lv_obj_find_by_name(stats, "stats_pager")) {
-      lv_obj_add_event_cb(stats_pager, ui_nav_on_pager_scroll_end, LV_EVENT_SCROLL_END, &ui_stats_page);
+      lv_obj_add_event_cb(stats_pager, ui_nav_on_stats_scroll_end, LV_EVENT_SCROLL_END, nullptr);
       ui_nav_hook_dots(stats_pager, lv_obj_find_by_name(stats, "stats_dots"));
     }
   }

@@ -249,6 +249,43 @@ void test_page_for_scroll()
   TEST_ASSERT_EQUAL(0, pageForScroll(480, 480, 0));
 }
 
+void test_stats_page_for_scroll()
+{
+  // BMS answers: BMS, live, session from the left
+  TEST_ASSERT_EQUAL(STATS_BMS, statsPageForScroll(0, 480, true));
+  TEST_ASSERT_EQUAL(STATS_LIVE, statsPageForScroll(480, 480, true));
+  TEST_ASSERT_EQUAL(STATS_SESSION, statsPageForScroll(960, 480, true));
+  TEST_ASSERT_EQUAL(STATS_SESSION, statsPageForScroll(5000, 480, true));
+  // no BMS: live, session
+  TEST_ASSERT_EQUAL(STATS_LIVE, statsPageForScroll(0, 480, false));
+  TEST_ASSERT_EQUAL(STATS_SESSION, statsPageForScroll(480, 480, false));
+  TEST_ASSERT_EQUAL(STATS_SESSION, statsPageForScroll(5000, 480, false));
+  TEST_ASSERT_EQUAL(STATS_LIVE, statsPageForScroll(-300, 480, false));
+  TEST_ASSERT_EQUAL(STATS_BMS, statsPageForScroll(0, 0, true));
+}
+
+void test_stats_position()
+{
+  TEST_ASSERT_EQUAL(0, statsPosition(STATS_BMS, true));
+  TEST_ASSERT_EQUAL(1, statsPosition(STATS_LIVE, true));
+  TEST_ASSERT_EQUAL(2, statsPosition(STATS_SESSION, true));
+  // the BMS goes quiet: its page falls back to live, the others shift left
+  TEST_ASSERT_EQUAL(0, statsPosition(STATS_BMS, false));
+  TEST_ASSERT_EQUAL(0, statsPosition(STATS_LIVE, false));
+  TEST_ASSERT_EQUAL(1, statsPosition(STATS_SESSION, false));
+  TEST_ASSERT_EQUAL(0, statsPosition(99, false));
+  TEST_ASSERT_EQUAL(1, statsPosition(-1, true));
+}
+
+void test_stats_position_and_scroll_agree()
+{
+  for (int bms = 0; bms < 2; bms++) {
+    for (int id = STATS_LIVE; id <= STATS_SESSION; id++)
+      TEST_ASSERT_EQUAL(id, statsPageForScroll(statsPosition(id, bms != 0) * 480, 480, bms != 0));
+  }
+  TEST_ASSERT_EQUAL(STATS_BMS, statsPageForScroll(statsPosition(STATS_BMS, true) * 480, 480, true));
+}
+
 void test_currents_are_rounded()
 {
   auto in = riding();
@@ -477,6 +514,9 @@ void test_thermal_flags_vesc_limits_and_survives_a_flat_ramp()
 int main()
 {
   UNITY_BEGIN();
+  RUN_TEST(test_stats_page_for_scroll);
+  RUN_TEST(test_stats_position);
+  RUN_TEST(test_stats_position_and_scroll_agree);
   RUN_TEST(test_speed_is_rounded_in_every_unit);
   RUN_TEST(test_speed_percent_follows_the_speed_scale);
   RUN_TEST(test_three_digit_speeds_are_flagged_per_unit);

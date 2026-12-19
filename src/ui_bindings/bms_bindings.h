@@ -9,6 +9,7 @@
 
 #include <bms_view.h>
 
+#include "navigation.h"
 #include "ui.h"
 
 // What the cell bars draw. Written by ui_publish_bms, read by the draw callback: both under the LVGL lock.
@@ -79,16 +80,24 @@ inline void ui_bms_on_draw(lv_event_t* e)
   }
 }
 
-// The BMS page is hidden while no BMS answers. A rider who is on it then goes back to the page before it.
-inline void ui_bms_on_present(lv_observer_t*, lv_subject_t* subject)
+// The BMS page sits left of live and is hidden while no BMS answers. It shifts the other pages by a page when it comes
+// and goes, so the pager is scrolled back to the page the rider was on (ui_stats_page). A rider who is on the BMS page
+// when the BMS goes quiet lands on live. Runs again from an async call: the hidden flag is set by another observer of
+// bms_present, which may run after this one.
+inline void ui_bms_keep_page()
 {
-  if (lv_subject_get_int(subject) != 0 || lv_subject_get_int(&ui_stats_page) != 2 || !stats)
-    return;
-  lv_obj_t* pager = lv_obj_find_by_name(stats, "stats_pager");
-  if (!pager || lv_obj_get_child_count(pager) < 2)
-    return;
-  lv_obj_scroll_to_view(lv_obj_get_child(pager, 1), LV_ANIM_OFF);
-  lv_subject_set_int(&ui_stats_page, 1);
+  ui_stats_show(lv_subject_get_int(&ui_stats_page));
+}
+
+inline void ui_bms_keep_page_async(void*)
+{
+  ui_bms_keep_page();
+}
+
+inline void ui_bms_on_present(lv_observer_t*, lv_subject_t*)
+{
+  ui_bms_keep_page();
+  lv_async_call(ui_bms_keep_page_async, nullptr);
 }
 
 // Hooks the cell bars and the page hiding. Call once after ui_init, with the LVGL lock held.
