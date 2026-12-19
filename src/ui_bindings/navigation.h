@@ -31,6 +31,33 @@ inline void ui_nav_on_pager_scroll_end(lv_event_t* e)
     lv_subject_set_int(subject, page);
 }
 
+// The page dots show only while a pager is being swiped: they fade in when the scroll starts and out a moment after
+// it ends. The dots object is passed as user data.
+constexpr uint32_t UI_NAV_DOTS_IN_MS = 120;
+constexpr uint32_t UI_NAV_DOTS_OUT_MS = 300;
+constexpr uint32_t UI_NAV_DOTS_HOLD_MS = 500;
+
+inline void ui_nav_on_pager_scroll_dots(lv_event_t* e)
+{
+  auto* dots = static_cast<lv_obj_t*>(lv_event_get_user_data(e));
+  if (!dots)
+    return;
+  if (lv_event_get_code(e) == LV_EVENT_SCROLL_BEGIN) {
+    if (lv_obj_get_style_opa(dots, LV_PART_MAIN) < LV_OPA_COVER)
+      lv_obj_fade_in(dots, UI_NAV_DOTS_IN_MS, 0);
+  } else {
+    lv_obj_fade_out(dots, UI_NAV_DOTS_OUT_MS, UI_NAV_DOTS_HOLD_MS);
+  }
+}
+
+inline void ui_nav_hook_dots(lv_obj_t* pager, lv_obj_t* dots)
+{
+  if (!pager || !dots)
+    return;
+  lv_obj_add_event_cb(pager, ui_nav_on_pager_scroll_dots, LV_EVENT_SCROLL_BEGIN, dots);
+  lv_obj_add_event_cb(pager, ui_nav_on_pager_scroll_dots, LV_EVENT_SCROLL_END, dots);
+}
+
 inline void ui_nav_on_gesture(lv_event_t* e)
 {
   lv_indev_t* indev = lv_indev_active();
@@ -107,11 +134,14 @@ inline bool ui_nav_begin()
   if (!ui_nav_pager())
     return false;
   lv_obj_add_event_cb(ui_nav_pager(), ui_nav_on_pager_scroll_end, LV_EVENT_SCROLL_END, &ui_page);
+  ui_nav_hook_dots(ui_nav_pager(), lv_obj_find_by_name(dashboards, "page_dots"));
   lv_obj_add_event_cb(dashboards, ui_nav_on_gesture, LV_EVENT_GESTURE, nullptr);
   if (stats) {
     lv_obj_add_event_cb(stats, ui_nav_on_gesture, LV_EVENT_GESTURE, nullptr);
-    if (lv_obj_t* stats_pager = lv_obj_find_by_name(stats, "stats_pager"))
+    if (lv_obj_t* stats_pager = lv_obj_find_by_name(stats, "stats_pager")) {
       lv_obj_add_event_cb(stats_pager, ui_nav_on_pager_scroll_end, LV_EVENT_SCROLL_END, &ui_stats_page);
+      ui_nav_hook_dots(stats_pager, lv_obj_find_by_name(stats, "stats_dots"));
+    }
   }
   if (settings_screen) {
     lv_obj_add_event_cb(settings_screen, ui_nav_on_gesture, LV_EVENT_GESTURE, nullptr);

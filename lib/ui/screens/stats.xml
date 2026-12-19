@@ -26,8 +26,8 @@
 			<stats_bms />
 		</lv_obj>
 
-		<!-- page dots -->
-		<lv_obj width="content" height="content" align="bottom_mid" y="-22" flex_flow="row" style_pad_column="8" clickable="false" scrollable="false">
+		<!-- page dots: invisible until a swipe starts (ui_nav_begin fades them in and out) -->
+		<lv_obj name="stats_dots" width="content" height="content" align="bottom_mid" y="-22" flex_flow="row" style_pad_column="8" style_opa="0" clickable="false" scrollable="false">
 			<style name="bare" />
 			<lv_obj clickable="false"><style name="sdot" /><bind_style name="sdot_active" subject="ui_stats_page" ref_value="0" /></lv_obj>
 			<lv_obj clickable="false"><style name="sdot" /><bind_style name="sdot_active" subject="ui_stats_page" ref_value="1" /></lv_obj>
