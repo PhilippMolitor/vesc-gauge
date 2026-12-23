@@ -158,7 +158,7 @@ inline void ui_nav_on_settings_page(lv_observer_t*, lv_subject_t*)
   }
 }
 
-// Hooks page tracking and the swipe gestures. Call once after ui_init, with the LVGL lock held.
+// Hooks page tracking and the swipe gestures. Call once after the last ui_build_next, with the LVGL lock held.
 // Returns false when the dashboards screen or its pager is missing.
 inline bool ui_nav_begin()
 {

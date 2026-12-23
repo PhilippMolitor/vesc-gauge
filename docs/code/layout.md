@@ -10,7 +10,7 @@ Where code lives. Entry point: `AGENTS.md`.
 | `src/logic/settings/` | Settings model, clamping, codec, save debounce (docs/settings.md) | yes |
 | `src/logic/dashboard/` | Telemetry to display values: rounding, bands, clamping (docs/ui.md, Subjects) | yes |
 | `src/logic/vehicle/` | Lights, turn signals, switch debouncing, brake detection (docs/hardware.md) | yes |
-| `src/logic/utils/` | Small headless helpers: presence and back-off of optional parts (docs/architecture.md, Optional parts), the touch filter, `rle565.h` (the run-length picture codec of the swipe cache), FIFO, weighted moving average | yes |
+| `src/logic/utils/` | Small headless helpers: presence and back-off of optional parts (docs/architecture.md, Optional parts), the touch filter, `boot_windows.h` (when slow work may run behind the boot screen), `rle565.h` (the run-length picture codec of the swipe cache), FIFO, weighted moving average | yes |
 | `src/ui/` | LVGL Pro XML project and its generated C (docs/ui.md) | no |
 | `src/telemetry/` | The one VESC client and telemetry on `Serial1`, `telemetry_get()` for every reader (docs/vesc.md, In the firmware) | no |
 | `src/vehicle/` | PCF8575 read and write glue for the lights (docs/hardware.md) | no |

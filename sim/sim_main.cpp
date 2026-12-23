@@ -299,6 +299,7 @@ int main()
   lv_sdl_window_create(480, 480);
   lv_sdl_mouse_create();
   ui_init(nullptr);
+  while (ui_build_next()) { }
 
   ui_nav_begin();
   ui_bms_begin();

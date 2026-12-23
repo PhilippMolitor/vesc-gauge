@@ -10,11 +10,11 @@ The LVGL Pro XML project, generated code, subjects, screens and the look. Entry 
 | --- | --- |
 | `project.xml` | Targets and the LVGL version |
 | `globals.xml` | Subjects, colours and other constants, shared styles, images, fonts |
-| `screens/*.xml` | Screens: `boot`, `boot_red`, `dashboards`, `stats` and `settings_screen` (the last three permanent: created once by `ui_init`, so they keep their scroll position and are switched with `screen_load_event`). A screen file may not be called `settings.xml`: its generated global would collide with the `settings` namespace |
+| `screens/*.xml` | Screens: `boot`, `boot_red`, `dashboards`, `stats` and `settings_screen` (the last three permanent: created once by `ui_init` and filled by `ui_build_next`, so they keep their scroll position and are switched with `screen_load_event`). A screen file may not be called `settings.xml`: its generated global would collide with the `settings` namespace |
 | `components/*/` | Reusable parts: `gauge_atoms` (speed labels, `stat_readout`, `stat_cell`, `stat_cell_flag`, `fault_banner`, `thermal_alert`), `dashboards` (one gauge design each), `stats` (the three stats pages), `settings` (the menu row, pages and rows: `set_menu_row`, `set_page_head`, `set_page_*`, `set_toggle`, `set_stepper`, `set_pick`, `set_info`, `set_action`, `set_look`). Folder names must be C identifiers: no dashes |
 | `fonts/`, `images/` | Source TTF and PNG files and their converted `*_data.c` |
 | `*_gen.c`, `*_gen.h`, `ui_gen.*`, `*.cmake` | Generated. Never edit (AGENTS.md, rule 4) |
-| `ui.c`, `ui.h` | Hand-written entry: `ui_init` calls the generated `ui_init_gen` |
+| `ui.c`, `ui.h` | Hand-written entry: `ui_init` calls the generated `ui_init_gen` but keeps the permanent screens empty, `ui_build_next` fills them one by one (docs/architecture.md, Boot) |
 
 PlatformIO compiles `src/ui` with the rest of `src/`; include it as `"ui/ui.h"`.
 

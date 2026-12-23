@@ -13,6 +13,7 @@
 
 #include "drivers/display/display.h"
 #include "drivers/tca9554pwr/tca9554.h"
+#include "logic/utils/boot_windows.h"
 #include "utils/macros.h"
 #include "settings_store/store.h"
 #include "telemetry/telemetry.h"
@@ -81,7 +82,31 @@ static void lvgl_task_start()
   }
 }
 
+// The boot screen is on the panel before the other screens exist (docs/architecture.md, Boot). Until they are
+// filled and bound, nothing may write to them or read the settings back from them.
+static bool ui_ready = false;
+static uint32_t boot_screen_ms = 0;
+
 // tasks
+
+// Fills one screen per call, then hooks up the firmware's side of the UI.
+void task_ui_build()
+{
+  if (ui_ready || !boot::mayWork(millis() - boot_screen_ms))
+    return;
+
+  const uint32_t started = millis();
+  bool more = false;
+  lvgl_locked([&] { more = ui_build_next(); });
+  if (!more) {
+    ui_bindings_begin();
+    settings_bindings_begin();
+    profile_bindings_begin();
+    ui_ready = true;
+  }
+  ESP_LOGI(LOG_TAG, "ui build step at %u ms took %u ms%s", (unsigned)started, (unsigned)(millis() - started),
+      ui_ready ? ", ui ready" : "");
+}
 
 void task_vesc_io()
 {
@@ -90,6 +115,8 @@ void task_vesc_io()
 
 void task_ui_publish()
 {
+  if (!ui_ready)
+    return;
   ui_bindings_publish(telemetry_get());
 }
 
@@ -105,6 +132,8 @@ void task_wled()
 
 void task_settings()
 {
+  if (!ui_ready)
+    return;
   settings_bindings_poll();
   profile_bindings_poll();
   settings_tick();
@@ -206,8 +235,11 @@ void setup()
   ui_init(NULL);
   lv_screen_load(boot_red_create());
 
+  // The boot screen draws from here on; everything after this runs behind it.
   lvgl_mutex = xSemaphoreCreateMutex();
-  ui_bindings_begin();
+  boot_screen_ms = millis();
+  lvgl_task_start();
+  ESP_LOGI(LOG_TAG, "boot screen up at %u ms", (unsigned)boot_screen_ms);
 
   // settings, and the modules that read them
   settings_begin();
@@ -224,12 +256,9 @@ void setup()
     scales.fetMaxC = s.fet_max_c;
     ui_bindings_set_scales(scales);
   });
-  settings_bindings_begin();
-  profile_bindings_begin();
-
-  lvgl_task_start();
 
   // tasks
+  runtime.onTick(task_ui_build);
   runtime.onTick(task_vesc_io);
   runtime.onTick(task_wled);
   runtime.onRepeat(Hz(30), task_ui_publish);

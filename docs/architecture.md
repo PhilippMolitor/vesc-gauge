@@ -10,11 +10,13 @@ How the pieces fit. Entry point: `AGENTS.md`. Folders: `docs/code/layout.md`.
 2. The board IO expander, buzzer off.
 3. Wi-Fi and ESP-NOW (`wled_esp_now_init`). This must come before the display: initialising the radio after the RGB panel crashes the chip (docs/pitfalls.md).
 4. The vehicle IO expander, every light off (`vehicle_io.begin`).
-5. The display, touch and LVGL (`display_init`), the generated UI (`ui_init`), the boot screen.
-6. Settings from NVS, then the VESC client, the automations and the UI bindings that read them.
-7. The LVGL task, then the repeating tasks below.
+5. The display, touch and LVGL (`display_init`), then `ui_init`: fonts, styles, subjects and empty permanent screens.
+6. The boot screen and the LVGL task. From here on the panel shows the boot animation.
+7. Settings from NVS and the modules that read them, then the repeating tasks below.
 
-Nothing is on the panel until step 7, so everything before it must be quick (docs/pitfalls.md, The screen stayed blank for 10 seconds after power-on).
+Nothing is on the panel until step 6, so only what the boot screen or the hardware order needs comes before it.
+The slow part runs behind the boot screen: `task_ui_build` fills one permanent screen per call (`ui_build_next`), then binds the UI (`ui_bindings_begin`, `settings_bindings_begin`, `profile_bindings_begin`) and sets `ui_ready`. Publishing and the settings poll wait for `ui_ready`; the VESC, WLED and the lights do not.
+Filling a screen holds the LVGL lock, so the animation stops meanwhile. Each step therefore starts only while the animation stands still (`src/logic/utils/boot_windows.h`, the times of `boot_red.xml`), and from 3.5 s on at any time. LVGL objects are not built on core 0: LVGL has one lock, so the drawing would wait just the same.
 The boot screen's own timeline loads the dashboards after 8 s; the firmware does not wait for the VESC to answer before that.
 
 ## Threads

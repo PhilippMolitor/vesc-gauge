@@ -6,7 +6,7 @@
 		<int name="label_duration" value="500" help="Label fade-in duration" />
 		<int name="fadeout_duration" value="1000" help="Fade-out duration for label and spinner" />
 
-		<!-- Delays -->
+		<!-- Delays. src/logic/utils/boot_windows.h holds the still parts of this animation: keep both in step -->
 		<int name="logo_delay" value="1000" help="Delay before label and spinner appear" />
 		<int name="label_delay" value="3000" help="Delay before label and spinner appear" />
 		<int name="fadeout_delay" value="7000" help="Delay before fade-out starts" />
