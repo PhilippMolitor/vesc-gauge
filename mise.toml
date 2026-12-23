@@ -6,7 +6,7 @@ cmake = "4.4.5"  # needed by emsdk to build the LVGL Pro preview runtime
 emsdk = "4.0.6"  # the LVGL Pro CLI builds its screenshot and web preview runtime with exactly this Emscripten
 ninja = "1.13.2"  # cmake generator for the same runtime build
 node = "24"  # the LVGL Pro CLI needs Node 24 or newer
-"npm:@lvgl/lvglpro" = "2.2.0-rc4"  # generates lib/ui C code from XML, renders screenshots
+"npm:@lvgl/lvglpro" = "2.2.0-rc4"  # generates src/ui C code from XML, renders screenshots
 "pipx:platformio" = { version = "6.1.19", uvx_args = "--with pyyaml" }  # builds, tests and flashes; the pioarduino platform script needs pyyaml in its env
 python = "3.13"  # for pipx:platformio
 uv = "latest"  # pipx backend; installs PlatformIO without a global pip
@@ -35,12 +35,12 @@ description = "Serial monitor"
 run = "pio device monitor"
 
 [tasks.ui]
-description = "Regenerate lib/ui C code from its XML"
-run = "lvglpro generate lib/ui --plain"
+description = "Regenerate src/ui C code from its XML"
+run = "lvglpro generate src/ui --plain"
 
 [tasks.ui-check]
-description = "Validate the lib/ui XML project"
-run = "lvglpro validate lib/ui --plain"
+description = "Validate the src/ui XML project"
+run = "lvglpro validate src/ui --plain"
 
 [tasks.ui-shots]
 description = "Render every screen to PNG in build/shots for a visual check"

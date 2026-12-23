@@ -29,20 +29,20 @@ VESCGauge is embedded firmware for a round 480 by 480 touch display that works a
 | `mise install` | Installs every pinned tool in `mise.toml` (PlatformIO, Node, the LVGL Pro CLI) |
 | `mise run test` | Native tests (`pio test -e unit-tests -e ui-tests`): the headless modules, and the generated UI on real LVGL. No board needed |
 | `mise run build` | Firmware build of the `debug` environment (`pio run -e debug`) |
-| `mise run ui` | Regenerates the C code in `lib/ui` from its XML with the LVGL Pro CLI (docs/ui.md, Code generation) |
+| `mise run ui` | Regenerates the C code in `src/ui` from its XML with the LVGL Pro CLI (docs/ui.md, Code generation) |
 | `mise run ui-shots` | Renders every screen and component preview to PNG for a visual check (docs/ui.md, Visual check) |
 | `mise run sim` / `mise run sim-serve` | Builds the UI as a web page with telemetry sliders and serves it on port 8480, for checking that it looks and works right in a browser (docs/ui.md, Simulator) |
 | `mise run flash` | Builds and uploads to a connected board. Touches hardware: only when the owner asks |
 | `mise run monitor` | Serial monitor at 115200 with the exception decoder |
 
-Environments in `platformio.ini`: `debug` (default, `-O0` with LVGL at `-O2`, verbose logs, LVGL perf overlay), `release` (`-Ofast`, quiet), `release-with-perf` (release with logs and the overlay), `unit-tests` (native host build, Unity), `ui-tests` (the same with LVGL and `lib/ui`).
+Environments in `platformio.ini`: `debug` (default, `-O0` with LVGL at `-O2`, verbose logs, LVGL perf overlay), `release` (`-Ofast`, quiet), `release-with-perf` (release with logs and the overlay), `unit-tests` (native host build, Unity), `ui-tests` (the same with LVGL and `src/ui`).
 
 ## Hard rules
 
 1. **Never crash, never hang.** Input from the UART, ESP-NOW, touch and flash is hostile: check every length before reading, cap every buffer, bound every loop. No exceptions, no `abort`, no unbounded allocation in the loop. A silent VESC is a state the screen shows, never a stall.
 2. **Headless first.** Protocol, telemetry, automations and settings logic live in plain C++ with no Arduino, ESP-IDF or LVGL include, so they build and run in `unit-tests`. Hardware and LVGL glue stays thin.
 3. **Only the LVGL task touches LVGL objects.** Other code changes UI state through LVGL subjects inside `lvgl_locked` (docs/architecture.md, Threads). Never call `lv_*` object functions from an ISR or another task without the lock.
-4. **Generated code is never edited by hand.** Files ending in `_gen.c` and `_gen.h` in `lib/ui` come from the XML. Change the XML, run `mise run ui`, commit both.
+4. **Generated code is never edited by hand.** Files ending in `_gen.c` and `_gen.h` in `src/ui` come from the XML. Change the XML, run `mise run ui`, commit both.
 5. **Persisted data is versioned.** Settings in NVS carry a version and a migration path (docs/settings.md).
 6. **Every bug fix has a test that fails without the fix.** New headless behaviour has tests in `test/`.
 7. **Verify, don't guess. Report only what ran.** Say what you built, what tests passed, and what you could not check (hardware, the real VESC, the real WLED, the display).

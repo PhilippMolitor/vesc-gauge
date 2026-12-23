@@ -2,7 +2,7 @@
 
 // Settings to automations::Config. Headless.
 
-#include <automations.h>
+#include "logic/automations/automations.h"
 #include "settings_model.h"
 
 namespace settings {

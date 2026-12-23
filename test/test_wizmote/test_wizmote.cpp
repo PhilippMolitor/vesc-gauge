@@ -1,6 +1,6 @@
 #include <unity.h>
 
-#include <wizmote.h>
+#include "logic/automations/wizmote.h"
 
 void setUp() { }
 void tearDown() { }

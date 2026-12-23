@@ -1,6 +1,6 @@
 #include <unity.h>
 
-#include "../../src/utils/fifo.h"
+#include "logic/utils/fifo.h"
 
 void setUp() { }
 void tearDown() { }

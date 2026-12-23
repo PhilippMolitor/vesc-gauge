@@ -2,10 +2,10 @@
 
 #include <unity.h>
 
-#include <settings_automation.h>
-#include <settings_codec.h>
-#include <settings_debounce.h>
-#include <settings_model.h>
+#include "logic/settings/settings_automation.h"
+#include "logic/settings/settings_codec.h"
+#include "logic/settings/settings_debounce.h"
+#include "logic/settings/settings_model.h"
 
 using namespace settings;
 

@@ -1,7 +1,7 @@
 #include <unity.h>
 
-#include "module_presence.h"
-#include "touch_filter.h"
+#include "logic/utils/module_presence.h"
+#include "logic/utils/touch_filter.h"
 
 using module::Change;
 using module::Presence;

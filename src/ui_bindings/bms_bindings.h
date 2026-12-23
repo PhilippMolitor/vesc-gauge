@@ -2,14 +2,14 @@
 
 // The BMS stats page (docs/ui.md, BMS page): writes its subjects and draws the cell bars. Shared by the firmware
 // (ui_bindings.cpp) and the browser simulator (sim/), so both show the same. LVGL and the generated UI only: no
-// Arduino or ESP-IDF include. The values come from lib/Dashboard's computeBms. Runs on the LVGL task, or with the
+// Arduino or ESP-IDF include. The values come from src/logic/dashboard's computeBms. Runs on the LVGL task, or with the
 // lock held.
 
 #include <cstring>
 
-#include <bms_view.h>
+#include "logic/dashboard/bms_view.h"
 
-#include "ui.h"
+#include "ui/ui.h"
 
 // What the cell bars draw. Written by ui_publish_bms, read by the draw callback: both under the LVGL lock.
 inline dash::BmsView& ui_bms_shown()

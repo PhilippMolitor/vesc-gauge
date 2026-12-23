@@ -4,9 +4,9 @@
 // (ui_bindings.cpp) and the browser simulator (sim/), so both bind the same way. LVGL and the
 // generated UI only: no Arduino or ESP-IDF include. Call with the LVGL lock held.
 
-#include <dashboard.h>
+#include "logic/dashboard/dashboard.h"
 
-#include "ui.h"
+#include "ui/ui.h"
 
 // Writes every subject whose value differs from old, or all of them when all is true.
 inline void ui_publish_values(const dash::Values& v, const dash::Values& old, bool all)

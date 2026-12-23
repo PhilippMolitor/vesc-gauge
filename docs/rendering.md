@@ -72,7 +72,7 @@ Every swipe frame redraws all 230400 pixels, and the frame buffer sits in PSRAM.
 
 ### Swipe cache
 
-`src/ui_bindings/swipe_cache.cpp`. A pager's pages are drawn once with `lv_snapshot_take_to_draw_buf` (`LV_USE_SNAPSHOT`), packed row by row with `lib/Modules/src/rle565.h` (a page takes 16 to 36 KB of the 192 KB a slot holds) and kept in PSRAM, one slot for the page under the finger and its two neighbours. While a swipe runs, an opaque hidden object (the ghost) sits right above the pager and holds one `lv_image` per slot. LVGL finds the ghost as the covering object of each strip and skips the real pages. A custom image decoder unpacks the rows of the strip being drawn into a 16-row internal RAM buffer, so a swipe frame reads almost nothing from PSRAM.
+`src/ui_bindings/swipe_cache.cpp`. A pager's pages are drawn once with `lv_snapshot_take_to_draw_buf` (`LV_USE_SNAPSHOT`), packed row by row with `src/logic/utils/rle565.h` (a page takes 16 to 36 KB of the 192 KB a slot holds) and kept in PSRAM, one slot for the page under the finger and its two neighbours. While a swipe runs, an opaque hidden object (the ghost) sits right above the pager and holds one `lv_image` per slot. LVGL finds the ghost as the covering object of each strip and skips the real pages. A custom image decoder unpacks the rows of the strip being drawn into a 16-row internal RAM buffer, so a swipe frame reads almost nothing from PSRAM.
 
 - The image of the page under the finger is drawn when the finger goes down, unless one younger than 2 s exists. The pages beside it are drawn 120 ms after a swipe settles, one per 30 ms tick, so a swipe starts with nothing left to draw.
 - A page that does not fit its slot, or a page coming into view without an image, ends the ghost and the swipe falls back to plain LVGL.
@@ -96,4 +96,4 @@ Each rule names what costs time. A dashboard redraws only what changed, except d
 6. **Arcs cost their area.** An arc redraws the region between its old and new angle. Thick, large arcs updating at 30 Hz are the most expensive gauges; bars are cheaper. Square ends (`arc_rounded` false) are cheaper than round ones.
 7. **Images in RGB565.** Opaque images as RGB565; RGB565A8 only when they need alpha; never ARGB8888. No runtime scaling or rotation.
 8. **Small pages.** A swipe draws two pages per frame. Fewer objects per page means a smoother swipe.
-9. **Update only on visible change.** Subjects are written only when the shown value changes (`lib/Dashboard`). Keep it that way: rounding to what the screen shows is what keeps redraws small.
+9. **Update only on visible change.** Subjects are written only when the shown value changes (`src/logic/dashboard`). Keep it that way: rounding to what the screen shows is what keeps redraws small.

@@ -7,9 +7,9 @@
 #include <emscripten.h>
 
 #include "lvgl.h"
-#include "ui.h"
+#include "ui/ui.h"
 
-#include <dashboard.h>
+#include "logic/dashboard/dashboard.h"
 
 #include "sim_subjects.h"
 #include "ui_bindings/bms_bindings.h"

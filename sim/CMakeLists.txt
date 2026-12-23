@@ -1,4 +1,4 @@
-# Browser simulator: the generated UI, LVGL and the Dashboard library built with Emscripten
+# Browser simulator: the generated UI, LVGL and src/logic/dashboard built with Emscripten
 # (docs/ui.md, Simulator). Configure with emcmake; scripts/sim.sh does it all.
 cmake_minimum_required(VERSION 3.16)
 project(vescgauge_sim C CXX)
@@ -19,19 +19,17 @@ set(CONFIG_LV_USE_THORVG_INTERNAL OFF CACHE BOOL "" FORCE)
 add_compile_options(-sUSE_SDL=2)
 add_subdirectory(${LVGL_DIR} lvgl)
 
-file(GLOB_RECURSE UI_SOURCES CONFIGURE_DEPENDS ${REPO}/lib/ui/*.c)
+file(GLOB_RECURSE UI_SOURCES CONFIGURE_DEPENDS ${REPO}/src/ui/*.c)
 list(FILTER UI_SOURCES EXCLUDE REGEX "/preview-(build|bin)/")
 
 add_executable(vescgauge_sim
   ${CMAKE_CURRENT_LIST_DIR}/sim_main.cpp
   ${SIM_GEN_DIR}/sim_subjects.c
-  ${REPO}/lib/Dashboard/src/dashboard.cpp
-  ${REPO}/lib/Dashboard/src/bms_view.cpp
+  ${REPO}/src/logic/dashboard/dashboard.cpp
+  ${REPO}/src/logic/dashboard/bms_view.cpp
   ${UI_SOURCES}
 )
 target_include_directories(vescgauge_sim PRIVATE
-  ${REPO}/lib/ui
-  ${REPO}/lib/Dashboard/src
   ${REPO}/src
   ${CMAKE_CURRENT_LIST_DIR}
 )

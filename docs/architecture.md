@@ -25,7 +25,7 @@ Three FreeRTOS tasks matter:
 | --- | --- | --- |
 | `lvgl` | 1, priority 5, 32 KiB stack in internal RAM | `lv_timer_handler` under `lvgl_mutex`, then sleeps until the next LVGL timer, 1 to 10 ms (docs/rendering.md). Draws, animates, takes the latest touch state, fires UI events |
 | Arduino `loopTask` | 1 | The ReactESP `EventLoop` (`runtime.tick()`): every other piece of firmware |
-| `touch` | 0, priority 4, 4 KiB stack | Reads the CST820 every 10 ms, runs the samples through `touch::Filter` (`lib/Modules/src/touch_filter.h`) and publishes the latest state in one atomic word. LVGL's input callback only reads that word. Never calls LVGL |
+| `touch` | 0, priority 4, 4 KiB stack | Reads the CST820 every 10 ms, runs the samples through `touch::Filter` (`src/logic/utils/touch_filter.h`) and publishes the latest state in one atomic word. LVGL's input callback only reads that word. Never calls LVGL |
 
 The I2C bus is shared by the touch chip, the IO expander, the clock and the vehicle's PCF8575, and a transaction is several `Wire` calls on one shared buffer. Every transaction holds `I2cLock` (`src/utils/i2c.h`). Hold it around the I2C calls only, never while taking `lvgl_mutex`.
 
@@ -63,7 +63,7 @@ UART bytes ──> vesc::Client ──> vesc::Telemetry (latest values, link sta
 ```
 
 Telemetry is the one place that knows the vehicle's state; consumers read it and never ask the VESC themselves.
-The screens never read C++ state: they bind to subjects declared in `lib/ui/globals.xml` (docs/ui.md, Subjects).
+The screens never read C++ state: they bind to subjects declared in `src/ui/globals.xml` (docs/ui.md, Subjects).
 Settings flow the other way: settings screens bind to subjects too, and the settings module observes those subjects and stores what changed (docs/settings.md).
 
 ## Link state
@@ -76,7 +76,7 @@ Automations treat lost as its own state (docs/wled.md, Automations).
 
 The integrator decides which parts a vehicle gets. The firmware runs with any of them missing: an absent part is a normal state, never an error, a stall or a stream of logs.
 
-- **Vehicle IO expander (PCF8575).** Looked for once at boot. If it is absent, the vehicle task returns at once and looks again after 5 s, doubling to at most 60 s. A present expander counts as gone after three failed reads in a row, so one glitch does not drop the lights. Each change is logged once. The rule lives in `module::Presence` (`lib/Modules/src/module_presence.h`), which any other optional I2C part reuses.
+- **Vehicle IO expander (PCF8575).** Looked for once at boot. If it is absent, the vehicle task returns at once and looks again after 5 s, doubling to at most 60 s. A present expander counts as gone after three failed reads in a row, so one glitch does not drop the lights. Each change is logged once. The rule lives in `module::Presence` (`src/logic/utils/module_presence.h`), which any other optional I2C part reuses.
 - **VESC.** Never blocks: requests time out on their own and the link goes `waiting` or `lost`. While nothing answers, telemetry polls at 2 Hz instead of 20 Hz, so a VESC plugged in later is seen within half a second.
 - **VESC BMS.** Read through the VESC, never directly. Asked only while the VESC answers, and while no BMS does at 1 s, doubling to 15 s. Without a BMS, or when its values stop changing, the VESC's own battery figures are used and nothing is logged as an error. The change is logged once (docs/vesc.md, BMS).
 - **WLED.** ESP-NOW broadcasts carry no reply, so a missing WLED cannot be seen and costs nothing. Commands go out only when an automation changes state or the rider asks; turn WLED off in the settings to stop them.

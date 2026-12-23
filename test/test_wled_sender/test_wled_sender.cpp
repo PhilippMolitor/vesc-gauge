@@ -2,7 +2,7 @@
 
 #include <unity.h>
 
-#include <wled_sender.h>
+#include "logic/automations/wled_sender.h"
 
 using wled::Sender;
 using Type = Sender::ActionType;

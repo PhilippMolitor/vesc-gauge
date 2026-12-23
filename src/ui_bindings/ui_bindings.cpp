@@ -4,14 +4,14 @@
 
 #include <esp_log.h>
 
-#include "ui.h"
+#include "ui/ui.h"
 
 #include "bms_bindings.h"
 #include "lvgl_lock.h"
 #include "navigation.h"
 #include "publish_values.h"
 #include "swipe_cache.h"
-#include "utils/wmavg.h"
+#include "logic/utils/wmavg.h"
 
 static const char* LOG_TAG = "ui";
 

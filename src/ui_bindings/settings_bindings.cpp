@@ -1,6 +1,6 @@
 #include "settings_bindings.h"
 
-#include <ui.h>
+#include "ui/ui.h"
 
 #include "lvgl_lock.h"
 #include "settings_store/store.h"

@@ -1,10 +1,10 @@
 # UI
 
-The LVGL Pro XML project, generated code, subjects, screens and the look. Entry point: `AGENTS.md`. Project: `lib/ui/`.
+The LVGL Pro XML project, generated code, subjects, screens and the look. Entry point: `AGENTS.md`. Project: `src/ui/`.
 
 ## The project
 
-`lib/ui` is an LVGL Pro Editor project for LVGL 9.5 (`project.xml`: one target, 480 by 480, RGB565, radius 240).
+`src/ui` is an LVGL Pro Editor project for LVGL 9.5 (`project.xml`: one target, 480 by 480, RGB565, radius 240).
 
 | Path | Holds |
 | --- | --- |
@@ -16,15 +16,15 @@ The LVGL Pro XML project, generated code, subjects, screens and the look. Entry 
 | `*_gen.c`, `*_gen.h`, `ui_gen.*`, `*.cmake` | Generated. Never edit (AGENTS.md, rule 4) |
 | `ui.c`, `ui.h` | Hand-written entry: `ui_init` calls the generated `ui_init_gen` |
 
-PlatformIO compiles `lib/ui` as a library; `ui.h` is included by `src/main.cpp`.
+PlatformIO compiles `src/ui` with the rest of `src/`; include it as `"ui/ui.h"`.
 
 ## Code generation
 
 The LVGL Pro CLI is the npm package `@lvgl/lvglpro`, pinned in `mise.toml`.
 It needs an LVGL Pro sign-in once per machine (`mise exec -- lvglpro login`, an emailed code), or a token in `LVGLPRO_CLI_TOKEN` for CI. The Community licence allows 250 commands a day.
 
-- `mise run ui` runs `lvglpro generate lib/ui`: XML in, C out, only when an input changed.
-- `mise run ui-check` runs `lvglpro validate lib/ui`. Its errors name the file, line and the allowed attributes; it is the fastest way to learn the XML schema.
+- `mise run ui` runs `lvglpro generate src/ui`: XML in, C out, only when an input changed.
+- `mise run ui-check` runs `lvglpro validate src/ui`. Its errors name the file, line and the allowed attributes; it is the fastest way to learn the XML schema.
 
 Screenshots and the preview runtime need Emscripten 4.0.6 exactly, plus cmake and ninja; `mise.toml` pins all three, and the CLI finds them through `EMSDK` in the mise environment. Other Emscripten versions are refused.
 
@@ -36,11 +36,11 @@ Commit the XML and the generated files together. A pull request that changes XML
 `lvglpro screenshot` also takes a component XML, which is how designs other than the first are shot: the pager is not scrolled in a screenshot.
 The cases are listed in the script; add one for every new state a screen can show. `scripts/ui-shots.sh pocket` renders only the cases whose name contains `pocket`. Each shot is one CLI command of the day's 250.
 Look at the PNGs after every UI change. The round mask is not applied: anything outside the 240 px radius is cut on the device.
-`lvglpro run-all-tests lib/ui` runs XML interaction tests (`test*.xml`) with screenshot comparison; none exist yet (docs/backlog.md, UI-3).
+`lvglpro run-all-tests src/ui` runs XML interaction tests (`test*.xml`) with screenshot comparison; none exist yet (docs/backlog.md, UI-3).
 
 ## Simulator
 
-`mise run sim` builds the real UI into a web page: the generated `lib/ui` code, LVGL (`release/v9.5`, cloned into `build/sim/lvgl`) and `lib/Dashboard`, compiled with the pinned Emscripten into `build/sim/out/`. `mise run sim-serve` builds and serves it at `http://localhost:8480`. A rebuild takes about 20 s; it needs no LVGL Pro sign-in and uses no CLI command.
+`mise run sim` builds the real UI into a web page: the generated `src/ui` code, LVGL (`release/v9.5`, cloned into `build/sim/lvgl`) and `src/logic/dashboard`, compiled with the pinned Emscripten into `build/sim/out/`. `mise run sim-serve` builds and serves it at `http://localhost:8480`. A rebuild takes about 20 s; it needs no LVGL Pro sign-in and uses no CLI command.
 Drag the gauge left or right to change the design, up for the stats, down for settings. Sliders set raw telemetry, which goes through the same `dash::compute` the firmware uses, so bands, clamping and rounding are the real ones. The round mask can be turned off to see what the device cuts.
 Use it to check that the UI works, not only how it looks: open the page in a browser, act on it, then read state back.
 
@@ -110,7 +110,7 @@ Live values, written by the UI publish task at 30 Hz, only when changed:
 | `ui_set_page`, `ui_set_look` | int | The settings page shown (0 menu, 1 WLED, 2 Automation, 3 Looks, 4 Gauge, 5 VESC) and the look shown on Looks. Not stored |
 | `ui_prof_sel`, `vesc_prof_active`, `vesc_prof_cmd`, `vesc_prof_set_state`, `vesc_prof_def_state` | int | The profile slot picked on the VESC page, the slot the VESC runs (−2 not read: the page hides its profile rows, −1 custom), the command the buttons write (1 set, 2 set as default), and the state of each button (docs/settings.md, Screen). Not stored |
 
-The rules that turn telemetry into these values (rounding, bands, clamping, non-finite input) are in the headless `lib/Dashboard` (`dash::compute`, tested in `test/test_dashboard`). Session values come from `dash::Session`, which the publish task updates on every tick: ride time and distance accrue above 3 km/h, peaks keep the highest value seen, and only readings with link ok count, so stale or missing telemetry never sets a record. A gap longer than 1 s between ticks counts as 1 s. The session starts at power-on; nothing stores it. `src/ui_bindings/` fills its input from `vesc::Telemetry`, smooths speed, and writes only the subjects that changed. Scales and limits come in through `ui_bindings_set_scales`, which the settings module calls; until it does, the `dash::Scales` defaults (the settings defaults) apply.
+The rules that turn telemetry into these values (rounding, bands, clamping, non-finite input) are in the headless `src/logic/dashboard` (`dash::compute`, tested in `test/test_dashboard`). Session values come from `dash::Session`, which the publish task updates on every tick: ride time and distance accrue above 3 km/h, peaks keep the highest value seen, and only readings with link ok count, so stale or missing telemetry never sets a record. A gap longer than 1 s between ticks counts as 1 s. The session starts at power-on; nothing stores it. `src/ui_bindings/` fills its input from `vesc::Telemetry`, smooths speed, and writes only the subjects that changed. Scales and limits come in through `ui_bindings_set_scales`, which the settings module calls; until it does, the `dash::Scales` defaults (the settings defaults) apply.
 
 Settings subjects are listed in `docs/settings.md`.
 
@@ -166,7 +166,7 @@ The `stats` screen is the technical view, three pages in a pager like the gauges
 
 `stats_bms` is the stats page left of live, so the pager reads BMS, live, session from the left and the screen opens on live (`ui_stats_show`, called by `ui_nav_begin`). It is always there. While no VESC BMS answers with fresh values (`vesc::Telemetry::bmsActive`, docs/vesc.md, BMS) every tile shows dashes and the status line says NO BMS (`dash::computeBms` with an absent input); `bms_present` only hides the cell-bars axis label. `ui_stats_page` holds the page id (0 live, 1 session, 2 BMS) and `dash::statsPageForScroll` maps a scroll offset to it.
 It shows nine tiles (pack V, battery A, SoC, lowest cell, highest cell, spread in mV, hottest cell, SoH, cells balancing), one bar per cell, the cell count and voltage range, the sensor temperatures and the BMS's CAN id with its own status text. While the spread is 50 mV or more the lowest cell turns red, the spread amber and the weak cell's bar red; balancing cells have cyan bars and a cyan count.
-The text and colour states come from the headless `dash::computeBms` (`lib/Dashboard/src/bms_view.cpp`, tested in `test/test_bms_view`), which bounds everything a BMS can send: cell counts, non-finite voltages, a status text with any bytes. `src/ui_bindings/bms_bindings.h`, shared with the simulator, writes the subjects and draws the bars into the object called `cell_bars` with a draw callback: 50 bars as objects would be 100 objects. A `lvglpro screenshot` shows the texts and not the bars; the simulator (`sim.bms(...)`, `sim.statsPage(2)`) shows both.
+The text and colour states come from the headless `dash::computeBms` (`src/logic/dashboard/bms_view.cpp`, tested in `test/test_bms_view`), which bounds everything a BMS can send: cell counts, non-finite voltages, a status text with any bytes. `src/ui_bindings/bms_bindings.h`, shared with the simulator, writes the subjects and draws the bars into the object called `cell_bars` with a draw callback: 50 bars as objects would be 100 objects. A `lvglpro screenshot` shows the texts and not the bars; the simulator (`sim.bms(...)`, `sim.statsPage(2)`) shows both.
 
 ## The look
 
@@ -187,7 +187,7 @@ Shared styles in `globals.xml`: `bare` (an invisible container), `page`, `txt_va
 Generated colour constants become upper-case macros (`regen` is `#define REGEN`), so C++ code that includes `ui.h` must not use those names as identifiers.
 
 Type: Crixus Expanded Italic for numbers, labels and headlines (`crixus_italic_md` 16, `lg` 24, `xxl` 32, `3xl` 56), Manrope on the settings screen (below). Labels on the gauges are written upper case; Crixus draws some capitals (E, S, C, D) in its own lower-case style, which is part of the look.
-Each other design has its own face, all from Google Fonts under the OFL (licences in `lib/ui/fonts/licenses/`): Chakra Petch (`chakra_bi_xl` 38, `chakra_bi_lg` 28, `chakra_sb_md` 18), Michroma (`michroma_lg` 26, `michroma_md` 16), Share Tech Mono (`mono_xl` 32, `mono_lg` 26, `mono_md` 20). Apex uses Exo 2 Black Italic (`exo2_black_30`, `exo2_black_28`) and Bold Italic (`exo2_bold_18`, `exo2_bold_16`, `exo2_bold_13`). The BMS page adds `mono_sm` (16) to Share Tech Mono.
+Each other design has its own face, all from Google Fonts under the OFL (licences in `src/ui/fonts/licenses/`): Chakra Petch (`chakra_bi_xl` 38, `chakra_bi_lg` 28, `chakra_sb_md` 18), Michroma (`michroma_lg` 26, `michroma_md` 16), Share Tech Mono (`mono_xl` 32, `mono_lg` 26, `mono_md` 20). Apex uses Exo 2 Black Italic (`exo2_black_30`, `exo2_black_28`) and Bold Italic (`exo2_bold_18`, `exo2_bold_16`, `exo2_bold_13`). The BMS page adds `mono_sm` (16) to Share Tech Mono.
 The speed digits are bitmap fonts with the digits 0 to 9 only (`<bin as_file="false">`, converted at generation): `hero_crixus` 162, `hero_chakra` 176, `hero_michroma` 114, `hero_mono` 150, `hero_exo_xl` 290 and `hero_exo` 230. They cost flash (about 50 to 150 KB each) instead of LVGL heap and rasterising (docs/rendering.md, rule 5). A speed label shows only digits, so nothing else is needed.
 `scripts/fonts-subset.sh` downloads the originals (Exo 2 is a variable font, cut to the two weights like Manrope) and cuts each to the glyphs used (printable ASCII and °, ±, ·), about 6 to 17 KB each. The screens use English only: a new glyph outside that set needs a line in the script and a rerun.
 Italic values clip at their right edge unless the label has a few pixels of right padding (`style_pad_right="8"`).

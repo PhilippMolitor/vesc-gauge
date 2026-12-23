@@ -1,6 +1,6 @@
 <component>
 	<!-- Stats page 1: the session. Distance and energy are the VESC's own counters since it powered on;
-	     ride time and peaks come from lib/Dashboard's Session, since the gauge powered on. -->
+	     ride time and peaks come from src/logic/dashboard's Session, since the gauge powered on. -->
 	<view width="480" height="480" scrollable="false">
 		<style name="bare" />
 		<style name="page" />

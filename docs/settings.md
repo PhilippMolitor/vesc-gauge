@@ -1,6 +1,6 @@
 # Settings
 
-What the rider can change on the display, where it is stored, and how versions migrate. Entry point: `AGENTS.md`. Code: `lib/Settings/` (model, codec, debounce: headless), `src/settings_store/` (NVS). Tests: `test/test_settings/`.
+What the rider can change on the display, where it is stored, and how versions migrate. Entry point: `AGENTS.md`. Code: `src/logic/settings/` (model, codec, debounce: headless), `src/settings_store/` (NVS). Tests: `test/test_settings/`.
 
 ## Model
 
@@ -41,7 +41,7 @@ It opens on a menu of five rows and a Done button: VESC, Gauge, WLED, Automation
 | Looks | One automation state at a time, chosen with arrows: on or off, a button that sends that look once (`wled_test`), WLED preset (Keep or 1 to 16) and brightness (Off, 1 to 10, Keep). Never scrolls |
 
 Numbers use a caption and a light 40 px value on the left and 64 by 60 px minus and plus buttons on the right (`set_stepper`, `subject_increment_event` with the field's range); holding a button repeats. Values with names at their ends (Auto, Keep, Off) use `set_pick`. On and off rows flip when tapped anywhere (`set_toggle`). Rows are separated by hairlines, not cards. Nothing needs a keyboard, and there are no dropdowns or sliders: a dropdown list is too small, and a sideways drag on a slider would be taken for the exit swipe.
-Each control binds to a settings subject: `ui_speed_unit`, `set_speed_scale`, `set_wled_channel`, `set_auto_<state>_en`, `set_auto_<state>_preset`, `set_auto_<state>_bri`, `set_prof<n>_motor`, `set_prof<n>_brake`, `set_prof_default`, ... (all in `lib/ui/globals.xml`).
+Each control binds to a settings subject: `ui_speed_unit`, `set_speed_scale`, `set_wled_channel`, `set_auto_<state>_en`, `set_auto_<state>_preset`, `set_auto_<state>_bri`, `set_prof<n>_motor`, `set_prof<n>_brake`, `set_prof_default`, ... (all in `src/ui/globals.xml`).
 `settings_bindings_poll` (`src/ui_bindings/`, 10 Hz) compares every settings subject with the value it last wrote; on a difference it stores the change through `settings_update`, which clamps it, and writes the clamped values back. It also stores `ui_page` as the last page, and `settings_bindings_begin` restores that page at boot.
 The page shown is `ui_set_page` (0 menu, 1 WLED, 2 Automation, 3 Looks, 4 Gauge, 5 VESC) and the look shown is `ui_set_look`; neither is stored. Settings always reopen on the menu.
 The profile buttons are not settings: they send commands to the VESC. `profile_bindings_poll` (`src/ui_bindings/profile_bindings.cpp`) reads the command subject `vesc_prof_cmd` (1 set, 2 set as default) for the slot `ui_prof_sel`, hands it to the headless `vesc::ProfileSwitcher` (docs/vesc.md, Profiles) and publishes the result as `vesc_prof_set_state` and `vesc_prof_def_state` (0 idle, 1 working, 2 done, 3 failed, 4 no link, 5 moving, 6 armed: tap again to store) and the slot the VESC runs as `vesc_prof_active` (−2 not read, −1 custom, 0 to 3 a slot). A stored default is written back into `set_prof_default`.

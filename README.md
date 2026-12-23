@@ -14,7 +14,7 @@ mise exec -- lvglpro login   # once per machine, only to regenerate or screensho
 ```bash
 mise run test      # native unit tests, no board needed
 mise run build     # debug firmware
-mise run ui        # regenerate lib/ui from XML
+mise run ui        # regenerate src/ui from XML
 mise run ui-shots  # render screens to build/shots/
 mise run sim-serve # the UI in a browser at http://localhost:8480
 mise run flash     # upload to a connected board

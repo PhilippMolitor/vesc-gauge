@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Subsets the extra dashboard fonts into lib/ui/fonts so they cost little flash (docs/ui.md, The look).
+# Subsets the extra dashboard fonts into src/ui/fonts so they cost little flash (docs/ui.md, The look).
 # The originals (SIL Open Font License) come from github.com/google/fonts into build/fonts.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 SRC=build/fonts
-OUT=lib/ui/fonts
+OUT=src/ui/fonts
 BASE=https://raw.githubusercontent.com/google/fonts/main/ofl
 mkdir -p "$SRC"
 

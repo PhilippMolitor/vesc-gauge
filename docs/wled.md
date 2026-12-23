@@ -1,6 +1,6 @@
 # WLED
 
-Steering a WLED light controller over ESP-NOW, and the automations that pick its effect. Entry point: `AGENTS.md`. Code: `src/wled_esp_now/` (radio and `wled_service` glue), `lib/Automations/` (rules and the WiZmote packet, headless). Tests: `test/test_automations/`, `test/test_wizmote/`.
+Steering a WLED light controller over ESP-NOW, and the automations that pick its effect. Entry point: `AGENTS.md`. Code: `src/wled_esp_now/` (radio and `wled_service` glue), `src/logic/automations/` (rules and the WiZmote packet, headless). Tests: `test/test_automations/`, `test/test_wizmote/`.
 
 ## How it talks
 
@@ -9,7 +9,7 @@ No pairing handshake and no Wi-Fi network: the gauge stays in station mode, unco
 
 The packet (`wled_wizmote_packet`, 13 bytes): program byte (`0x91` for power on, `0x81` otherwise), a 32-bit sequence number (LSB first; WLED drops a packet whose number equals the last one it took, which filters the repeats; the gauge starts it at a random value so the first packet after a reboot is not dropped), button data type `0x32`, the button code, battery data type `0x01`, a battery level, four unused bytes.
 Each packet is sent three times, because ESP-NOW broadcasts have no acknowledgement; the next send waits for the send callback of the last one, or 10 ms.
-Sending never blocks: `wled::Sender` (`lib/Automations/src/wled_sender.h`, headless) is a state machine that the main loop polls every tick through `wled_esp_now_tick`. Each poll does at most one radio step, switching the channel or handing one packet to ESP-NOW, and waiting for the callback is a state, not a loop. Buttons queue in it (15 at most; more are dropped and logged).
+Sending never blocks: `wled::Sender` (`src/logic/automations/wled_sender.h`, headless) is a state machine that the main loop polls every tick through `wled_esp_now_tick`. Each poll does at most one radio step, switching the channel or handing one packet to ESP-NOW, and waiting for the callback is a state, not a loop. Buttons queue in it (15 at most; more are dropped and logged).
 
 ### Channel
 

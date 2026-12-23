@@ -4,7 +4,7 @@
 #include <cstring>
 #include <vector>
 
-#include "rle565.h"
+#include "logic/utils/rle565.h"
 
 void setUp() { }
 void tearDown() { }

@@ -1,4 +1,4 @@
-#include "settings.h"
+#include "board_config.h"
 
 #include <esp_heap_caps.h>
 #include <esp_log.h>
@@ -9,7 +9,7 @@
 #include <ReactESP.h>
 #include <freertos/idf_additions.h>
 
-#include "ui.h"
+#include "ui/ui.h"
 
 #include "drivers/display/display.h"
 #include "drivers/tca9554pwr/tca9554.h"

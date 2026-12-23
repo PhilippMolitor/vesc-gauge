@@ -5,7 +5,7 @@
 #include <esp_heap_caps.h>
 #include <esp_log.h>
 
-#include <touch_filter.h>
+#include "logic/utils/touch_filter.h"
 
 #include <atomic>
 

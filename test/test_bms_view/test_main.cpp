@@ -4,7 +4,7 @@
 
 #include <unity.h>
 
-#include "bms_view.h"
+#include "logic/dashboard/bms_view.h"
 
 using namespace dash;
 

@@ -9,7 +9,7 @@
 
 #include <atomic>
 
-#include <wled_sender.h>
+#include "logic/automations/wled_sender.h"
 
 static const char* LOG_TAG = "wled_esp_now";
 

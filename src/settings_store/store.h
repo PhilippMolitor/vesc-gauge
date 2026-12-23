@@ -5,7 +5,7 @@
 
 #include <functional>
 
-#include <settings_model.h>
+#include "logic/settings/settings_model.h"
 
 // Loads settings from NVS (defaults when missing, broken or too new). Call once from setup().
 void settings_begin();

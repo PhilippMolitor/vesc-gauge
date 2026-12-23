@@ -14,7 +14,7 @@ if [[ ! -f "$B/lvgl/lvgl.h" ]]; then
   git clone --quiet --depth 1 --branch "$LVGL_REF" https://github.com/lvgl/lvgl.git "$B/lvgl"
 fi
 
-python3 scripts/sim_subjects.py lib/ui/globals.xml "$B/gen/sim_subjects.c"
+python3 scripts/sim_subjects.py src/ui/globals.xml "$B/gen/sim_subjects.c"
 
 emcmake cmake -S sim -B "$B/cmake" -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DLVGL_DIR="$REPO/$B/lvgl" -DSIM_GEN_DIR="$REPO/$B/gen" >"$B/cmake.log"

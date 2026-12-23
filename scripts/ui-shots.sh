@@ -25,7 +25,7 @@ BASE=(
   speed_wide_ms=0 speed_wide_kmh=0 speed_wide_mph=0
 )
 
-# shot <name> <xml path relative to lib/ui> [subject=value ...]
+# shot <name> <xml path relative to src/ui> [subject=value ...]
 shot() {
   local name="$1" xml="$2"
   shift 2
@@ -37,7 +37,7 @@ shot() {
     args+=(--subject "$kv")
   done
   echo "shot: $name"
-  lvglpro screenshot lib/ui "$xml" --plain -y --out "$OUT/$name.png" "${args[@]}" >"$OUT/$name.log" 2>&1 \
+  lvglpro screenshot src/ui "$xml" --plain -y --out "$OUT/$name.png" "${args[@]}" >"$OUT/$name.log" 2>&1 \
     || { echo "failed: $name (see $OUT/$name.log)"; return 1; }
 }
 

@@ -1,9 +1,9 @@
 #pragma once
 
-/* Every int and float subject of lib/ui/globals.xml by name, so the page can set any of them.
+/* Every int and float subject of src/ui/globals.xml by name, so the page can set any of them.
  * The table is generated from globals.xml by scripts/sim_subjects.py into the build folder. */
 
-#include "ui.h"
+#include "ui/ui.h"
 
 #ifdef __cplusplus
 extern "C" {

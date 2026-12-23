@@ -3,7 +3,7 @@
 
 #include <unity.h>
 
-#include <automations.h>
+#include "logic/automations/automations.h"
 
 using namespace automations;
 

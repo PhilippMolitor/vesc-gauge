@@ -4,7 +4,7 @@
 
 #include <Arduino.h>
 
-#include <wizmote.h>
+#include "logic/automations/wizmote.h"
 
 uint8_t wled_esp_now_init();
 // 0: scan channels 1 to 14 for every packet, 1 to 14: send only there. Applies from the next button.

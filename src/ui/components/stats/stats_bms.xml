@@ -2,7 +2,7 @@
 	<!-- Stats page left of live: the VESC BMS. Pack voltage and current, state of charge and health, the lowest and highest
 	     cell, the spread, the hottest cell and the cells balancing, then one bar per cell (cyan while balancing,
 	     red for the weak one), the sensor temperatures and the BMS's own status line. The page is always there:
-	     with no BMS (bms_present 0) the tiles show dashes and the status line says NO BMS. The text comes from lib/Dashboard's computeBms and the bars are
+	     with no BMS (bms_present 0) the tiles show dashes and the status line says NO BMS. The text comes from src/logic/dashboard's computeBms and the bars are
 	     drawn by src/ui_bindings/bms_bindings.h into the object called cell_bars. -->
 	<view width="480" height="480" scrollable="false">
 		<style name="bare" />

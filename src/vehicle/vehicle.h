@@ -9,8 +9,8 @@
 #include <PCF8575.h>
 #include <Wire.h>
 
-#include "module_presence.h"
-#include "vehicle_logic.h"
+#include "logic/utils/module_presence.h"
+#include "logic/vehicle/vehicle_logic.h"
 
 class Vehicle {
   public:

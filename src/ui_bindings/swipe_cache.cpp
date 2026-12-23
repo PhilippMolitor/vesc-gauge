@@ -5,7 +5,7 @@
 
 #include <cstring>
 
-#include <rle565.h>
+#include "logic/utils/rle565.h"
 
 #include "src/draw/lv_image_decoder_private.h" // the decoder's fields: a custom image format needs them
 

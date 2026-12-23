@@ -15,7 +15,7 @@ A crash or a hang while riding takes away speed, warnings and lights at once. Bo
 ## 2. Headless first
 
 Logic that can be wrong without hardware belongs in a headless module: `lib/VESC`, `src/automations`, `src/settings` model and codec, `src/vehicle` input decoding.
-A headless module includes only the C++ standard library and other headless modules. Time comes in as an argument or a clock function, bytes through `Stream` (mocked by `TestStream` in tests).
+Headless code lives in `src/logic/`, which `unit-tests` compiles without the rest of `src/`. A headless module includes only the C++ standard library and other headless modules. Time comes in as an argument or a clock function, bytes through `Stream` (mocked by `TestStream` in tests).
 The `unit-tests` environment builds them natively; if a module needs an Arduino header to compile, it is not headless.
 
 ## 3. Only the LVGL task touches LVGL objects
@@ -26,7 +26,7 @@ UI event handlers run on the `lvgl` task with the lock held: they must not take 
 
 ## 4. Generated code is never edited by hand
 
-`lib/ui/**/*_gen.c`, `*_gen.h`, `ui_gen.*`, `file_list_gen.cmake` and `component_lib_list_gen.cmake` are output of `lvglpro generate`. A hand edit is lost at the next generation.
+`src/ui/**/*_gen.c`, `*_gen.h`, `ui_gen.*`, `file_list_gen.cmake` and `component_lib_list_gen.cmake` are output of `lvglpro generate`. A hand edit is lost at the next generation.
 Custom C code for the UI goes in `ui.c` or in `src/ui_bindings/`.
 
 ## 5. Persisted data is versioned

@@ -3,7 +3,7 @@
 // Glue between vehicle state and the generated screens (docs/ui.md, Subjects and Dashboards).
 // Main loop only; every call takes the LVGL lock itself.
 
-#include <dashboard.h>
+#include "logic/dashboard/dashboard.h"
 
 #include "telemetry/telemetry.h"
 

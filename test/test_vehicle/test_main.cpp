@@ -5,7 +5,7 @@
 
 #include <unity.h>
 
-#include "vehicle_logic.h"
+#include "logic/vehicle/vehicle_logic.h"
 
 using namespace vehicle;
 

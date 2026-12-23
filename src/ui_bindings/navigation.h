@@ -6,9 +6,9 @@
 // left leaves and a swipe right goes from a page back to the settings menu. Shared by the firmware (ui_bindings.cpp)
 // and the browser simulator (sim/): LVGL and the generated UI only. Runs on the LVGL task.
 
-#include <dashboard.h>
+#include "logic/dashboard/dashboard.h"
 
-#include "ui.h"
+#include "ui/ui.h"
 
 constexpr uint32_t UI_NAV_ANIM_MS = 250;
 

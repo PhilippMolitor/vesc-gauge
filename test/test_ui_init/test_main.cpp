@@ -4,7 +4,7 @@
 
 #include <lvgl.h>
 
-#include "ui.h"
+#include "ui/ui.h"
 
 static uint8_t draw_buf[480 * 10 * 2] __attribute__((aligned(16)));
 static lv_display_t* display = nullptr;

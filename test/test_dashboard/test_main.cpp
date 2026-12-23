@@ -3,7 +3,7 @@
 
 #include <unity.h>
 
-#include "dashboard.h"
+#include "logic/dashboard/dashboard.h"
 
 using namespace dash;
 
