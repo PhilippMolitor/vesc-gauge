@@ -51,8 +51,9 @@ void ui_init(const char * asset_path)
     ui_init_gen(asset_path);
 
     if(disp) {
-        /* The first layout empties the list again: it takes the callbacks of all screens' labels out */
-        lv_obj_update_layout(dashboards);
+        /* The first layout empties the list again: it takes the callbacks of all screens' labels out.
+         * The LVGL Pro preview runtime calls this without creating the permanent screens. */
+        if(dashboards) lv_obj_update_layout(dashboards);
         lv_display_remove_event_cb_with_user_data(disp, stop_event_cb, NULL);
     }
 }
