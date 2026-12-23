@@ -36,3 +36,9 @@ Rule: nothing on the main loop waits for the radio. Radio work is a state machin
 What happened: in the simulator a sideways swipe over a settings row both ran the gesture and, on release, clicked the row, so leaving settings flipped a toggle. A swipe that started on a scrolling list did nothing at all, because LVGL took it for an elastic sideways scroll.
 
 Rule: `ui_nav_on_gesture` calls `lv_indev_wait_release` on every gesture, and every list on a screen with sideways gestures scrolls vertically only (`lv_obj_set_scroll_dir`). Check a new screen's swipes in the simulator starting on a button, a row and empty space.
+
+## The screen stayed blank for 10 seconds after power-on
+
+What happened: `setup()` needed 10.6 s before the LVGL task could draw the boot screen (serial log of a release build, on USB). Neither the VESC nor the IO expander is part of the cause. In LVGL 9.5 every label that has no layout yet keeps a callback in the display's event list, and every change to any object sends `LV_EVENT_REFR_REQUEST` through the whole list. `ui_init` builds all permanent screens in one go, so 476 labels piled up and the list was walked 7.4 million steps (counted on the host), in PSRAM.
+
+Rule: `ui_init` (`lib/ui/ui.c`) ends those walks early while it builds the screens, then lays them out once, which empties the list. That leaves 0.4 million steps. `test/test_ui_init/` (`env:ui-tests`) fails when the walks come back. Create many labels at once only inside such a block.

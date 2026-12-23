@@ -49,6 +49,7 @@ Complexity:
 | REN-9 | Loop code writes subjects without waiting for the frame being drawn (try the lock, or hand values to the LVGL task through a queue) | During a swipe each `lvgl_locked` on the loop waits up to a frame, about 70 ms, which delays telemetry and lights | M |
 | REN-10 | Find the one frame of about 120 ms in each swipe, where the snap animation starts: the first strip takes about 55 ms longer than in the other frames | Without it a swipe has one visible hitch; not yet checked whether it exists without the swipe cache | S |
 | REN-11 | Lower the panel pixel clock from 16 MHz to 12 MHz, check for flicker | Frees about 14 % of the PSRAM bus for drawing; the panel refresh falls to about 44 Hz | S |
+| REN-12 | Time power-on to the first frame on the board after the event-list fix in `ui_init` | The fix is measured on the host only (docs/pitfalls.md, The screen stayed blank for 10 seconds after power-on) | XS |
 
 ## Logging
 

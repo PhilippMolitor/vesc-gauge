@@ -27,7 +27,7 @@ VESCGauge is embedded firmware for a round 480 by 480 touch display that works a
 | Command | What it does |
 | --- | --- |
 | `mise install` | Installs every pinned tool in `mise.toml` (PlatformIO, Node, the LVGL Pro CLI) |
-| `mise run test` | Native unit tests (`pio test -e unit-tests`): the VESC library, automations, settings codecs. No board needed |
+| `mise run test` | Native tests (`pio test -e unit-tests -e ui-tests`): the headless modules, and the generated UI on real LVGL. No board needed |
 | `mise run build` | Firmware build of the `debug` environment (`pio run -e debug`) |
 | `mise run ui` | Regenerates the C code in `lib/ui` from its XML with the LVGL Pro CLI (docs/ui.md, Code generation) |
 | `mise run ui-shots` | Renders every screen and component preview to PNG for a visual check (docs/ui.md, Visual check) |
@@ -35,7 +35,7 @@ VESCGauge is embedded firmware for a round 480 by 480 touch display that works a
 | `mise run flash` | Builds and uploads to a connected board. Touches hardware: only when the owner asks |
 | `mise run monitor` | Serial monitor at 115200 with the exception decoder |
 
-Environments in `platformio.ini`: `debug` (default, `-O0` with LVGL at `-O2`, verbose logs, LVGL perf overlay), `release` (`-Ofast`, quiet), `release-with-perf` (release with logs and the overlay), `unit-tests` (native host build, Unity).
+Environments in `platformio.ini`: `debug` (default, `-O0` with LVGL at `-O2`, verbose logs, LVGL perf overlay), `release` (`-Ofast`, quiet), `release-with-perf` (release with logs and the overlay), `unit-tests` (native host build, Unity), `ui-tests` (the same with LVGL and `lib/ui`).
 
 ## Hard rules
 

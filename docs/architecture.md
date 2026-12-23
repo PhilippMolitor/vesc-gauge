@@ -14,6 +14,7 @@ How the pieces fit. Entry point: `AGENTS.md`. Folders: `docs/code/layout.md`.
 6. Settings from NVS, then the VESC client, the automations and the UI bindings that read them.
 7. The LVGL task, then the repeating tasks below.
 
+Nothing is on the panel until step 7, so everything before it must be quick (docs/pitfalls.md, The screen stayed blank for 10 seconds after power-on).
 The boot screen's own timeline loads the dashboards after 8 s; the firmware does not wait for the VESC to answer before that.
 
 ## Threads

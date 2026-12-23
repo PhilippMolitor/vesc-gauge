@@ -15,8 +15,8 @@ uv = "latest"  # pipx backend; installs PlatformIO without a global pip
 pipx.uvx = true
 
 [tasks.test]
-description = "Native unit tests (VESC library, automations, settings)"
-run = "pio test -e unit-tests"
+description = "Native tests: headless modules, and the UI on real LVGL"
+run = "pio test -e unit-tests -e ui-tests"
 
 [tasks.build]
 description = "Build the debug firmware"
